@@ -1,0 +1,12 @@
+===== r-publish 00:07:15
+time="2026-12-19T00:07:15+09:00" level=warning msg="service \"backend-public\": ports[8000/tcp].mode: ports[].mode: host is only honored by the Swarm routing mesh"
+time="2026-12-19T00:07:15+09:00" level=warning msg="service \"frontend\": ports[80/tcp].mode: ports[].mode: host is only honored by the Swarm routing mesh"
+time="2026-12-19T00:07:15+09:00" level=warning msg="service \"operator-gateway\": ports[8100/tcp].mode: ports[].mode: host is only honored by the Swarm routing mesh"
+time="2026-12-19T00:07:15+09:00" level=warning msg="service \"osrm-walking\": ports[5001/tcp].mode: ports[].mode: host is only honored by the Swarm routing mesh"
+ Container onhighground2-backend-operator-run-78d663daff0d Creating 
+ Container onhighground2-backend-operator-run-78d663daff0d Created 
+  "result": "ROLLED_BACK",
+  "generation_id": "20261218T142729Z-cb9159a6",
+  "previous_generation": "20261218T142726Z-8cc33d28"
+MATCH 8 files
+WORK=<HOME>/tide-20261218T142258Z

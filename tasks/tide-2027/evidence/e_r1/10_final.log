@@ -1,0 +1,41 @@
+===== r-final 01:10:07
+65d5066402b509fbcfe94de1836c822f0a6b6cfe
+ M scripts/ohg2-stream-menu.sh
+?? config/runtime-config.js
+MATCH 8 files
+公開中: "generation_id": "20261218T142729Z-cb9159a6"
+退避中: 20261218T142726Z-8cc33d28 
+TK 2026-12-31 24 満潮 09:57/166 23:01/127 干潮 03:33/73 17:00/80
+TK 2027-01-01 24 満潮 10:34/163 干潮 04:21/95 18:30/69
+QS 2026-12-31 24 満潮 09:55/160 22:59/123 干潮 03:28/73 16:58/79
+QS 2027-01-01 24 満潮 10:30/158 干潮 04:13/94 18:26/69
+NO JOBS
+/hererisk-fixture-api running 2026-11-28T15:42:46.05401861Z restarts=0 oom=false
+/evacuation-navi-backend-operator running 2026-12-18T15:39:20.098697493Z restarts=0 oom=false
+/evacuation-navi-backend running 2026-12-18T15:07:20.47807761Z restarts=0 oom=false
+/evacuation-navi-operator-gateway running 2026-12-18T15:39:52.046752038Z restarts=0 oom=false
+/evacuation-navi-frontend running 2026-11-28T15:42:46.084449788Z restarts=0 oom=false
+/evacuation-navi-martin running 2026-11-28T15:42:46.068539527Z restarts=0 oom=false
+/evacuation-navi-osrm-walking running 2026-11-28T15:42:46.056808147Z restarts=0 oom=false
+/evacuation-navi-runtime-init exited 2026-10-05T10:02:09.369872799Z restarts=0 oom=false
+               total        used        free      shared  buff/cache   available
+Mem:            3914        2864         137          44        1208        1050
+Swap:           2047        1320         727
+some avg10=0.00 avg60=0.00 avg300=0.00 total=1919542
+full avg10=0.00 avg60=0.00 avg300=0.00 total=1807011
+WP 200 1.136023
+<HOME>/tide-20261218T142258Z/tide_before.tar
+
+<HOME>/tide-20261218T142258Z/before:
+manifest.json
+tide_extremes_2026.jsonl
+tide_hourly_2026.jsonl
+validation_report.json
+
+<HOME>/tide-20261218T142258Z/validated_2026_old:
+manifest.json
+tide_extremes_2026.jsonl
+tide_hourly_2026.jsonl
+validation_report.json
+12
+WORK=<HOME>/tide-20261218T142258Z

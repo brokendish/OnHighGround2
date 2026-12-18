@@ -1,0 +1,10 @@
+===== r-log 01:10:36
+      2 WARNING [app.services.jma_weather_adapter] jma_weather_adapter: legacy fetch also failed pref=010000: HTTP Error 404: Not Found
+      2 WARNING [app.services.jma_weather_adapter] jma_weather_adapter: legacy fetch also failed pref=460000: HTTP Error 404: Not Found
+      2 WARNING [app.services.jma_weather_adapter] jma_weather_adapter: legacy fetch also failed pref=470000: HTTP Error 404: Not Found
+      2 WARNING [app.services.jma_weather_adapter] jma_weather_adapter: r8 fetch failed pref=010000: HTTP Error 404: Not Found — falling back to legacy
+      2 WARNING [app.services.jma_weather_adapter] jma_weather_adapter: r8 fetch failed pref=460000: HTTP Error 404: Not Found — falling back to legacy
+      2 WARNING [app.services.jma_weather_adapter] jma_weather_adapter: r8 fetch failed pref=470000: HTTP Error 404: Not Found — falling back to legacy
+backend-public ERROR 級・Traceback: 0
+backend-operator ERROR 級・Traceback: 0
+WORK=<HOME>/tide-20261218T142258Z

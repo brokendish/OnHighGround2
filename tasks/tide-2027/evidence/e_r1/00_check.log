@@ -1,0 +1,40 @@
+===== r-fn 00:01:31
+===== r-conflict 00:01:31
+ジョブ記録 0 件、実行中・待機中: NO JOBS
+使い捨て container なし
+競合 process なし
+1
+/dev/vda3       598G   83G  516G  14% /
+/hererisk-fixture-api running 2026-11-28T15:42:46.05401861Z restarts=0 oom=false
+/evacuation-navi-backend-operator exited 2026-12-18T14:40:13.698193149Z restarts=0 oom=false
+/evacuation-navi-backend running 2026-12-18T14:46:37.992859225Z restarts=0 oom=false
+/evacuation-navi-operator-gateway exited 2026-12-18T14:40:54.302804021Z restarts=0 oom=false
+/evacuation-navi-frontend running 2026-11-28T15:42:46.084449788Z restarts=0 oom=false
+/evacuation-navi-martin running 2026-11-28T15:42:46.068539527Z restarts=0 oom=false
+/evacuation-navi-osrm-walking running 2026-11-28T15:42:46.056808147Z restarts=0 oom=false
+/evacuation-navi-runtime-init exited 2026-10-05T10:02:09.369872799Z restarts=0 oom=false
+===== r-check 00:01:31
+65d5066402b509fbcfe94de1836c822f0a6b6cfe
+backend-public running
+backend-operator exited
+frontend running
+martin running
+operator-gateway exited
+osrm-walking running
+runtime-init exited
+CODE MATCH backend-public
+time="2026-12-19T00:01:32+09:00" level=warning msg="service \"backend-public\": ports[8000/tcp].mode: ports[].mode: host is only honored by the Swarm routing mesh"
+time="2026-12-19T00:01:32+09:00" level=warning msg="service \"frontend\": ports[80/tcp].mode: ports[].mode: host is only honored by the Swarm routing mesh"
+time="2026-12-19T00:01:32+09:00" level=warning msg="service \"operator-gateway\": ports[8100/tcp].mode: ports[].mode: host is only honored by the Swarm routing mesh"
+time="2026-12-19T00:01:32+09:00" level=warning msg="service \"osrm-walking\": ports[5001/tcp].mode: ports[].mode: host is only honored by the Swarm routing mesh"
+ Container onhighground2-backend-operator-run-43f4c7951183 Creating 
+ Container onhighground2-backend-operator-run-43f4c7951183 Created 
+      "generation_id": "20261218T142729Z-cb9159a6",
+MATCH 8 files
+空き=1300 swap空き=734 swap使用=1313 PSI=0.00
+空き=1301 swap空き=734 swap使用=1313 PSI=0.00
+空き=1310 swap空き=734 swap使用=1313 PSI=0.00
+空き=1315 swap空き=734 swap使用=1313 PSI=0.00
+MEM GATE OK（swap 入出力 0.00 MiB/15 秒）
+1315 734 1313 406066 0 0.00 12807 393259
+WORK=<HOME>/tide-20261218T142258Z

@@ -1,0 +1,18 @@
+===== r-jobs 00:01:57
+bind /var/run/docker.sock -> /var/run/docker.sock
+bind <HOME>/Development/GitHub/OnHighGround2/backend -> /app
+bind <HOME>/Development/GitHub/OnHighGround2/国土地理院避難所データ -> /app/shelter_data
+bind <HOME>/Development/GitHub/OnHighGround2/data -> /data
+bind <HOME>/Development/GitHub/OnHighGround2/data_lake -> /data_lake
+bind <HOME>/Development/GitHub/OnHighGround2/osrm -> /osrm
+volume evacuation-navi-lease-coordination -> /run/onhighground2/leases
+bind <HOME>/Development/GitHub/OnHighGround2/scripts -> /scripts
+bind <HOME>/Development/GitHub/OnHighGround2/data -> /app/data
+bind <HOME>/Development/GitHub/OnHighGround2/data_runtime -> /data_runtime
+bind <HOME>/Development/GitHub/OnHighGround2/frontend/layers/railways -> /frontend/layers/railways
+
+110
+ジョブの状態別件数 {'failed': 23, 'success': 87}
+NO JOBS
+公開中: "generation_id": "20261218T142726Z-8cc33d28"
+WORK=<HOME>/tide-20261218T142258Z

@@ -1,0 +1,23 @@
+===== 9 00:07:19
+ Container evacuation-navi-backend Restarting 
+ Container evacuation-navi-backend Started 
+UP 75
+warmup 200 2.157428s
+===== 9-mem 00:08:37
+空き=1176 swap空き=728 swap使用=1319 PSI=0.00
+空き=1180 swap空き=728 swap使用=1319 PSI=0.00
+空き=1181 swap空き=728 swap使用=1319 PSI=0.00
+空き=1170 swap空き=728 swap使用=1319 PSI=0.00
+MEM GATE OK（swap 入出力 0.07 MiB/15 秒）
+===== 10 00:08:52
+TK 2026-12-31 24 満潮 09:57/166 23:01/127 干潮 03:33/73 17:00/80
+TK 2027-01-01 24 満潮 10:34/163 干潮 04:21/95 18:30/69
+QS 2026-12-31 24 満潮 09:55/160 22:59/123 干潮 03:28/73 16:58/79
+QS 2027-01-01 24 満潮 10:30/158 干潮 04:13/94 18:26/69
+CONTAINER ID   NAME                           CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+1714a4276eb8   hererisk-fixture-api           0.02%     27.35MiB / 256MiB     10.68%    1.66MB / 1.47MB   33.5MB / 0B       1
+e9f8e3017ca3   evacuation-navi-backend        0.32%     1.848GiB / 3.823GiB   48.33%    28.3kB / 31.2kB   1.61GB / 336MB    8
+60a201e62b5a   evacuation-navi-frontend       0.03%     4.887MiB / 3.823GiB   0.12%     233MB / 166MB     59MB / 29.3MB     5
+cc0a684d74b3   evacuation-navi-martin         0.05%     13.64MiB / 3.823GiB   0.35%     54.7kB / 1.49kB   77.5MB / 24.4MB   11
+e54bdaf2d246   evacuation-navi-osrm-walking   0.00%     7.496MiB / 3.823GiB   0.19%     1.21MB / 1.54MB   1.32GB / 1.07GB   5
+WORK=<HOME>/tide-20261218T142258Z
