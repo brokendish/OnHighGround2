@@ -1,0 +1,12 @@
+===== 9 23:27:43
+ Container evacuation-navi-backend Restarting 
+ Container evacuation-navi-backend Started 
+UP 73
+warmup 200 2.197385s
+===== 9-mem 23:28:59
+空き=1105 swap空き=791 swap使用=1256 PSI=0.00
+空き=1104 swap空き=791 swap使用=1256 PSI=0.00
+空き=1121 swap空き=788 swap使用=1259 PSI=0.00
+空き=1055 swap空き=788 swap使用=1259 PSI=0.00
+MEM GATE OK
+WORK=<HOME>/tide-20261218T142258Z

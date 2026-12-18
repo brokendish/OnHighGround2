@@ -1,0 +1,12 @@
+===== 3b-check 23:23:44
+対象: <HOME>/Development/GitHub/OnHighGround2/data_runtime/backend/tide
+SAME DIRECTORY
+NO SYMLINK OR MOUNT
+0:0 755 d .
+0:0 755 d ./jma
+0:0 644 f links=1 ./jma/manifest.json
+0:0 644 f links=1 ./jma/tide_extremes_2026.jsonl
+0:0 644 f links=1 ./jma/tide_hourly_2026.jsonl
+0:0 644 f links=1 ./jma/validation_report.json
+OWNER EXPECTED
+WORK=<HOME>/tide-20261218T142258Z

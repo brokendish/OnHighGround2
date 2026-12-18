@@ -1,0 +1,20 @@
+===== 11-gateway 23:40:54
+e6639fef0df0b25491e0809b1dd8f957978245e9f5464ba9c68d20b23aa59595
+管理画面 200
+未認証の管理 API 404
+backend-public running Up 13 minutes (healthy)
+backend-operator running Up 43 seconds (healthy)
+frontend running Up 2 weeks
+martin running Up 2 weeks (healthy)
+operator-gateway running Up 3 seconds (health: starting)
+osrm-walking running Up 2 weeks
+runtime-init exited Exited (0) 2 months ago
+/hererisk-fixture-api 2026-11-28T15:42:46.05401861Z 2026-11-28T15:42:42.842662967Z restarts=0 oom=false
+/evacuation-navi-backend-operator 2026-12-18T14:40:13.698193149Z 2026-12-18T14:23:37.378733665Z restarts=0 oom=false
+/evacuation-navi-backend 2026-12-18T14:27:44.476915458Z 2026-12-18T14:27:44.311437569Z restarts=0 oom=false
+/evacuation-navi-operator-gateway 2026-12-18T14:40:54.302804021Z 2026-12-18T14:23:36.74230113Z restarts=0 oom=false
+/evacuation-navi-frontend 2026-11-28T15:42:46.084449788Z 2026-11-28T15:42:42.833125329Z restarts=0 oom=false
+/evacuation-navi-martin 2026-11-28T15:42:46.068539527Z 2026-11-28T15:42:42.845378573Z restarts=0 oom=false
+/evacuation-navi-osrm-walking 2026-11-28T15:42:46.056808147Z 2026-11-28T15:42:42.842730635Z restarts=0 oom=false
+/evacuation-navi-runtime-init 2026-10-05T10:02:09.369872799Z 2026-10-05T10:02:09.60262404Z restarts=0 oom=false
+WORK=<HOME>/tide-20261218T142258Z

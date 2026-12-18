@@ -1,0 +1,55 @@
+===== 2 23:23:36
+ Container evacuation-navi-operator-gateway Stopping 
+ Container evacuation-navi-operator-gateway Stopped 
+ Container evacuation-navi-backend-operator Stopping 
+ Container evacuation-navi-backend-operator Stopped 
+NAME                               IMAGE                                                                                         COMMAND                  SERVICE            CREATED        STATUS                              PORTS
+evacuation-navi-backend-operator   onhighground2-backend-operator                                                                "sh -c 'umask 0007 &…"   backend-operator   2 months ago   Exited (0) Less than a second ago   
+evacuation-navi-operator-gateway   nginx:1.28.0-alpine@sha256:30f1c0d78e0ad60901648be663a710bdadf19e4c10ac6782c235200619158284   "/docker-entrypoint.…"   operator-gateway   2 months ago   Exited (0) Less than a second ago   
+host 側の潮位処理なし
+===== 2-host 23:23:37
+no crontab for <USER>
+no crontab for root
+/etc/cron.d:
+anacron
+e2scrub_all
+php
+sysstat
+
+/etc/cron.daily:
+0anacron
+apt-compat
+dpkg
+logrotate
+man-db
+sysstat
+
+/etc/cron.hourly:
+
+/etc/cron.weekly:
+0anacron
+man-db
+
+/var/spool/cron/crontabs:
+NEXT                            LEFT LAST                              PASSED UNIT                         ACTIVATES
+Fri 2026-12-18 23:30:00 JST     6min Fri 2026-12-18 23:20:01 JST 3min 36s ago sysstat-collect.timer        sysstat-collect.service
+Fri 2026-12-18 23:32:24 JST     8min Fri 2026-12-18 22:30:15 JST    53min ago anacron.timer                anacron.service
+Fri 2026-12-18 23:39:00 JST    15min Fri 2026-12-18 23:09:05 JST    14min ago phpsessionclean.timer        phpsessionclean.service
+Sat 2026-12-19 00:00:00 JST    36min Fri 2026-12-18 00:00:06 JST      23h ago dpkg-db-backup.timer         dpkg-db-backup.service
+Sat 2026-12-19 00:00:00 JST    36min Fri 2026-12-18 00:00:06 JST      23h ago sysstat-rotate.timer         sysstat-rotate.service
+Sat 2026-12-19 00:04:36 JST    40min Fri 2026-12-18 00:24:44 JST      22h ago logrotate.timer              logrotate.service
+Sat 2026-12-19 00:07:00 JST    43min Fri 2026-12-18 00:07:06 JST      23h ago sysstat-summary.timer        sysstat-summary.service
+Sat 2026-12-19 01:00:17 JST 1h 36min Fri 2026-12-18 01:00:17 JST      22h ago systemd-tmpfiles-clean.timer systemd-tmpfiles-clean.service
+Sat 2026-12-19 06:17:22 JST       6h Fri 2026-12-18 06:26:59 JST      16h ago apt-daily-upgrade.timer      apt-daily-upgrade.service
+Sat 2026-12-19 09:03:52 JST       9h Fri 2026-12-18 10:55:40 JST      12h ago man-db.timer                 man-db.service
+Sat 2026-12-19 17:20:07 JST      17h Fri 2026-12-18 21:09:04 JST 2h 14min ago apt-daily.timer              apt-daily.service
+Sun 2026-12-20 03:10:17 JST 1 day 3h Sun 2026-12-13 03:10:31 JST   5 days ago e2scrub_all.timer            e2scrub_all.service
+Sun 2026-12-20 03:10:55 JST 1 day 3h Sun 2026-12-13 03:10:51 JST   5 days ago xfs_scrub_all.timer          xfs_scrub_all.service
+Mon 2026-12-21 00:50:48 JST   2 days Mon 2026-12-14 00:43:49 JST   4 days ago fstrim.timer                 fstrim.service
+
+14 timers listed.
+NEXT LEFT LAST PASSED UNIT ACTIVATES
+
+0 timers listed.
+定期処理に該当なし
+WORK=<HOME>/tide-20261218T142258Z

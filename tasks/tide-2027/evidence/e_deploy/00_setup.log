@@ -1,0 +1,9 @@
+===== setup 23:22:58
+From https://github.com/brokendish/OnHighGround2
+   9e8a424..03d9c14  main                  -> origin/main
+ * [new branch]      maintenance/tide-2027 -> origin/maintenance/tide-2027
+APPROVED exists
+  8 <HOME>/tide-20261218T142258Z/approved_candidate.sha256
+  2 <HOME>/tide-20261218T142258Z/approved_baseline.sha256
+ 10 total
+WORK=<HOME>/tide-20261218T142258Z

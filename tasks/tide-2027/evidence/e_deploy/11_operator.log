@@ -1,0 +1,7 @@
+===== 11 23:40:13
+2e703be8863f7104545e300949e1a4de5665396e39186df19945ae7e44301efe
+OPERATOR HEALTHY
+CODE MATCH backend-operator
+TIDE-JMA-JAPAN-2026-001 auto_deploy False annual_generation guarded True
+TIDE-JMA-JAPAN-2027-001 auto_deploy False annual_generation guarded True
+WORK=<HOME>/tide-20261218T142258Z

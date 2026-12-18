@@ -1,0 +1,14 @@
+===== 12-stop 23:46:26
+operator alive
+ Container evacuation-navi-operator-gateway Stopping 
+ Container evacuation-navi-operator-gateway Stopped 
+ Container evacuation-navi-backend-operator Stopping 
+ Container evacuation-navi-backend-operator Stopped 
+backend-public Up 18 minutes (healthy)
+backend-operator Exited (0) Less than a second ago
+frontend Up 2 weeks
+martin Up 2 weeks (healthy)
+operator-gateway Exited (0) Less than a second ago
+osrm-walking Up 2 weeks
+runtime-init Exited (0) 2 months ago
+WORK=<HOME>/tide-20261218T142258Z

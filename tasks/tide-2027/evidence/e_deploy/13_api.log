@@ -1,0 +1,25 @@
+===== 13-api 23:48:44
+200 0.119560 /api/hazard-check?lat=35.65&lon=139.80
+200 0.005965 /api/stats
+404 0.001884 /api/live/tide?station=TK
+200 0.002778 /api/tide/hourly?station=TK&date=2027-01-01
+200 1.743739 /api/live/summary
+200 0.000684 /live
+200 0.002008 /
+WP 200 0.138575
+               total        used        free      shared  buff/cache   available
+Mem:            3914        2551         165          43        1492        1363
+Swap:           2047        1304         743
+some avg10=0.00 avg60=0.00 avg300=0.00 total=1841406
+full avg10=0.00 avg60=0.00 avg300=0.00 total=1737277
+evacuation-navi-backend  | 2026-12-18 14:46:12,270 WARNING [app.services.jma_weather_adapter] jma_weather_adapter: legacy fetch also failed pref=460000: HTTP Error 404: Not Found
+evacuation-navi-backend  | 2026-12-18 14:46:12,315 WARNING [app.services.jma_weather_adapter] jma_weather_adapter: legacy fetch also failed pref=470000: HTTP Error 404: Not Found
+evacuation-navi-backend  | 2026-12-18 14:47:51,000 INFO [hazard_engine] HazardEngine initialized: loaded_hazards=['inland_flood', 'lowland_poor_drainage', 'flood', 'tsunami', 'storm_surge', 'landslide'] time_margin=True tsunami_speed=30km/h
+evacuation-navi-backend  | 2026-12-18 14:47:53,005 INFO [app.services.tide_service] tide runtime loaded year=2026 stations=50
+evacuation-navi-backend  | 2026-12-18 14:48:44,976 WARNING [app.services.jma_weather_adapter] jma_weather_adapter: r8 fetch failed pref=010000: HTTP Error 404: Not Found — falling back to legacy
+evacuation-navi-backend  | 2026-12-18 14:48:45,064 WARNING [app.services.jma_weather_adapter] jma_weather_adapter: legacy fetch also failed pref=010000: HTTP Error 404: Not Found
+evacuation-navi-backend  | 2026-12-18 14:48:45,232 WARNING [app.services.jma_weather_adapter] jma_weather_adapter: r8 fetch failed pref=460000: HTTP Error 404: Not Found — falling back to legacy
+evacuation-navi-backend  | 2026-12-18 14:48:45,287 WARNING [app.services.jma_weather_adapter] jma_weather_adapter: r8 fetch failed pref=470000: HTTP Error 404: Not Found — falling back to legacy
+evacuation-navi-backend  | 2026-12-18 14:48:45,341 WARNING [app.services.jma_weather_adapter] jma_weather_adapter: legacy fetch also failed pref=460000: HTTP Error 404: Not Found
+evacuation-navi-backend  | 2026-12-18 14:48:45,447 WARNING [app.services.jma_weather_adapter] jma_weather_adapter: legacy fetch also failed pref=470000: HTTP Error 404: Not Found
+WORK=<HOME>/tide-20261218T142258Z

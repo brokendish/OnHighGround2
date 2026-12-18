@@ -1,0 +1,12 @@
+===== 10 23:29:15
+TK 2026-12-31 24 満潮 09:57/166 23:01/127 干潮 03:33/73 17:00/80
+TK 2027-01-01 24 満潮 10:34/163 干潮 04:21/95 18:30/69
+QS 2026-12-31 24 満潮 09:55/160 22:59/123 干潮 03:28/73 16:58/79
+QS 2027-01-01 24 満潮 10:30/158 干潮 04:13/94 18:26/69
+CONTAINER ID   NAME                           CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+1714a4276eb8   hererisk-fixture-api           0.01%     28.75MiB / 256MiB     11.23%    1.66MB / 1.47MB   32.8MB / 0B       1
+e9f8e3017ca3   evacuation-navi-backend        0.28%     1.914GiB / 3.823GiB   50.06%    49.1kB / 35.1kB   1.73GB / 336MB    9
+60a201e62b5a   evacuation-navi-frontend       0.04%     4.57MiB / 3.823GiB    0.12%     231MB / 164MB     58.8MB / 28.1MB   5
+cc0a684d74b3   evacuation-navi-martin         0.05%     15.03MiB / 3.823GiB   0.38%     54.2kB / 1.49kB   76.2MB / 24.1MB   11
+e54bdaf2d246   evacuation-navi-osrm-walking   0.00%     8.211MiB / 3.823GiB   0.21%     1.21MB / 1.54MB   1.32GB / 1.07GB   5
+WORK=<HOME>/tide-20261218T142258Z

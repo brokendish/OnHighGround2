@@ -1,0 +1,23 @@
+200 0.003043s 147B /api/stats
+400 0.012899s 76B /api/elevation?lat=35.65&lon=139.77
+200 0.086218s 515B /api/hazard-check?lat=35.65&lon=139.77
+200 0.009952s 5071B /api/hazards/active
+200 1.605195s 3938B /api/live/summary
+200 0.004054s 157B /api/live/sun-moon?lat=35.65&lon=139.77
+200 0.001710s 141B /api/live/storm_surge/warnings
+200 0.002165s 1299B /api/live/trains/summary
+200 0.811911s 650033B /api/live/road-traffic/summary
+200 5.202451s 19319B /api/live/weather/jma/prefectures
+200 0.027391s 2431B /api/live/rain/timeline
+200 0.001948s 987B /api/tsunami/warnings/current
+200 0.209451s 18854B /api/earthquakes/recent
+200 0.003286s 304B /api/astro/current?lat=35.65&lon=139.77
+200 0.201263s 303B /api/weather/current?lat=35.65&lon=139.77
+200 0.001883s 277B /api/weather/rain/tile/latest
+404 0.001103s 153B /api/admin/datasets
+200 0.010566s osrm-walking nearest
+2026-12-18 14:28:57,115 INFO [hazard_engine] HazardEngine initialized: loaded_hazards=['inland_flood', 'lowland_poor_drainage', 'flood', 'tsunami', 'storm_surge', 'landslide'] time_margin=True tsunami_speed=30km/h
+2026-12-18 14:28:59,527 INFO [app.services.tide_service] tide runtime loaded year=2026 stations=50
+{"detail":"指定座標の標高データを取得できませんでした"}
+{"lat":35.6812,"lon":139.7671,"elevation":3.6,"unit":"m"} 200
+200 0.001848s prefectures 2回目

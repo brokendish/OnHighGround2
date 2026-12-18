@@ -1,0 +1,59 @@
+===== 1 23:23:00
+9e8a424700ca76e10becf72c642bb4ea3d5c6004
+ M scripts/ohg2-stream-menu.sh
+?? config/runtime-config.js
+NAME                               IMAGE                                                                                                    COMMAND                  SERVICE            CREATED        STATUS                    PORTS
+evacuation-navi-backend            onhighground2-backend-public                                                                             "sh -c 'umask 0007 &…"   backend-public     2 months ago   Up 2 weeks (healthy)      127.0.0.1:8000->8000/tcp
+evacuation-navi-backend-operator   onhighground2-backend-operator                                                                           "sh -c 'umask 0007 &…"   backend-operator   2 months ago   Up 2 weeks (healthy)      8100/tcp
+evacuation-navi-frontend           nginx:1.28.0-alpine@sha256:30f1c0d78e0ad60901648be663a710bdadf19e4c10ac6782c235200619158284              "/docker-entrypoint.…"   frontend           2 months ago   Up 2 weeks                127.0.0.1:8080->80/tcp
+evacuation-navi-martin             ghcr.io/maplibre/martin:1.14.0@sha256:fe5e8952312ca8ea0a25c4b1f72ceb13676f2b50dca310843e48b31c8ceb2264   "/usr/local/bin/mart…"   martin             2 months ago   Up 2 weeks (healthy)      
+evacuation-navi-operator-gateway   nginx:1.28.0-alpine@sha256:30f1c0d78e0ad60901648be663a710bdadf19e4c10ac6782c235200619158284              "/docker-entrypoint.…"   operator-gateway   2 months ago   Up 2 weeks (healthy)      80/tcp, 127.0.0.1:18100->8100/tcp
+evacuation-navi-osrm-walking       osrm/osrm-backend:v5.25.0@sha256:bdfa60e64ae1376bff6ff5605991be50600132a27469a4a9e77c23afd3a6d555        "sh -c ' test -f /da…"   osrm-walking       2 months ago   Up 2 weeks                5000/tcp, 127.0.0.1:5501->5001/tcp
+evacuation-navi-runtime-init       onhighground2-runtime-init                                                                               "sh -c 'python3 /ini…"   runtime-init       2 months ago   Exited (0) 2 months ago   
+bind <HOME>/Development/GitHub/OnHighGround2/data_runtime
+bind <HOME>/Development/GitHub/OnHighGround2/data_runtime
+TIDE_UID=0:0
+uid=10001(ohg2public) gid=10001(ohg2public) groups=10001(ohg2public),20001(ohg2leases)
+/data_runtime/backend/tide:
+total 0
+drwxr-xr-x 3    0    0  17 May 12  2026 .
+drwxr-xr-x 8 1000 1000 106 May 17  2026 ..
+drwxr-xr-x 2    0    0 119 May 12  2026 jma
+
+/data_runtime/backend/tide/jma:
+total 37228
+drwxr-xr-x 2 0 0      119 May 12  2026 .
+drwxr-xr-x 3 0 0       17 May 12  2026 ..
+-rw-r--r-- 1 0 0      289 May 12  2026 manifest.json
+-rw-r--r-- 1 0 0  5498174 May 12  2026 tide_extremes_2026.jsonl
+-rw-r--r-- 1 0 0 32611757 May 12  2026 tide_hourly_2026.jsonl
+-rw-r--r-- 1 0 0       72 May 12  2026 validation_report.json
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda3       598G   82G  516G  14% /data_runtime
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+1714a4276eb8   hererisk-fixture-api               0.02%     32.73MiB / 256MiB     12.79%    1.66MB / 1.47MB   30.6MB / 0B       1
+2e703be8863f   evacuation-navi-backend-operator   0.14%     54.2MiB / 3.823GiB    1.38%     34MB / 31.9MB     96.1MB / 441MB    5
+e9f8e3017ca3   evacuation-navi-backend            0.10%     1.591GiB / 3.823GiB   41.62%    950MB / 402MB     1.99GB / 527MB    16
+e6639fef0df0   evacuation-navi-operator-gateway   0.00%     3.668MiB / 3.823GiB   0.09%     32MB / 34MB       2.06MB / 2.12MB   5
+60a201e62b5a   evacuation-navi-frontend           0.00%     6.637MiB / 3.823GiB   0.17%     230MB / 164MB     58.8MB / 27.9MB   5
+cc0a684d74b3   evacuation-navi-martin             0.08%     20.47MiB / 3.823GiB   0.52%     53.7kB / 1.49kB   72MB / 17.2MB     11
+e54bdaf2d246   evacuation-navi-osrm-walking       0.00%     16.06MiB / 3.823GiB   0.41%     1.21MB / 1.54MB   1.32GB / 1.06GB   5
+{"station":"TK","date":"2026-12-31","records":[{"station":"TK","datetime":"2026-12-31T00:00:00+09:00","tide_cm":116},{"station":"TK","datetime":"2026-12-31T01:00:00+09:00","tide_cm":99},{"station":"TK","datetime":"2026-12-31T02:00:00+09:00","tide_cm":84},{"station":"TK","datetime":"2026-12-31T03:00:00+09:00","tide_cm":75},{"station":"TK","datetime":"2026-12-31T04:00:00+09:00","tide_cm":74},{"station":"TK","datetime":"2026-12-31T05:00:00+09:00","tide_cm":84},{"station":"TK","datetime":"2026-12-31T06:00:00+09:00","tide_cm":102},{"station":"TK","datetime":"2026-12-31T07:00:00+09:00","tide_cm":125},{"station":"TK","datetime":"2026-12-31T08:00:00+09:00","tide_cm":146},{"station":"TK","datetime":"2026-12-31T09:00:00+09:00","tide_cm":161},{"station":"TK","datetime":"2026-12-31T10:00:00+09:00","tide_cm":166},{"station":"TK","datetime":"2026-12-31T11:00:00+09:00","tide_cm":160},{"station":"TK","datetime":"2026-12-31T12:00:00+09:00","tide_cm":146},{"station":"TK","datetime":"2026-12-31T13:00:00+09:00","tide_cm":128},{"station":"TK","datetime":"2026-12-31T14:00:00+09:00","tide_cm":109},{"station":"TK","datetime":"2026-12-31T15:00:00+09:00","tide_cm":94},{"station":"TK","datetime":"2026-12-31T16:00:00+09:00","tide_cm":83},{"station":"TK","datetime":"2026-12-31T17:00:00+09:00","tide_cm":80},{"station":"TK","datetime":"2026-12-31T18:00:00+09:00","tide_cm":83},{"station":"TK","datetime":"2026-12-31T19:00:00+09:00","tide_cm":92},{"station":"TK","datetime":"2026-12-31T20:00:00+09:00","tide_cm":104},{"station":"TK","datetime":"2026-12-31T21:00:00+09:00","tide_cm":116},{"station":"TK","datetime":"2026-12-31T22:00:00+09:00","tide_cm":124},{"station":"TK","datetime":"2026-12-31T23:00:00+09:00","tide_cm":127}],"extremes":{"station":"TK","date":"2026-12-31","high_tides":[{"time":"2026-12-31T10:00:00+09:00","tide_cm":166}],"low_tides":[{"time":"2026-12-31T04:00:00+09:00","tide_cm":74},{"time":"2026-12-31T17:00:00+09:00","tide_cm":80}]}}
+===== 1-mem 23:23:03
+Filename				Type		Size		Used		Priority
+/swapfile                               file		2097148		1309500		-2
+procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu
+ 1  0 1309500 154624     12 1343832    0    0     3    11  464    1  1  0 99  0  0  0
+ 0  0 1309500 152608     12 1343924    0    0     0   818  683 1030  1  0 99  0  0  0
+ 0  0 1309500 156220     12 1343928    0    0     0   682  330  333  0  0 100  0  0  0
+空き=1084 swap空き=769 swap使用=1278 PSI=0.00
+空き=1073 swap空き=769 swap使用=1278 PSI=0.00
+空き=1073 swap空き=769 swap使用=1278 PSI=0.00
+空き=1073 swap空き=769 swap使用=1278 PSI=0.00
+MEM GATE OK
+1073 769 1278 341009 0 0.00
+===== 1-fs 23:23:28
+filesystem=xfs
+6.12.118+deb13-amd64
+WORK=<HOME>/tide-20261218T142258Z

@@ -1,0 +1,14 @@
+200 0.000978s 227044B /
+200 0.000606s 7765B /live
+403 0.000563s 153B /live/
+200 0.001610s 15B /health
+200 0.002802s 4712B /api/tide/stations
+    {'stations': 50, 'has_data': 50}
+200 0.009277s 357B /api/tide/current?lat=35.65&lon=139.77
+    {'available': True, 'current_tide_cm': 128, 'next_high_tide': {'time': '2026-12-19T00:03:00+09:00', 'tide_cm': 132, 'remaining_minutes': 33}, 'next_low_tide': {'time': '2026-12-19T05:43:00+09:00', 'tide_cm': 96, 'remaining_minutes': 373}, 'year': '2026'}
+200 0.001792s 4723B /api/live/tide/stations
+    {'stations': 50, 'has_data': 50}
+200 0.009701s 5909B /api/live/tide/stations/TK
+    {'name': '東京', 'current_tide_cm': 128, 'next_high_tide': {'time': '2026-12-19T00:03:00+09:00', 'tide_cm': 132, 'remaining_minutes': 33}, 'next_low_tide': {'time': '2026-12-19T05:43:00+09:00', 'tide_cm': 96, 'remaining_minutes': 373}, 'records': 72}
+200 0.008893s 5910B /api/live/tide/stations/QS
+    {'name': '横浜', 'current_tide_cm': 124, 'next_high_tide': {'time': '2026-12-19T00:01:00+09:00', 'tide_cm': 127, 'remaining_minutes': 31}, 'next_low_tide': {'time': '2026-12-19T05:33:00+09:00', 'tide_cm': 95, 'remaining_minutes': 363}, 'records': 72}

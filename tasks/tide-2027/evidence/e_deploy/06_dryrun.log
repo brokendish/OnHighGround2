@@ -1,0 +1,19 @@
+===== 6 23:27:12
+time="2026-12-18T23:27:13+09:00" level=warning msg="service \"backend-public\": ports[8000/tcp].mode: ports[].mode: host is only honored by the Swarm routing mesh"
+time="2026-12-18T23:27:13+09:00" level=warning msg="service \"frontend\": ports[80/tcp].mode: ports[].mode: host is only honored by the Swarm routing mesh"
+time="2026-12-18T23:27:13+09:00" level=warning msg="service \"operator-gateway\": ports[8100/tcp].mode: ports[].mode: host is only honored by the Swarm routing mesh"
+time="2026-12-18T23:27:13+09:00" level=warning msg="service \"osrm-walking\": ports[5001/tcp].mode: ports[].mode: host is only honored by the Swarm routing mesh"
+ Container onhighground2-backend-operator-run-28e342dd7d38 Creating 
+ Container onhighground2-backend-operator-run-28e342dd7d38 Created 
+  "result": "DRY_RUN_OK",
+MATCH 8 files
+===== 6-exchange 23:27:17
+time="2026-12-18T23:27:17+09:00" level=warning msg="service \"backend-public\": ports[8000/tcp].mode: ports[].mode: host is only honored by the Swarm routing mesh"
+time="2026-12-18T23:27:17+09:00" level=warning msg="service \"frontend\": ports[80/tcp].mode: ports[].mode: host is only honored by the Swarm routing mesh"
+time="2026-12-18T23:27:17+09:00" level=warning msg="service \"operator-gateway\": ports[8100/tcp].mode: ports[].mode: host is only honored by the Swarm routing mesh"
+time="2026-12-18T23:27:17+09:00" level=warning msg="service \"osrm-walking\": ports[5001/tcp].mode: ports[].mode: host is only honored by the Swarm routing mesh"
+ Container onhighground2-backend-operator-run-8e87f9abf5f0 Creating 
+ Container onhighground2-backend-operator-run-8e87f9abf5f0 Created 
+EXCHANGE OK /data_runtime/backend/tide
+MATCH 4 files
+WORK=<HOME>/tide-20261218T142258Z

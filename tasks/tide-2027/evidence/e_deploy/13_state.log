@@ -1,0 +1,72 @@
+===== 13-state 23:48:44
+HEAD=65d5066402b509fbcfe94de1836c822f0a6b6cfe
+ M scripts/ohg2-stream-menu.sh
+?? config/runtime-config.js
+/hererisk-fixture-api running start=2026-11-28T15:42:46.05401861Z restarts=0 oom=false
+/evacuation-navi-backend-operator exited start=2026-12-18T14:40:13.698193149Z restarts=0 oom=false
+/evacuation-navi-backend running start=2026-12-18T14:46:37.992859225Z restarts=0 oom=false
+/evacuation-navi-operator-gateway exited start=2026-12-18T14:40:54.302804021Z restarts=0 oom=false
+/evacuation-navi-frontend running start=2026-11-28T15:42:46.084449788Z restarts=0 oom=false
+/evacuation-navi-martin running start=2026-11-28T15:42:46.068539527Z restarts=0 oom=false
+/evacuation-navi-osrm-walking running start=2026-11-28T15:42:46.056808147Z restarts=0 oom=false
+/evacuation-navi-runtime-init exited start=2026-10-05T10:02:09.369872799Z restarts=0 oom=false
+10002:10002 755 .
+10002:10002 755 jma
+10002:10002 644 jma/generation.json
+10002:10002 644 jma/manifest.json
+10002:10002 644 jma/tide_extremes_2026.jsonl
+10002:10002 644 jma/tide_hourly_2026.jsonl
+10002:10002 644 jma/validation_report.json
+.jma_generations
+.jma_generations/20261218T142729Z-cb9159a6
+.jma_generations/20261218T142729Z-cb9159a6/generation.json
+.jma_generations/20261218T142729Z-cb9159a6/manifest_2026.json
+.jma_generations/20261218T142729Z-cb9159a6/manifest_2027.json
+.jma_generations/20261218T142729Z-cb9159a6/tide_extremes_2026.jsonl
+.jma_generations/20261218T142729Z-cb9159a6/tide_extremes_2027.jsonl
+.jma_generations/20261218T142729Z-cb9159a6/tide_hourly_2026.jsonl
+.jma_generations/20261218T142729Z-cb9159a6/tide_hourly_2027.jsonl
+.jma_generations/20261218T142729Z-cb9159a6/validation_report_2026.json
+.jma_generations/20261218T142729Z-cb9159a6/validation_report_2027.json
+  "result": "PUBLISHED",
+  "generation_id": "20261218T142729Z-cb9159a6",
+  "previous_generation": "20261218T142726Z-8cc33d28",
+  "result": "ROLLED_BACK",
+  "generation_id": "20261218T142726Z-8cc33d28",
+  "previous_generation": "20261218T142729Z-cb9159a6"
+after.sha256
+after_probe.sha256
+approved
+approved_baseline.sha256
+approved_candidate.sha256
+before
+before.jsonl.sha256
+before.sha256
+candidate.sha256
+candidate_again.sha256
+code_before
+deployed_at
+dry_run.json
+dry_run.sha256
+mem_base
+outside_before
+owner_after
+owner_after.sha256
+owner_before
+public_process
+publish.json
+publish.sha256
+rollback.json
+rolled_back.sha256
+state.sh
+tide_before.tar
+validated_2026_old
+warmup
+warmup_expected
+113M	<HOME>/tide-20261218T142258Z
+MATCH 4 files
+23484a005e097f65587ca7f3b9c75721368a15959f65af80c8038c7af9b29658  manifest.json
+376bdca73c09cc65afd3e9814553241657e7463d7505c47827ea4f3e486d5a5b  tide_extremes_2026.jsonl
+fb8303599009a0ae7cee94868d15d1f94a6b1f113cdea8eb4b90af025bac328a  tide_hourly_2026.jsonl
+4e8bc76785bcb9bfaba1a7fe4ca99526fd82eab8adb13c3205fdf327679298cf  validation_report.json
+WORK=<HOME>/tide-20261218T142258Z

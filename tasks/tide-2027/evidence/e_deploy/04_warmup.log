@@ -1,0 +1,10 @@
+===== 4-warmup 23:26:42
+WARMUP OK
+e9f8e3017ca30d1cbb59747044fdb439d424eabe8a9e1c4ff2bf15dcd09677c2 running 2026-12-18T14:24:12.345792785Z restarts=0
+===== 4-mem 23:26:43
+空き=1165 swap空き=939 swap使用=1108 PSI=0.00
+空き=1165 swap空き=939 swap使用=1108 PSI=0.00
+空き=1170 swap空き=939 swap使用=1108 PSI=0.00
+空き=1170 swap空き=939 swap使用=1108 PSI=0.00
+MEM GATE OK
+WORK=<HOME>/tide-20261218T142258Z
