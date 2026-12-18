@@ -1,0 +1,138 @@
+{
+ "service_sha256": "397aa11bcdb9d44e0ebaf2de056888dbacee5bafae054e9d73a92ead3c94b5a9",
+ "cases": {
+  "正常": {
+   "requests": 20,
+   "elapsed_s": 0.96,
+   "available": true,
+   "parse_calls": 2,
+   "parse_s": 0.92,
+   "station_master_reads": 1,
+   "first_ms": 927.8,
+   "max_after_first_ms": 2.6
+  },
+  "JSONL 破損: hourly 2026 の末尾": {
+   "requests": 20,
+   "elapsed_s": 0.32,
+   "available": false,
+   "parse_calls": 1,
+   "parse_s": 0.29,
+   "station_master_reads": 40,
+   "first_ms": 310.2,
+   "max_after_first_ms": 1.1
+  },
+  "JSONL 破損: extremes 2027 の末尾（最も遅く気付く）": {
+   "requests": 20,
+   "elapsed_s": 0.83,
+   "available": false,
+   "parse_calls": 2,
+   "parse_s": 0.77,
+   "station_master_reads": 40,
+   "first_ms": 818.8,
+   "max_after_first_ms": 1.2,
+   "20 秒間の連続要求": {
+    "requests": 22248,
+    "重い読込 [開始秒, 所要秒]": [
+     [
+      0.0,
+      0.83
+     ],
+     [
+      5.8,
+      0.88
+     ],
+     [
+      11.6,
+      0.94
+     ],
+     [
+      17.5,
+      0.82
+     ]
+    ],
+    "parse_s": 3.26
+   },
+   "16 thread 同時の parse_calls": 2
+  },
+  "必須 file 欠落: generation.json に記録あり": {
+   "requests": 20,
+   "elapsed_s": 0.01,
+   "available": false,
+   "parse_calls": 0,
+   "parse_s": 0,
+   "station_master_reads": 40,
+   "first_ms": 1.1,
+   "max_after_first_ms": 0.8
+  },
+  "必須 file 欠落: 潮位 directory なし": {
+   "requests": 20,
+   "elapsed_s": 0.01,
+   "available": false,
+   "parse_calls": 0,
+   "parse_s": 0,
+   "station_master_reads": 40,
+   "first_ms": 0.8,
+   "max_after_first_ms": 0.7
+  },
+  "必須 file 欠落: JSONL が 1 つもない": {
+   "requests": 20,
+   "elapsed_s": 0.01,
+   "available": false,
+   "parse_calls": 0,
+   "parse_s": 0,
+   "station_master_reads": 40,
+   "first_ms": 1.0,
+   "max_after_first_ms": 0.7
+  },
+  "年度不一致: 毎時 2 年・干満 1 年": {
+   "requests": 20,
+   "elapsed_s": 0.01,
+   "available": false,
+   "parse_calls": 0,
+   "parse_s": 0,
+   "station_master_reads": 40,
+   "first_ms": 1.0,
+   "max_after_first_ms": 0.8
+  },
+  "年度不一致: 2027 の file の中身が 2026": {
+   "requests": 20,
+   "elapsed_s": 0.78,
+   "available": true,
+   "parse_calls": 2,
+   "parse_s": 0.74,
+   "station_master_reads": 1,
+   "first_ms": 745.1,
+   "max_after_first_ms": 2.0
+  },
+  "地点マスター: 壊れた JSON": {
+   "requests": 20,
+   "elapsed_s": 0.01,
+   "available": false,
+   "parse_calls": 0,
+   "parse_s": 0,
+   "station_master_reads": 40,
+   "first_ms": 0.9,
+   "max_after_first_ms": 0.7
+  },
+  "地点マスター: file なし": {
+   "requests": 20,
+   "elapsed_s": 0.01,
+   "available": false,
+   "parse_calls": 0,
+   "parse_s": 0,
+   "station_master_reads": 40,
+   "first_ms": 0.8,
+   "max_after_first_ms": 0.6
+  },
+  "毎時 JSONL が全て 0 byte（干満は正常）": {
+   "requests": 20,
+   "elapsed_s": 0.02,
+   "available": false,
+   "parse_calls": 1,
+   "parse_s": 0.0,
+   "station_master_reads": 40,
+   "first_ms": 1.1,
+   "max_after_first_ms": 1.1
+  }
+ }
+}
