@@ -1,0 +1,136 @@
+{
+ "label": "before",
+ "tide_service_sha256": "4a077eeddb9a2bb7edc90698069d767fb254f023bca0cb38450be5afce46fb84",
+ "filesystem_steps": 6,
+ "cases": [
+  {
+   "switch": "first_publish",
+   "before_step": 3,
+   "api_generation": "MIXED",
+   "hourly_2027_0101": {
+    "records": 0,
+    "high_tides": [
+     163
+    ]
+   },
+   "http_errors": 0
+  },
+  {
+   "switch": "rollback",
+   "before_step": 0,
+   "api_generation": "old"
+  },
+  {
+   "switch": "rollback",
+   "before_step": 1,
+   "api_generation": "old"
+  },
+  {
+   "switch": "rollback",
+   "before_step": 2,
+   "api_generation": "old"
+  },
+  {
+   "switch": "rollback",
+   "before_step": 3,
+   "api_generation": "old"
+  },
+  {
+   "switch": "rollback",
+   "before_step": 4,
+   "api_generation": "old"
+  },
+  {
+   "switch": "rollback",
+   "before_step": 5,
+   "api_generation": "old"
+  },
+  {
+   "switch": "rollback",
+   "before_step": 6,
+   "api_generation": "old"
+  },
+  {
+   "switch": "rollback",
+   "before_step": 7,
+   "api_generation": "old"
+  },
+  {
+   "switch": "publish_again",
+   "before_step": 0,
+   "api_generation": "new"
+  },
+  {
+   "switch": "publish_again",
+   "before_step": 1,
+   "api_generation": "new"
+  },
+  {
+   "switch": "publish_again",
+   "before_step": 2,
+   "api_generation": "new"
+  },
+  {
+   "switch": "publish_again",
+   "before_step": 3,
+   "api_generation": "MIXED",
+   "hourly_2027_0101": {
+    "records": 0,
+    "high_tides": [
+     163
+    ]
+   },
+   "http_errors": 0
+  },
+  {
+   "switch": "publish_again",
+   "before_step": 4,
+   "api_generation": "MIXED",
+   "hourly_2027_0101": {
+    "records": 0,
+    "high_tides": []
+   },
+   "http_errors": 0
+  },
+  {
+   "switch": "publish_again",
+   "before_step": 5,
+   "api_generation": "MIXED",
+   "hourly_2027_0101": {
+    "records": 0,
+    "high_tides": []
+   },
+   "http_errors": 0
+  },
+  {
+   "switch": "concurrent_16_requests",
+   "before_step": null,
+   "api_generation": "consistent",
+   "loads": 2,
+   "http_errors": 0
+  },
+  {
+   "switch": "concurrent_16_requests",
+   "before_step": null,
+   "api_generation": "MIXED",
+   "loads": 1,
+   "http_errors": 0
+  },
+  {
+   "switch": "concurrent_16_requests",
+   "before_step": null,
+   "api_generation": "consistent",
+   "loads": 2,
+   "http_errors": 0
+  },
+  {
+   "switch": "concurrent_16_requests",
+   "before_step": null,
+   "api_generation": "consistent",
+   "loads": 1,
+   "http_errors": 0
+  }
+ ],
+ "mixed": 5,
+ "total": 19
+}

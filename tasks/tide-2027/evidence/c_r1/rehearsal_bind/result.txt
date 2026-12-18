@@ -1,0 +1,30 @@
+PASS 0 承認 commit と基準一覧を commit から取得
+PASS 1 配置方式（bind）を両 service で同じに判定
+PASS 1 所有者 uid
+PASS 1 Baseline には新 CLI が無い（工程 4 までに使っていない）
+PASS 2 実行中 job を検出
+PASS 2 job なしなら空
+PASS 2 管理側 2 service が停止
+PASS 3 移行前 2026 年が記録と一致
+PASS 3 退避した 4 file が読み戻せる
+PASS 4 導入前の code は不一致と判定
+PASS 4 HEAD・起動・稼働 code
+PASS 4 稼働 code の差異を検出
+PASS 4 配備後に再起動していない process を検出
+PASS 5 候補 8 file が承認済み一覧と一致
+PASS 6 dry-run と全件照合
+PASS 6 --replace-year 2026 の指定漏れを公開前に検出（DRY_RUN_OK でも不合格）
+PASS 6 dry-run 2 回の後も公開中は不変
+PASS 7 候補の変更を検出し公開しない
+PASS 7 公開前の API は移行前の世代
+PASS 7 直前照合と公開
+PASS 8 公開後の全件照合
+PASS 8 切り替え後も再起動前の API は応答する
+PASS 9 再起動とウォームアップ
+PASS 10 文書の期待値 4 行と API が一致
+PASS 11 管理側の稼働 code と保護（反映は実行しない）
+PASS 11 確認が終わるまで管理画面は開かない
+PASS 切り戻し（データ全件一致・起動）
+PASS 切り戻し後の API は移行前の世代
+PASS 切り戻しで code は戻していない
+PASS 新世代へ再切り替え

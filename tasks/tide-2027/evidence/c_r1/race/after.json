@@ -1,0 +1,152 @@
+{
+ "label": "after",
+ "tide_service_sha256": "a75360c5424b529005e826aaf8153ead99cac56422d0ecda4555088232f7cb7c",
+ "filesystem_steps": 7,
+ "cases": [
+  {
+   "switch": "first_publish",
+   "before_step": 3,
+   "api_generation": "new"
+  },
+  {
+   "switch": "rollback",
+   "before_step": 0,
+   "api_generation": "old"
+  },
+  {
+   "switch": "rollback",
+   "before_step": 1,
+   "api_generation": "old"
+  },
+  {
+   "switch": "rollback",
+   "before_step": 2,
+   "api_generation": "old"
+  },
+  {
+   "switch": "rollback",
+   "before_step": 3,
+   "api_generation": "old"
+  },
+  {
+   "switch": "rollback",
+   "before_step": 4,
+   "api_generation": "old"
+  },
+  {
+   "switch": "rollback",
+   "before_step": 5,
+   "api_generation": "old"
+  },
+  {
+   "switch": "rollback",
+   "before_step": 6,
+   "api_generation": "old"
+  },
+  {
+   "switch": "rollback",
+   "before_step": 7,
+   "api_generation": "old"
+  },
+  {
+   "switch": "rollback",
+   "before_step": 8,
+   "api_generation": "old"
+  },
+  {
+   "switch": "rollback",
+   "before_step": 9,
+   "api_generation": "old"
+  },
+  {
+   "switch": "rollback",
+   "before_step": 10,
+   "api_generation": "old"
+  },
+  {
+   "switch": "rollback",
+   "before_step": 11,
+   "api_generation": "old"
+  },
+  {
+   "switch": "rollback",
+   "before_step": 12,
+   "api_generation": "old"
+  },
+  {
+   "switch": "publish_again",
+   "before_step": 0,
+   "api_generation": "new"
+  },
+  {
+   "switch": "publish_again",
+   "before_step": 1,
+   "api_generation": "new"
+  },
+  {
+   "switch": "publish_again",
+   "before_step": 2,
+   "api_generation": "new"
+  },
+  {
+   "switch": "publish_again",
+   "before_step": 3,
+   "api_generation": "new"
+  },
+  {
+   "switch": "publish_again",
+   "before_step": 4,
+   "api_generation": "new"
+  },
+  {
+   "switch": "publish_again",
+   "before_step": 5,
+   "api_generation": "new"
+  },
+  {
+   "switch": "publish_again",
+   "before_step": 6,
+   "api_generation": "new"
+  },
+  {
+   "switch": "publish_again",
+   "before_step": 7,
+   "api_generation": "new"
+  },
+  {
+   "switch": "publish_again",
+   "before_step": 8,
+   "api_generation": "new"
+  },
+  {
+   "switch": "concurrent_16_requests",
+   "before_step": null,
+   "api_generation": "consistent",
+   "loads": 1,
+   "http_errors": 0
+  },
+  {
+   "switch": "concurrent_16_requests",
+   "before_step": null,
+   "api_generation": "consistent",
+   "loads": 1,
+   "http_errors": 0
+  },
+  {
+   "switch": "concurrent_16_requests",
+   "before_step": null,
+   "api_generation": "consistent",
+   "loads": 1,
+   "http_errors": 0
+  },
+  {
+   "switch": "concurrent_16_requests",
+   "before_step": null,
+   "api_generation": "consistent",
+   "loads": 1,
+   "http_errors": 0
+  }
+ ],
+ "mixed": 0,
+ "total": 27
+}

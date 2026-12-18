@@ -1,0 +1,270 @@
+{
+ "phase": "TIDE-2027-C-R1",
+ "before": "8f2b6194f889432849ffa9f65237e77909412722",
+ "after": "ca40829c9a398a69e00611c6f1a31a6b013ad605",
+ "after_note": "測定は commit message と手順書だけが違う作業 commit で実施。tide_service.py・API の内容は同一",
+ "unit": "MiB / ms",
+ "conditions": "2026+2027 年、ハザード読込あり、同じ image、worker 1、上限なし、外部通信なし。各版 4 回（うち 2 回は初回を 16 並列）。値は測定順",
+ "order": [
+  "before/single",
+  "after/single",
+  "before/concurrent16",
+  "after/concurrent16",
+  "after/single",
+  "before/single",
+  "after/concurrent16",
+  "before/concurrent16"
+ ],
+ "metrics": {
+  "process_rss_before_tide": {
+   "before": {
+    "median": 1705.85,
+    "values": [
+     1706.4,
+     1705.8,
+     1705.9,
+     1705.6
+    ]
+   },
+   "after": {
+    "median": 1706.05,
+    "values": [
+     1706.1,
+     1706.0,
+     1704.4,
+     1706.1
+    ]
+   }
+  },
+  "process_rss_steady": {
+   "before": {
+    "median": 2206.75,
+    "values": [
+     2206.0,
+     2206.9,
+     2207.0,
+     2206.6
+    ]
+   },
+   "after": {
+    "median": 2207.15,
+    "values": [
+     2207.3,
+     2207.1,
+     2205.5,
+     2207.2
+    ]
+   }
+  },
+  "process_peak_rss_first_load": {
+   "before": {
+    "median": 2206.75,
+    "values": [
+     2205.9,
+     2206.9,
+     2206.9,
+     2206.6
+    ]
+   },
+   "after": {
+    "median": 2207.15,
+    "values": [
+     2207.2,
+     2207.1,
+     2205.4,
+     2207.2
+    ]
+   }
+  },
+  "container_anon_steady": {
+   "before": {
+    "median": 2145.75,
+    "values": [
+     2144.7,
+     2146.2,
+     2145.7,
+     2145.8
+    ]
+   },
+   "after": {
+    "median": 2146.15,
+    "values": [
+     2145.9,
+     2146.6,
+     2144.3,
+     2146.4
+    ]
+   }
+  },
+  "container_cgroup_peak_after_first_load": {
+   "before": {
+    "median": 2552.35,
+    "values": [
+     2554.2,
+     2623.2,
+     2392.1,
+     2550.5
+    ]
+   },
+   "after": {
+    "median": 2268.1,
+    "values": [
+     2189.1,
+     2338.9,
+     2409.2,
+     2197.3
+    ]
+   }
+  },
+  "first_response_ms": {
+   "before": {
+    "median": 1226.55,
+    "values": [
+     1275.3,
+     1163.0,
+     1177.8,
+     1281.8
+    ]
+   },
+   "after": {
+    "median": 1214.8,
+    "values": [
+     3473.7,
+     1240.5,
+     1189.1,
+     1117.6
+    ]
+   }
+  },
+  "cached_current_ms_median": {
+   "before": {
+    "median": 1.2,
+    "values": [
+     1.2,
+     1.4,
+     1.2,
+     1.2
+    ]
+   },
+   "after": {
+    "median": 1.3,
+    "values": [
+     1.3,
+     1.2,
+     1.3,
+     1.3
+    ]
+   }
+  },
+  "cached_hourly_ms_median": {
+   "before": {
+    "median": 1.0,
+    "values": [
+     1.0,
+     1.1,
+     1.0,
+     1.0
+    ]
+   },
+   "after": {
+    "median": 1.0,
+    "values": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "cached_live_ms_median": {
+   "before": {
+    "median": 3.55,
+    "values": [
+     3.6,
+     3.7,
+     3.5,
+     3.5
+    ]
+   },
+   "after": {
+    "median": 3.6,
+    "values": [
+     3.7,
+     3.5,
+     3.6,
+     3.6
+    ]
+   }
+  },
+  "process_peak_rss_reload": {
+   "before": {
+    "median": 2221.15,
+    "values": [
+     2220.4,
+     2221.3,
+     2221.3,
+     2221.0
+    ]
+   },
+   "after": {
+    "median": 2727.7,
+    "values": [
+     2728.1,
+     2727.7,
+     2726.0,
+     2727.7
+    ]
+   }
+  },
+  "process_rss_after_reload": {
+   "before": {
+    "median": 2221.15,
+    "values": [
+     2220.4,
+     2221.3,
+     2221.3,
+     2221.0
+    ]
+   },
+   "after": {
+    "median": 2265.05,
+    "values": [
+     2265.0,
+     2265.3,
+     2265.1,
+     2263.9
+    ]
+   }
+  },
+  "reload_ms": {
+   "before": {
+    "median": 986.2,
+    "values": [
+     1110.8,
+     1010.2,
+     952.8,
+     962.2
+    ]
+   },
+   "after": {
+    "median": 1707.85,
+    "values": [
+     2432.5,
+     1948.8,
+     1349.6,
+     1466.9
+    ]
+   }
+  }
+ },
+ "module_only_first_load_ms": [
+  "/before/backend [784, 794, 954, 996]",
+  "/after/backend [803, 817, 834, 835]",
+  "/before/backend [785, 800, 806, 806]",
+  "/after/backend [806, 814, 882, 896]",
+  "/before/backend [795, 800, 825, 826]",
+  "/after/backend [807, 810, 824, 933]"
+ ],
+ "reload": "再読込は旧・新 cache が一時的に共存する（失敗時に正常な cache を残すため）。公開バックエンドに再読込を呼ぶ経路は無く、測定用に追加した起動 script から呼んだ。管理側の呼び出し元は潮位の反映 job だけで、世代公開の保護により到達しない",
+ "production": "本番 VPS のメモリ許容性は未検証"
+}

@@ -1,0 +1,129 @@
+{
+ "phase": "TIDE-2027-C-R1",
+ "date": "2026-12-18",
+ "result": "PASS（ローカル・隔離ステージング）",
+ "production": "未検証・未操作。本番反映は OWNER 承認待ち",
+ "commits": {
+  "baseline": "03d9c1441719661eb326e267b33ccecc5a536ced",
+  "codex_verified_candidate": "8f2b6194f889432849ffa9f65237e77909412722",
+  "work_baseline": "fba22d2dab16756a9cd5f82cf4cc58e16252cefe",
+  "product_commit": "ca40829c9a398a69e00611c6f1a31a6b013ad605",
+  "note": "候補はこの file を含む branch の先頭。product_commit より後の変更は tasks/ の記録だけ"
+ },
+ "R1-T01_reproduction": {
+  "method": "実データ・実 HTTP・実 renameat2。tide_service が file system に触れる直前の全地点へ切り替えを割り込ませ、4 API の応答一式を各世代の正解と完全比較",
+  "before": {
+   "cases": 19,
+   "mixed_or_incomplete": 5
+  },
+  "after": {
+   "cases": 27,
+   "mixed_or_incomplete": 0
+  },
+  "unit_tests_before": "16 件中 14 失敗",
+  "unit_tests_after": "16 件合格",
+  "evidence": [
+   "evidence/c_r1/race/",
+   "evidence/c_r1/unit_before_fba22d2.txt"
+  ]
+ },
+ "R1-T02_consistency": {
+  "単年・複数年の読み込み": "PASS",
+  "初回読み込みと公開の競合": "PASS",
+  "初回読み込みと切り戻しの競合": "PASS",
+  "JSONL を読む途中の切り替え": "PASS",
+  "読み込み中の世代の退避と削除": "PASS",
+  "同時初回要求（読み込み 1 回）": "PASS",
+  "応答の組み立て中の再読込（3 API の全呼び出し地点）": "PASS",
+  "読み込み失敗を cache に残さない": "PASS",
+  "再読込失敗時に正常な cache を維持": "PASS",
+  "read-only mount・別 uid": "PASS"
+ },
+ "R1-T03_publish_control": {
+  "linux_contract": "207 passed in 36.79s",
+  "unchanged_files": "公開 CLI・世代公開・pipeline・管理 API・registry は差分なし"
+ },
+ "R1-T04_runbook": {
+  "named_volume": {
+   "pass": 30,
+   "fail": 0
+  },
+  "bind_mount": {
+   "pass": 30,
+   "fail": 0
+  },
+  "document_sha256": "b7c31446371469f24672df4576c24f729e7322d7e26fd8be3138bf6daadd1ff2",
+  "not_rehearsed": [
+   "通常の年次更新・公開済み年度の修正・旧年度を外す の各節（初回移行との差分表）",
+   "本番の host（Linux、sudo、cron、WordPress）",
+   "開発機から本番への転送"
+  ]
+ },
+ "regression": {
+  "tests": "1,971 passed / 15 skipped / 1 failed（既知の test_tsunami_status_is_valid）",
+  "backend_tests": "408 passed",
+  "e2e": "91 passed（潮位・日月・気象 5 file + live-stream）",
+  "boundary_ui": "6 passed",
+  "boundary_api": "東京・横浜 × 3 時刻が R1 の記録と byte 一致（再起動前後とも）"
+ },
+ "codex_script": "evidence/codex/isolated_checks.py を変更せず実行すると、混在を期待する assertion が成立せず停止する（応答は完全な旧世代）。この script の割り込み地点は Path.glob で、修正後はそこを通らないため、これ単独では証明にしない",
+ "inherited": {
+  "C-01": "新規差分だけ確認。潮位の読み込み・API 2 file・手順書・test",
+  "C-02": "継承。データの sha256 と download/normalize/validate の code が不変",
+  "C-03": "sha256 を再照合して一致",
+  "C-04": "再検証 PASS（C-F01 解消、公開制御は Linux 契約）",
+  "C-05": "再検証 PASS（指定漏れを公開前に検出）",
+  "C-06": "再検証 PASS",
+  "C-07": "差分を測定。常駐・初回読込は同等",
+  "C-08": "再検証 PASS（隔離環境での演習）",
+  "C-09": "公開処理は不変のため継承。1 年分・2 年分の読み込みは再確認",
+  "C-10": "影響範囲を再検証"
+ },
+ "preservation": {
+  "data_files": [
+   {
+    "path": "data_lake/normalized/japan/tide/jma/2026/tide_hourly_2026.jsonl",
+    "sha256": "fb8303599009a0ae7cee94868d15d1f94a6b1f113cdea8eb4b90af025bac328a",
+    "match": true
+   },
+   {
+    "path": "data_lake/normalized/japan/tide/jma/2026/tide_extremes_2026.jsonl",
+    "sha256": "19456c7c180b86cac631fe68cef28ec3b4f070703c2f5ccd3c15700cf3d11fc9",
+    "match": true
+   },
+   {
+    "path": "data_lake/normalized/japan/tide/jma/2027/tide_hourly_2027.jsonl",
+    "sha256": "01b23807b0f11a7902b81b553b6b43695889fc9a885ec1bcee12fc2c300b1d69",
+    "match": true
+   },
+   {
+    "path": "data_lake/normalized/japan/tide/jma/2027/tide_extremes_2027.jsonl",
+    "sha256": "ceaf5b1c4067949d066183c35bc167761add5e0c4183feaafa32d0815c82ce01",
+    "match": true
+   },
+   {
+    "path": "data_lake/validated/japan/tide/jma/2026/tide_hourly_2026.jsonl",
+    "sha256": "fb8303599009a0ae7cee94868d15d1f94a6b1f113cdea8eb4b90af025bac328a",
+    "match": true
+   },
+   {
+    "path": "data_lake/validated/japan/tide/jma/2026/tide_extremes_2026.jsonl",
+    "sha256": "19456c7c180b86cac631fe68cef28ec3b4f070703c2f5ccd3c15700cf3d11fc9",
+    "match": true
+   },
+   {
+    "path": "data_lake/validated/japan/tide/jma/2027/tide_hourly_2027.jsonl",
+    "sha256": "01b23807b0f11a7902b81b553b6b43695889fc9a885ec1bcee12fc2c300b1d69",
+    "match": true
+   },
+   {
+    "path": "data_lake/validated/japan/tide/jma/2027/tide_extremes_2027.jsonl",
+    "sha256": "ceaf5b1c4067949d066183c35bc167761add5e0c4183feaafa32d0815c82ce01",
+    "match": true
+   }
+  ],
+  "r1_backup_sha256sums_ok": true,
+  "existing_task_files": 431,
+  "modified_existing_task_files": []
+ }
+}
