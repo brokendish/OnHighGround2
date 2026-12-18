@@ -1,0 +1,19 @@
+10002:10002 755 d .
+10002:10002 755 d ./.jma_generations
+10002:10002 755 d ./.jma_generations/20261218T134452Z-744f51d1
+10002:10002 755 d ./jma
+10002:10002 600 f links=1 ./.jma.publish.lock
+10002:10002 644 f links=1 ./.jma_generations/20261218T134452Z-744f51d1/generation.json
+10002:10002 644 f links=1 ./.jma_generations/20261218T134452Z-744f51d1/manifest.json
+10002:10002 644 f links=1 ./.jma_generations/20261218T134452Z-744f51d1/tide_extremes_2026.jsonl
+10002:10002 644 f links=1 ./.jma_generations/20261218T134452Z-744f51d1/tide_hourly_2026.jsonl
+10002:10002 644 f links=1 ./.jma_generations/20261218T134452Z-744f51d1/validation_report.json
+10002:10002 644 f links=1 ./jma/generation.json
+10002:10002 644 f links=1 ./jma/manifest_2026.json
+10002:10002 644 f links=1 ./jma/manifest_2027.json
+10002:10002 644 f links=1 ./jma/tide_extremes_2026.jsonl
+10002:10002 644 f links=1 ./jma/tide_extremes_2027.jsonl
+10002:10002 644 f links=1 ./jma/tide_hourly_2026.jsonl
+10002:10002 644 f links=1 ./jma/tide_hourly_2027.jsonl
+10002:10002 644 f links=1 ./jma/validation_report_2026.json
+10002:10002 644 f links=1 ./jma/validation_report_2027.json

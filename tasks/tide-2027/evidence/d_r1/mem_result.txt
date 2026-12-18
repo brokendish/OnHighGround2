@@ -1,0 +1,26 @@
+作業前の記録: 1076 787 1261 15 0 0.00
+PASS 工程 1 本番の実測値 → MEM GATE OK（15 秒）
+PASS 工程 1 空き 899 → MEM GATE NG（swap 入出力 0/3 回）（15 秒）
+PASS 工程 1 swap 空き 599 → MEM GATE NG（swap 入出力 0/3 回）（15 秒）
+PASS 工程 1 swap 入出力が続く → MEM GATE NG（swap 入出力 3/3 回）（15 秒）
+PASS 工程 1 swap 入出力が 1 回だけ → MEM GATE OK（15 秒）
+PASS 工程 4 空き 799 → MEM GATE NG（swap 入出力 0/3 回）（15 秒）
+PASS 工程 10 空き 670 が 10 分 → MEM OK（最小 670 MiB）（600 秒）
+PASS 空き 599: 完了としない → MEM HOLD（最小 599 MiB、600 MiB 未満があった）（600 秒）
+PASS 空き 499 が続く → MEM ABORT: 空き 500 MiB 未満が 5 分継続（301 秒）
+PASS 空き 499 が 200 秒で回復 → MEM HOLD（最小 499 MiB、600 MiB 未満があった）（600 秒）
+PASS 空き 299: すぐ中断 → MEM ABORT: 空き 300 MiB 未満（0 秒）
+PASS 急な低下: すぐ中断 → MEM ABORT: 空きが 1 分で 200 MiB 低下（30 秒）
+PASS swap 使用 +200 → MEM ABORT: swap 使用が作業前より 200 MiB 増加（10 秒）
+PASS swap 使用 +199 → MEM OK（最小 1076 MiB）（600 秒）
+PASS swap 入出力が続く → MEM ABORT: swap 入出力が 1 分継続（60 秒）
+PASS swap 入出力が途切れる → MEM OK（最小 1076 MiB）（600 秒）
+PASS PSI 5.01 → MEM ABORT: PSI some avg60 = 5.01（0 秒）
+PASS PSI 5.00 → MEM OK（最小 1076 MiB）（600 秒）
+PASS OOM → MEM ABORT: OOM 発生（0 秒）
+PASS WordPress の異常・5 秒超が続く → MEM ABORT: WordPress の異常または 5 秒超が 2 回継続（20 秒）
+PASS WordPress の失敗が 1 回だけ → MEM OK（最小 1076 MiB）（601 秒）
+PASS 公開 API の異常が続く → MEM ABORT: 公開 API の異常が 2 回継続（20 秒）
+PASS 作業前の記録なし → MEM ABORT: 作業前の記録が無い（0 秒）
+PASS 実際の /proc を読める
+exit 0

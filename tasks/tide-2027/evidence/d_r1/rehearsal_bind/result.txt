@@ -1,0 +1,33 @@
+PASS 0 基準の取得
+PASS 1 初期状態は root 所有（本番と同じ）
+PASS 1 file system の表示
+PASS 3b 管理側が動いている間は変更しない
+PASS 3 退避と baseline
+PASS 3b symlink があれば確認が不合格
+PASS 3b symlink の先と領域の外は変わらない
+PASS 3b hard link があれば確認が不合格
+PASS 3b 変更用 container からは潮位領域しか見えない
+PASS 3b 確認 3 件
+PASS 3b 一部だけ変わった状態からの切り戻し
+PASS 3b 所有者だけ変わり、SHA・権限・領域外は不変、公開側 uid で全 file を読める
+PASS 3b 照合した process は公開側の uid 10001
+PASS 4 承認 code
+PASS 4 再起動後の公開側が新しい所有者の file を読める
+PASS 5 候補 8 file
+PASS 3b 工程 5 の後でも所有者を元へ戻せる
+PASS CLI は root 所有のままでは中止する（uid 10002）
+PASS 3b もう一度変更
+PASS 6 uid 10002 で dry-run と全件照合
+PASS 6 directory の交換
+PASS 6 確認用 directory が残らない
+PASS 7 uid 10002 で公開
+PASS 8 公開後の照合と process
+PASS 8 公開後の全 entry が 10002:10002
+PASS 9 再起動
+PASS 4・9 dc restart backend-public は runtime-init を起動しない
+PASS 11 管理側の再開（docker start）
+PASS 11 runtime-init・公開側・管理画面に影響なし
+PASS 11 管理画面だけを再開
+参考: dc start backend-operator は runtime-init を起動した
+PASS 切り戻し（所有者は 10002 のまま）
+PASS 切り戻し後の所有者
