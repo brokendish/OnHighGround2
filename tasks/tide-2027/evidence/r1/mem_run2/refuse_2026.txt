@@ -1,0 +1,2 @@
+FAIL: TideGenerationError: 公開中の 2027 年が消えるため拒否しました（全年度を --years に指定してください）
+exit=1

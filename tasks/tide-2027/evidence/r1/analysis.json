@@ -1,0 +1,1241 @@
+{
+ "runs": [
+  {
+   "run": "mem_run1",
+   "conditions": {
+    "A": {
+     "public_process_rss_before_tide_mb": 1707.8,
+     "public_process_rss_steady_mb": 1957.2,
+     "public_process_peak_rss_mb": 1957.2,
+     "public_process_swap_mb": 0.0,
+     "public_container_steady_mb": {
+      "cur": 2325.2,
+      "anon": 1885.2,
+      "file": 431.7,
+      "swap": 0.0
+     },
+     "public_startup_cgroup_peak_mb": 2257.7,
+     "public_cgroup_peak_after_first_tide_mb": 2335.4,
+     "public_anon_peak_during_first_tide_mb": 1894.4,
+     "first_call_ms": 498.8,
+     "cached_ms_median": 0.9,
+     "cached_ms_p95": 1.0,
+     "operator_process_rss_mb": 64.4,
+     "operator_container_steady_mb": {
+      "cur": 51.5,
+      "anon": 47.6,
+      "file": 1.2,
+      "swap": 0.0
+     },
+     "operator_cgroup_peak_mb": 64.0,
+     "stack_steady_mb": {
+      "cur": 4644.7,
+      "anon": 3013.2,
+      "file": 1607.7
+     },
+     "stack_by_service_anon_mb": {
+      "public": 1885.2,
+      "operator": 47.6,
+      "gateway": 6.8,
+      "frontend": 7.0,
+      "martin": 32.8,
+      "osrm-walking": 1033.8
+     },
+     "stack_switch_restart_peak_mb": {
+      "cur": 5828.2,
+      "anon": 3022.4
+     },
+     "publisher_cgroup_peak_mb": null,
+     "vm_used_steady_mb": 4199.5,
+     "vm_used_switch_peak_mb": 4182.0,
+     "vm_swap_used_mb": 0.0,
+     "restart_samples": 180
+    },
+    "B": {
+     "public_process_rss_before_tide_mb": 1708.6,
+     "public_process_rss_steady_mb": 1955.1,
+     "public_process_peak_rss_mb": 1955.1,
+     "public_process_swap_mb": 0.0,
+     "public_container_steady_mb": {
+      "cur": 2356.4,
+      "anon": 1883.1,
+      "file": 464.9,
+      "swap": 0.0
+     },
+     "public_startup_cgroup_peak_mb": 2268.3,
+     "public_cgroup_peak_after_first_tide_mb": 2366.6,
+     "public_anon_peak_during_first_tide_mb": 1892.3,
+     "first_call_ms": 581.8,
+     "cached_ms_median": 1.0,
+     "cached_ms_p95": 1.5,
+     "operator_process_rss_mb": 64.2,
+     "operator_container_steady_mb": {
+      "cur": 59.1,
+      "anon": 47.4,
+      "file": 9.8,
+      "swap": 0.0
+     },
+     "operator_cgroup_peak_mb": 68.5,
+     "stack_steady_mb": {
+      "cur": 4640.7,
+      "anon": 3010.9,
+      "file": 1607.7
+     },
+     "stack_by_service_anon_mb": {
+      "public": 1883.1,
+      "operator": 47.4,
+      "gateway": 6.8,
+      "frontend": 7.1,
+      "martin": 32.8,
+      "osrm-walking": 1033.8
+     },
+     "stack_switch_restart_peak_mb": {
+      "cur": 4702.7,
+      "anon": 3030.4
+     },
+     "publisher_cgroup_peak_mb": 126.2,
+     "vm_used_steady_mb": 4211.3,
+     "vm_used_switch_peak_mb": 4221.5,
+     "vm_swap_used_mb": 0.0,
+     "restart_samples": 187
+    },
+    "C": {
+     "public_process_rss_before_tide_mb": 1707.5,
+     "public_process_rss_steady_mb": 2208.0,
+     "public_process_peak_rss_mb": 2208.0,
+     "public_process_swap_mb": 0.0,
+     "public_container_steady_mb": {
+      "cur": 2639.9,
+      "anon": 2136.0,
+      "file": 493.9,
+      "swap": 0.0
+     },
+     "public_startup_cgroup_peak_mb": 2256.9,
+     "public_cgroup_peak_after_first_tide_mb": 2649.6,
+     "public_anon_peak_during_first_tide_mb": 2145.2,
+     "first_call_ms": 1904.4,
+     "cached_ms_median": 1.4,
+     "cached_ms_p95": 1.9,
+     "operator_process_rss_mb": 64.2,
+     "operator_container_steady_mb": {
+      "cur": 50.6,
+      "anon": 47.4,
+      "file": 1.2,
+      "swap": 0.0
+     },
+     "operator_cgroup_peak_mb": 63.1,
+     "stack_steady_mb": {
+      "cur": 4916.6,
+      "anon": 3263.8,
+      "file": 1628.1
+     },
+     "stack_by_service_anon_mb": {
+      "public": 2136.0,
+      "operator": 47.4,
+      "gateway": 6.8,
+      "frontend": 7.1,
+      "martin": 32.8,
+      "osrm-walking": 1033.8
+     },
+     "stack_switch_restart_peak_mb": {
+      "cur": 4933.5,
+      "anon": 3273.1
+     },
+     "publisher_cgroup_peak_mb": 158.1,
+     "vm_used_steady_mb": 4412.5,
+     "vm_used_switch_peak_mb": 4465.1,
+     "vm_swap_used_mb": 0.0,
+     "restart_samples": 205
+    },
+    "A2": {
+     "public_process_rss_before_tide_mb": 1707.8,
+     "public_process_rss_steady_mb": 1957.3,
+     "public_process_peak_rss_mb": 1957.3,
+     "public_process_swap_mb": 0.0,
+     "public_container_steady_mb": {
+      "cur": 2326.2,
+      "anon": 1885.3,
+      "file": 431.7,
+      "swap": 0.0
+     },
+     "public_startup_cgroup_peak_mb": 2257.9,
+     "public_cgroup_peak_after_first_tide_mb": 2336.5,
+     "public_anon_peak_during_first_tide_mb": 1894.5,
+     "first_call_ms": 550.0,
+     "cached_ms_median": 0.9,
+     "cached_ms_p95": 1.0,
+     "operator_process_rss_mb": 64.2,
+     "operator_container_steady_mb": {
+      "cur": 50.5,
+      "anon": 47.4,
+      "file": 1.2,
+      "swap": 0.0
+     },
+     "operator_cgroup_peak_mb": 60.4,
+     "stack_steady_mb": {
+      "cur": 4603.4,
+      "anon": 3013.2,
+      "file": 1565.9
+     },
+     "stack_by_service_anon_mb": {
+      "public": 1885.3,
+      "operator": 47.4,
+      "gateway": 6.8,
+      "frontend": 7.2,
+      "martin": 32.8,
+      "osrm-walking": 1033.8
+     },
+     "stack_switch_restart_peak_mb": {
+      "cur": 4896.2,
+      "anon": 3276.1
+     },
+     "publisher_cgroup_peak_mb": 45.4,
+     "vm_used_steady_mb": 4216.3,
+     "vm_used_switch_peak_mb": 4427.9,
+     "vm_swap_used_mb": 0.0,
+     "restart_samples": 186
+    },
+    "C2": {
+     "public_process_rss_before_tide_mb": 1703.8,
+     "public_process_rss_steady_mb": 2204.1,
+     "public_process_peak_rss_mb": 2204.1,
+     "public_process_swap_mb": 0.0,
+     "public_container_steady_mb": {
+      "cur": 2571.7,
+      "anon": 2132.1,
+      "file": 431.7,
+      "swap": 0.0
+     },
+     "public_startup_cgroup_peak_mb": 2269.3,
+     "public_cgroup_peak_after_first_tide_mb": 2582.2,
+     "public_anon_peak_during_first_tide_mb": 2141.3,
+     "first_call_ms": 1258.5,
+     "cached_ms_median": 1.2,
+     "cached_ms_p95": 1.4,
+     "operator_process_rss_mb": 64.4,
+     "operator_container_steady_mb": {
+      "cur": 51.2,
+      "anon": 47.5,
+      "file": 1.2,
+      "swap": 0.0
+     },
+     "operator_cgroup_peak_mb": 61.2,
+     "stack_steady_mb": {
+      "cur": 4849.1,
+      "anon": 3260.2,
+      "file": 1565.9
+     },
+     "stack_by_service_anon_mb": {
+      "public": 2132.1,
+      "operator": 47.5,
+      "gateway": 6.8,
+      "frontend": 7.3,
+      "martin": 32.8,
+      "osrm-walking": 1033.8
+     },
+     "stack_switch_restart_peak_mb": {
+      "cur": 4857.3,
+      "anon": 3269.3
+     },
+     "publisher_cgroup_peak_mb": 80.5,
+     "vm_used_steady_mb": 4491.9,
+     "vm_used_switch_peak_mb": 4519.4,
+     "vm_swap_used_mb": 0.0,
+     "restart_samples": 187
+    }
+   }
+  },
+  {
+   "run": "mem_run2",
+   "conditions": {
+    "A": {
+     "public_process_rss_before_tide_mb": 1706.4,
+     "public_process_rss_steady_mb": 1955.9,
+     "public_process_peak_rss_mb": 1955.9,
+     "public_process_swap_mb": 0.0,
+     "public_container_steady_mb": {
+      "cur": 2323.3,
+      "anon": 1883.8,
+      "file": 431.7,
+      "swap": 0.0
+     },
+     "public_startup_cgroup_peak_mb": 2259.6,
+     "public_cgroup_peak_after_first_tide_mb": 2333.1,
+     "public_anon_peak_during_first_tide_mb": 1893.1,
+     "first_call_ms": 516.2,
+     "cached_ms_median": 0.9,
+     "cached_ms_p95": 1.0,
+     "operator_process_rss_mb": 64.3,
+     "operator_container_steady_mb": {
+      "cur": 50.6,
+      "anon": 47.5,
+      "file": 1.2,
+      "swap": 0.0
+     },
+     "operator_cgroup_peak_mb": 63.3,
+     "stack_steady_mb": {
+      "cur": 4527.1,
+      "anon": 3011.9,
+      "file": 1494.0
+     },
+     "stack_by_service_anon_mb": {
+      "public": 1883.8,
+      "operator": 47.5,
+      "gateway": 6.8,
+      "frontend": 7.0,
+      "martin": 33.0,
+      "osrm-walking": 1033.7
+     },
+     "stack_switch_restart_peak_mb": {
+      "cur": 4574.9,
+      "anon": 3021.2
+     },
+     "publisher_cgroup_peak_mb": null,
+     "vm_used_steady_mb": 4160.8,
+     "vm_used_switch_peak_mb": 4166.5,
+     "vm_swap_used_mb": 0.0,
+     "restart_samples": 196
+    },
+    "B": {
+     "public_process_rss_before_tide_mb": 1705.8,
+     "public_process_rss_steady_mb": 1952.5,
+     "public_process_peak_rss_mb": 1952.5,
+     "public_process_swap_mb": 0.0,
+     "public_container_steady_mb": {
+      "cur": 2351.0,
+      "anon": 1880.5,
+      "file": 462.8,
+      "swap": 0.0
+     },
+     "public_startup_cgroup_peak_mb": 2253.4,
+     "public_cgroup_peak_after_first_tide_mb": 2361.1,
+     "public_anon_peak_during_first_tide_mb": 1889.7,
+     "first_call_ms": 493.8,
+     "cached_ms_median": 0.9,
+     "cached_ms_p95": 1.0,
+     "operator_process_rss_mb": 64.2,
+     "operator_container_steady_mb": {
+      "cur": 50.3,
+      "anon": 47.4,
+      "file": 1.2,
+      "swap": 0.0
+     },
+     "operator_cgroup_peak_mb": 62.8,
+     "stack_steady_mb": {
+      "cur": 4554.5,
+      "anon": 3008.5,
+      "file": 1525.1
+     },
+     "stack_by_service_anon_mb": {
+      "public": 1880.5,
+      "operator": 47.4,
+      "gateway": 6.8,
+      "frontend": 7.1,
+      "martin": 33.0,
+      "osrm-walking": 1033.7
+     },
+     "stack_switch_restart_peak_mb": {
+      "cur": 4647.0,
+      "anon": 3027.6
+     },
+     "publisher_cgroup_peak_mb": 120.9,
+     "vm_used_steady_mb": 4163.8,
+     "vm_used_switch_peak_mb": 4177.2,
+     "vm_swap_used_mb": 0.0,
+     "restart_samples": 186
+    },
+    "C": {
+     "public_process_rss_before_tide_mb": 1705.3,
+     "public_process_rss_steady_mb": 2205.3,
+     "public_process_peak_rss_mb": 2205.3,
+     "public_process_swap_mb": 0.0,
+     "public_container_steady_mb": {
+      "cur": 2635.0,
+      "anon": 2133.3,
+      "file": 493.9,
+      "swap": 0.0
+     },
+     "public_startup_cgroup_peak_mb": 2260.5,
+     "public_cgroup_peak_after_first_tide_mb": 2644.8,
+     "public_anon_peak_during_first_tide_mb": 2142.5,
+     "first_call_ms": 1045.5,
+     "cached_ms_median": 1.2,
+     "cached_ms_p95": 1.4,
+     "operator_process_rss_mb": 64.3,
+     "operator_container_steady_mb": {
+      "cur": 50.4,
+      "anon": 47.5,
+      "file": 1.2,
+      "swap": 0.0
+     },
+     "operator_cgroup_peak_mb": 61.1,
+     "stack_steady_mb": {
+      "cur": 4838.3,
+      "anon": 3261.4,
+      "file": 1556.2
+     },
+     "stack_by_service_anon_mb": {
+      "public": 2133.3,
+      "operator": 47.5,
+      "gateway": 6.8,
+      "frontend": 7.1,
+      "martin": 33.0,
+      "osrm-walking": 1033.7
+     },
+     "stack_switch_restart_peak_mb": {
+      "cur": 4848.1,
+      "anon": 3270.6
+     },
+     "publisher_cgroup_peak_mb": 158.5,
+     "vm_used_steady_mb": 4430.2,
+     "vm_used_switch_peak_mb": 4430.6,
+     "vm_swap_used_mb": 0.0,
+     "restart_samples": 178
+    },
+    "A2": {
+     "public_process_rss_before_tide_mb": 1707.4,
+     "public_process_rss_steady_mb": 1957.3,
+     "public_process_peak_rss_mb": 1957.3,
+     "public_process_swap_mb": 0.0,
+     "public_container_steady_mb": {
+      "cur": 2325.5,
+      "anon": 1885.2,
+      "file": 431.7,
+      "swap": 0.0
+     },
+     "public_startup_cgroup_peak_mb": 2259.5,
+     "public_cgroup_peak_after_first_tide_mb": 2335.6,
+     "public_anon_peak_during_first_tide_mb": 1894.5,
+     "first_call_ms": 518.8,
+     "cached_ms_median": 0.9,
+     "cached_ms_p95": 1.0,
+     "operator_process_rss_mb": 64.3,
+     "operator_container_steady_mb": {
+      "cur": 50.6,
+      "anon": 47.5,
+      "file": 1.2,
+      "swap": 0.0
+     },
+     "operator_cgroup_peak_mb": 68.8,
+     "stack_steady_mb": {
+      "cur": 4528.9,
+      "anon": 3013.4,
+      "file": 1494.0
+     },
+     "stack_by_service_anon_mb": {
+      "public": 1885.2,
+      "operator": 47.5,
+      "gateway": 6.8,
+      "frontend": 7.2,
+      "martin": 33.0,
+      "osrm-walking": 1033.7
+     },
+     "stack_switch_restart_peak_mb": {
+      "cur": 4822.4,
+      "anon": 3277.4
+     },
+     "publisher_cgroup_peak_mb": 48.3,
+     "vm_used_steady_mb": 4097.0,
+     "vm_used_switch_peak_mb": 4422.3,
+     "vm_swap_used_mb": 0.0,
+     "restart_samples": 179
+    },
+    "C2": {
+     "public_process_rss_before_tide_mb": 1706.8,
+     "public_process_rss_steady_mb": 2207.3,
+     "public_process_peak_rss_mb": 2207.3,
+     "public_process_swap_mb": 0.0,
+     "public_container_steady_mb": {
+      "cur": 2577.4,
+      "anon": 2135.3,
+      "file": 431.7,
+      "swap": 0.0
+     },
+     "public_startup_cgroup_peak_mb": 2261.7,
+     "public_cgroup_peak_after_first_tide_mb": 2586.9,
+     "public_anon_peak_during_first_tide_mb": 2144.5,
+     "first_call_ms": 1071.1,
+     "cached_ms_median": 1.2,
+     "cached_ms_p95": 1.5,
+     "operator_process_rss_mb": 64.4,
+     "operator_container_steady_mb": {
+      "cur": 50.7,
+      "anon": 47.6,
+      "file": 1.2,
+      "swap": 0.0
+     },
+     "operator_cgroup_peak_mb": 61.4,
+     "stack_steady_mb": {
+      "cur": 4781.1,
+      "anon": 3263.7,
+      "file": 1494.0
+     },
+     "stack_by_service_anon_mb": {
+      "public": 2135.3,
+      "operator": 47.6,
+      "gateway": 6.8,
+      "frontend": 7.2,
+      "martin": 33.0,
+      "osrm-walking": 1033.7
+     },
+     "stack_switch_restart_peak_mb": {
+      "cur": 4789.9,
+      "anon": 3272.8
+     },
+     "publisher_cgroup_peak_mb": 79.8,
+     "vm_used_steady_mb": 4411.4,
+     "vm_used_switch_peak_mb": 4439.6,
+     "vm_swap_used_mb": 0.0,
+     "restart_samples": 177
+    }
+   }
+  }
+ ],
+ "checks": [
+  {
+   "check": "mem_run1 A: live checksum",
+   "ok": true
+  },
+  {
+   "check": "mem_run1 A: 再起動後 API の東京 12/31 満潮 [('10:00', 166)]",
+   "ok": true
+  },
+  {
+   "check": "mem_run1 A: 2027-01-01 毎時件数",
+   "ok": true
+  },
+  {
+   "check": "mem_run1 A: nginx 経由も同じ世代",
+   "ok": true
+  },
+  {
+   "check": "mem_run1 B: live checksum",
+   "ok": true
+  },
+  {
+   "check": "mem_run1 B: 再起動後 API の東京 12/31 満潮 [('09:57', 166), ('23:01', 127)]",
+   "ok": true
+  },
+  {
+   "check": "mem_run1 B: 2027-01-01 毎時件数",
+   "ok": true
+  },
+  {
+   "check": "mem_run1 B: nginx 経由も同じ世代",
+   "ok": true
+  },
+  {
+   "check": "mem_run1 C: live checksum",
+   "ok": true
+  },
+  {
+   "check": "mem_run1 C: 再起動後 API の東京 12/31 満潮 [('09:57', 166), ('23:01', 127)]",
+   "ok": true
+  },
+  {
+   "check": "mem_run1 C: 2027-01-01 毎時件数",
+   "ok": true
+  },
+  {
+   "check": "mem_run1 C: nginx 経由も同じ世代",
+   "ok": true
+  },
+  {
+   "check": "mem_run1 A2: live checksum",
+   "ok": true
+  },
+  {
+   "check": "mem_run1 A2: 再起動後 API の東京 12/31 満潮 [('10:00', 166)]",
+   "ok": true
+  },
+  {
+   "check": "mem_run1 A2: 2027-01-01 毎時件数",
+   "ok": true
+  },
+  {
+   "check": "mem_run1 A2: nginx 経由も同じ世代",
+   "ok": true
+  },
+  {
+   "check": "mem_run1 C2: live checksum",
+   "ok": true
+  },
+  {
+   "check": "mem_run1 C2: 再起動後 API の東京 12/31 満潮 [('09:57', 166), ('23:01', 127)]",
+   "ok": true
+  },
+  {
+   "check": "mem_run1 C2: 2027-01-01 毎時件数",
+   "ok": true
+  },
+  {
+   "check": "mem_run1 C2: nginx 経由も同じ世代",
+   "ok": true
+  },
+  {
+   "check": "mem_run1 A2: 再起動前は切り替え前の世代を返す（再起動が必要）",
+   "ok": true
+  },
+  {
+   "check": "mem_run1 C2: 再起動前は切り替え前の世代を返す（再起動が必要）",
+   "ok": true
+  },
+  {
+   "check": "mem_run1: 単年公開を拒否し live 不変",
+   "ok": true
+  },
+  {
+   "check": "mem_run1: OOM・異常再起動なし",
+   "ok": true
+  },
+  {
+   "check": "mem_run2 A: live checksum",
+   "ok": true
+  },
+  {
+   "check": "mem_run2 A: 再起動後 API の東京 12/31 満潮 [('10:00', 166)]",
+   "ok": true
+  },
+  {
+   "check": "mem_run2 A: 2027-01-01 毎時件数",
+   "ok": true
+  },
+  {
+   "check": "mem_run2 A: nginx 経由も同じ世代",
+   "ok": true
+  },
+  {
+   "check": "mem_run2 B: live checksum",
+   "ok": true
+  },
+  {
+   "check": "mem_run2 B: 再起動後 API の東京 12/31 満潮 [('09:57', 166), ('23:01', 127)]",
+   "ok": true
+  },
+  {
+   "check": "mem_run2 B: 2027-01-01 毎時件数",
+   "ok": true
+  },
+  {
+   "check": "mem_run2 B: nginx 経由も同じ世代",
+   "ok": true
+  },
+  {
+   "check": "mem_run2 C: live checksum",
+   "ok": true
+  },
+  {
+   "check": "mem_run2 C: 再起動後 API の東京 12/31 満潮 [('09:57', 166), ('23:01', 127)]",
+   "ok": true
+  },
+  {
+   "check": "mem_run2 C: 2027-01-01 毎時件数",
+   "ok": true
+  },
+  {
+   "check": "mem_run2 C: nginx 経由も同じ世代",
+   "ok": true
+  },
+  {
+   "check": "mem_run2 A2: live checksum",
+   "ok": true
+  },
+  {
+   "check": "mem_run2 A2: 再起動後 API の東京 12/31 満潮 [('10:00', 166)]",
+   "ok": true
+  },
+  {
+   "check": "mem_run2 A2: 2027-01-01 毎時件数",
+   "ok": true
+  },
+  {
+   "check": "mem_run2 A2: nginx 経由も同じ世代",
+   "ok": true
+  },
+  {
+   "check": "mem_run2 C2: live checksum",
+   "ok": true
+  },
+  {
+   "check": "mem_run2 C2: 再起動後 API の東京 12/31 満潮 [('09:57', 166), ('23:01', 127)]",
+   "ok": true
+  },
+  {
+   "check": "mem_run2 C2: 2027-01-01 毎時件数",
+   "ok": true
+  },
+  {
+   "check": "mem_run2 C2: nginx 経由も同じ世代",
+   "ok": true
+  },
+  {
+   "check": "mem_run2 A2: 再起動前は切り替え前の世代を返す（再起動が必要）",
+   "ok": true
+  },
+  {
+   "check": "mem_run2 C2: 再起動前は切り替え前の世代を返す（再起動が必要）",
+   "ok": true
+  },
+  {
+   "check": "mem_run2: 単年公開を拒否し live 不変",
+   "ok": true
+  },
+  {
+   "check": "mem_run2: OOM・異常再起動なし",
+   "ok": true
+  }
+ ],
+ "vm_total_mb": 9431,
+ "summary": {
+  "A": {
+   "n": 4,
+   "public_process_rss_before_tide_mb": {
+    "median": 1707.6,
+    "min": 1706.4,
+    "max": 1707.8
+   },
+   "public_process_rss_steady_mb": {
+    "median": 1957.2,
+    "min": 1955.9,
+    "max": 1957.3
+   },
+   "public_process_peak_rss_mb": {
+    "median": 1957.2,
+    "min": 1955.9,
+    "max": 1957.3
+   },
+   "public_process_swap_mb": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "public_startup_cgroup_peak_mb": {
+    "median": 2258.7,
+    "min": 2257.7,
+    "max": 2259.6
+   },
+   "public_cgroup_peak_after_first_tide_mb": {
+    "median": 2335.5,
+    "min": 2333.1,
+    "max": 2336.5
+   },
+   "public_anon_peak_during_first_tide_mb": {
+    "median": 1894.5,
+    "min": 1893.1,
+    "max": 1894.5
+   },
+   "first_call_ms": {
+    "median": 517.5,
+    "min": 498.8,
+    "max": 550.0
+   },
+   "cached_ms_median": {
+    "median": 0.9,
+    "min": 0.9,
+    "max": 0.9
+   },
+   "cached_ms_p95": {
+    "median": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "operator_process_rss_mb": {
+    "median": 64.3,
+    "min": 64.2,
+    "max": 64.4
+   },
+   "operator_cgroup_peak_mb": {
+    "median": 63.6,
+    "min": 60.4,
+    "max": 68.8
+   },
+   "publisher_cgroup_peak_mb": {
+    "median": 46.8,
+    "min": 45.4,
+    "max": 48.3
+   },
+   "vm_used_steady_mb": {
+    "median": 4180.1,
+    "min": 4097.0,
+    "max": 4216.3
+   },
+   "vm_used_switch_peak_mb": {
+    "median": 4302.1,
+    "min": 4166.5,
+    "max": 4427.9
+   },
+   "vm_swap_used_mb": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "restart_samples": {
+    "median": 183.0,
+    "min": 179,
+    "max": 196
+   },
+   "public_container_steady_mb.cur": {
+    "median": 2325.3,
+    "min": 2323.3,
+    "max": 2326.2
+   },
+   "public_container_steady_mb.anon": {
+    "median": 1885.2,
+    "min": 1883.8,
+    "max": 1885.3
+   },
+   "public_container_steady_mb.file": {
+    "median": 431.7,
+    "min": 431.7,
+    "max": 431.7
+   },
+   "public_container_steady_mb.swap": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "operator_container_steady_mb.cur": {
+    "median": 50.6,
+    "min": 50.5,
+    "max": 51.5
+   },
+   "operator_container_steady_mb.anon": {
+    "median": 47.5,
+    "min": 47.4,
+    "max": 47.6
+   },
+   "operator_container_steady_mb.file": {
+    "median": 1.2,
+    "min": 1.2,
+    "max": 1.2
+   },
+   "operator_container_steady_mb.swap": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "stack_steady_mb.cur": {
+    "median": 4566.1,
+    "min": 4527.1,
+    "max": 4644.7
+   },
+   "stack_steady_mb.anon": {
+    "median": 3013.2,
+    "min": 3011.9,
+    "max": 3013.4
+   },
+   "stack_steady_mb.file": {
+    "median": 1530.0,
+    "min": 1494.0,
+    "max": 1607.7
+   },
+   "stack_by_service_anon_mb.public": {
+    "median": 1885.2,
+    "min": 1883.8,
+    "max": 1885.3
+   },
+   "stack_by_service_anon_mb.operator": {
+    "median": 47.5,
+    "min": 47.4,
+    "max": 47.6
+   },
+   "stack_by_service_anon_mb.gateway": {
+    "median": 6.8,
+    "min": 6.8,
+    "max": 6.8
+   },
+   "stack_by_service_anon_mb.frontend": {
+    "median": 7.1,
+    "min": 7.0,
+    "max": 7.2
+   },
+   "stack_by_service_anon_mb.martin": {
+    "median": 32.9,
+    "min": 32.8,
+    "max": 33.0
+   },
+   "stack_by_service_anon_mb.osrm-walking": {
+    "median": 1033.8,
+    "min": 1033.7,
+    "max": 1033.8
+   },
+   "stack_switch_restart_peak_mb.cur": {
+    "median": 4859.3,
+    "min": 4574.9,
+    "max": 5828.2
+   },
+   "stack_switch_restart_peak_mb.anon": {
+    "median": 3149.2,
+    "min": 3021.2,
+    "max": 3277.4
+   }
+  },
+  "B": {
+   "n": 2,
+   "public_process_rss_before_tide_mb": {
+    "median": 1707.2,
+    "min": 1705.8,
+    "max": 1708.6
+   },
+   "public_process_rss_steady_mb": {
+    "median": 1953.8,
+    "min": 1952.5,
+    "max": 1955.1
+   },
+   "public_process_peak_rss_mb": {
+    "median": 1953.8,
+    "min": 1952.5,
+    "max": 1955.1
+   },
+   "public_process_swap_mb": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "public_startup_cgroup_peak_mb": {
+    "median": 2260.9,
+    "min": 2253.4,
+    "max": 2268.3
+   },
+   "public_cgroup_peak_after_first_tide_mb": {
+    "median": 2363.8,
+    "min": 2361.1,
+    "max": 2366.6
+   },
+   "public_anon_peak_during_first_tide_mb": {
+    "median": 1891.0,
+    "min": 1889.7,
+    "max": 1892.3
+   },
+   "first_call_ms": {
+    "median": 537.8,
+    "min": 493.8,
+    "max": 581.8
+   },
+   "cached_ms_median": {
+    "median": 0.9,
+    "min": 0.9,
+    "max": 1.0
+   },
+   "cached_ms_p95": {
+    "median": 1.2,
+    "min": 1.0,
+    "max": 1.5
+   },
+   "operator_process_rss_mb": {
+    "median": 64.2,
+    "min": 64.2,
+    "max": 64.2
+   },
+   "operator_cgroup_peak_mb": {
+    "median": 65.7,
+    "min": 62.8,
+    "max": 68.5
+   },
+   "publisher_cgroup_peak_mb": {
+    "median": 123.6,
+    "min": 120.9,
+    "max": 126.2
+   },
+   "vm_used_steady_mb": {
+    "median": 4187.6,
+    "min": 4163.8,
+    "max": 4211.3
+   },
+   "vm_used_switch_peak_mb": {
+    "median": 4199.4,
+    "min": 4177.2,
+    "max": 4221.5
+   },
+   "vm_swap_used_mb": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "restart_samples": {
+    "median": 186.5,
+    "min": 186,
+    "max": 187
+   },
+   "public_container_steady_mb.cur": {
+    "median": 2353.7,
+    "min": 2351.0,
+    "max": 2356.4
+   },
+   "public_container_steady_mb.anon": {
+    "median": 1881.8,
+    "min": 1880.5,
+    "max": 1883.1
+   },
+   "public_container_steady_mb.file": {
+    "median": 463.9,
+    "min": 462.8,
+    "max": 464.9
+   },
+   "public_container_steady_mb.swap": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "operator_container_steady_mb.cur": {
+    "median": 54.7,
+    "min": 50.3,
+    "max": 59.1
+   },
+   "operator_container_steady_mb.anon": {
+    "median": 47.4,
+    "min": 47.4,
+    "max": 47.4
+   },
+   "operator_container_steady_mb.file": {
+    "median": 5.5,
+    "min": 1.2,
+    "max": 9.8
+   },
+   "operator_container_steady_mb.swap": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "stack_steady_mb.cur": {
+    "median": 4597.6,
+    "min": 4554.5,
+    "max": 4640.7
+   },
+   "stack_steady_mb.anon": {
+    "median": 3009.7,
+    "min": 3008.5,
+    "max": 3010.9
+   },
+   "stack_steady_mb.file": {
+    "median": 1566.4,
+    "min": 1525.1,
+    "max": 1607.7
+   },
+   "stack_by_service_anon_mb.public": {
+    "median": 1881.8,
+    "min": 1880.5,
+    "max": 1883.1
+   },
+   "stack_by_service_anon_mb.operator": {
+    "median": 47.4,
+    "min": 47.4,
+    "max": 47.4
+   },
+   "stack_by_service_anon_mb.gateway": {
+    "median": 6.8,
+    "min": 6.8,
+    "max": 6.8
+   },
+   "stack_by_service_anon_mb.frontend": {
+    "median": 7.1,
+    "min": 7.1,
+    "max": 7.1
+   },
+   "stack_by_service_anon_mb.martin": {
+    "median": 32.9,
+    "min": 32.8,
+    "max": 33.0
+   },
+   "stack_by_service_anon_mb.osrm-walking": {
+    "median": 1033.8,
+    "min": 1033.7,
+    "max": 1033.8
+   },
+   "stack_switch_restart_peak_mb.cur": {
+    "median": 4674.9,
+    "min": 4647.0,
+    "max": 4702.7
+   },
+   "stack_switch_restart_peak_mb.anon": {
+    "median": 3029.0,
+    "min": 3027.6,
+    "max": 3030.4
+   }
+  },
+  "C": {
+   "n": 4,
+   "public_process_rss_before_tide_mb": {
+    "median": 1706.0,
+    "min": 1703.8,
+    "max": 1707.5
+   },
+   "public_process_rss_steady_mb": {
+    "median": 2206.3,
+    "min": 2204.1,
+    "max": 2208.0
+   },
+   "public_process_peak_rss_mb": {
+    "median": 2206.3,
+    "min": 2204.1,
+    "max": 2208.0
+   },
+   "public_process_swap_mb": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "public_startup_cgroup_peak_mb": {
+    "median": 2261.1,
+    "min": 2256.9,
+    "max": 2269.3
+   },
+   "public_cgroup_peak_after_first_tide_mb": {
+    "median": 2615.9,
+    "min": 2582.2,
+    "max": 2649.6
+   },
+   "public_anon_peak_during_first_tide_mb": {
+    "median": 2143.5,
+    "min": 2141.3,
+    "max": 2145.2
+   },
+   "first_call_ms": {
+    "median": 1164.8,
+    "min": 1045.5,
+    "max": 1904.4
+   },
+   "cached_ms_median": {
+    "median": 1.2,
+    "min": 1.2,
+    "max": 1.4
+   },
+   "cached_ms_p95": {
+    "median": 1.4,
+    "min": 1.4,
+    "max": 1.9
+   },
+   "operator_process_rss_mb": {
+    "median": 64.3,
+    "min": 64.2,
+    "max": 64.4
+   },
+   "operator_cgroup_peak_mb": {
+    "median": 61.3,
+    "min": 61.1,
+    "max": 63.1
+   },
+   "publisher_cgroup_peak_mb": {
+    "median": 119.3,
+    "min": 79.8,
+    "max": 158.5
+   },
+   "vm_used_steady_mb": {
+    "median": 4421.4,
+    "min": 4411.4,
+    "max": 4491.9
+   },
+   "vm_used_switch_peak_mb": {
+    "median": 4452.4,
+    "min": 4430.6,
+    "max": 4519.4
+   },
+   "vm_swap_used_mb": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "restart_samples": {
+    "median": 182.5,
+    "min": 177,
+    "max": 205
+   },
+   "public_container_steady_mb.cur": {
+    "median": 2606.2,
+    "min": 2571.7,
+    "max": 2639.9
+   },
+   "public_container_steady_mb.anon": {
+    "median": 2134.3,
+    "min": 2132.1,
+    "max": 2136.0
+   },
+   "public_container_steady_mb.file": {
+    "median": 462.8,
+    "min": 431.7,
+    "max": 493.9
+   },
+   "public_container_steady_mb.swap": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "operator_container_steady_mb.cur": {
+    "median": 50.7,
+    "min": 50.4,
+    "max": 51.2
+   },
+   "operator_container_steady_mb.anon": {
+    "median": 47.5,
+    "min": 47.4,
+    "max": 47.6
+   },
+   "operator_container_steady_mb.file": {
+    "median": 1.2,
+    "min": 1.2,
+    "max": 1.2
+   },
+   "operator_container_steady_mb.swap": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "stack_steady_mb.cur": {
+    "median": 4843.7,
+    "min": 4781.1,
+    "max": 4916.6
+   },
+   "stack_steady_mb.anon": {
+    "median": 3262.6,
+    "min": 3260.2,
+    "max": 3263.8
+   },
+   "stack_steady_mb.file": {
+    "median": 1561.1,
+    "min": 1494.0,
+    "max": 1628.1
+   },
+   "stack_by_service_anon_mb.public": {
+    "median": 2134.3,
+    "min": 2132.1,
+    "max": 2136.0
+   },
+   "stack_by_service_anon_mb.operator": {
+    "median": 47.5,
+    "min": 47.4,
+    "max": 47.6
+   },
+   "stack_by_service_anon_mb.gateway": {
+    "median": 6.8,
+    "min": 6.8,
+    "max": 6.8
+   },
+   "stack_by_service_anon_mb.frontend": {
+    "median": 7.2,
+    "min": 7.1,
+    "max": 7.3
+   },
+   "stack_by_service_anon_mb.martin": {
+    "median": 32.9,
+    "min": 32.8,
+    "max": 33.0
+   },
+   "stack_by_service_anon_mb.osrm-walking": {
+    "median": 1033.8,
+    "min": 1033.7,
+    "max": 1033.8
+   },
+   "stack_switch_restart_peak_mb.cur": {
+    "median": 4852.7,
+    "min": 4789.9,
+    "max": 4933.5
+   },
+   "stack_switch_restart_peak_mb.anon": {
+    "median": 3271.7,
+    "min": 3269.3,
+    "max": 3273.1
+   }
+  }
+ },
+ "result": "PASS"
+}

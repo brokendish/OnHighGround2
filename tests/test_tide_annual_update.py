@@ -275,6 +275,42 @@ def test_refetched_year_only_changes_with_explicit_replace(root):
     assert after["tide_hourly_2026.jsonl"] == before["tide_hourly_2026.jsonl"]
 
 
+def test_correcting_one_file_of_a_published_year(root):
+    """公開済み 2026 年の干満だけを原典どおりに直す（TIDE-2027-B-R1）。毎時潮位は 1 byte も変えず、修正前へ戻せる。"""
+    d = root / "data_lake/validated/japan/tide/jma/2026"
+    live = root / tg.RUNTIME_REL
+    _edit(live / "tide_extremes_2026.jsonl", lambda ls: [ln.replace("T10:34:", "T10:00:") for ln in ls])  # 修正前の公開内容
+    before = live_files(root)
+    t = tg.TideGenerations(root)
+
+    t.publish(["2026", "2027"], expected=pins(root))  # 明示しない限り、修正前の内容を引き継ぐ
+    assert live_files(root)["tide_extremes_2026.jsonl"] == before["tide_extremes_2026.jsonl"]
+
+    r = t.publish(["2026", "2027"], replace_years=["2026"])
+    after = live_files(root)
+    assert after["tide_extremes_2026.jsonl"] == (d / "tide_extremes_2026.jsonl").read_bytes() != before["tide_extremes_2026.jsonl"]
+    assert after["tide_hourly_2026.jsonl"] == before["tide_hourly_2026.jsonl"]
+    t.rollback(r["previous_generation"])
+    assert live_files(root)["tide_extremes_2026.jsonl"] == before["tide_extremes_2026.jsonl"]
+    t.rollback(r["generation_id"])
+    assert live_files(root) == after
+
+
+def test_correction_on_first_publish_from_legacy_layout(root):
+    """従来の配置から 1 回の公開で「修正後 2026 + 2027」へ移り、修正前の一式へ戻せる（本番で想定する経路）。"""
+    _edit(root / tg.RUNTIME_REL / "tide_extremes_2026.jsonl", lambda ls: [ln.replace("T10:34:", "T10:00:") for ln in ls])
+    before = live_files(root)
+    t = tg.TideGenerations(root)
+    with pytest.raises(tg.TideGenerationError, match="--expect-sha256"):
+        t.publish(["2026", "2027"], replace_years=["2026"])
+    r = t.publish(["2026", "2027"], expected=pins(root), replace_years=["2026"])
+    after = live_files(root)
+    assert b"T10:34:" in after["tide_extremes_2026.jsonl"] and b"T10:00:" not in after["tide_extremes_2026.jsonl"]
+    assert after["tide_hourly_2026.jsonl"] == before["tide_hourly_2026.jsonl"] and "tide_hourly_2027.jsonl" in after
+    t.rollback(r["previous_generation"])
+    assert live_files(root) == before
+
+
 def test_leap_year_rollover_retires_old_year_explicitly(root):
     publish_both(root)
     build_year(root, 2028)

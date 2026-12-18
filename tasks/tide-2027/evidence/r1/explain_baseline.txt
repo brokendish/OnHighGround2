@@ -1,0 +1,32 @@
+appdata 1464.5 MB
+prev 1452.5 MB
+leases 1705.7 MB
+net 1464.7 MB
+osrm 1451.7 MB
+
+# prev と leases の起動 log の差（hazard 読込だけ）
+[prev]
+INFO [app_public] Flood: atomic runtime lease機構が未導入（unsupported deployment model）のためskip（legacy flat fallbackは廃止済み）
+INFO [app_public] HazardService: atomic publish機構未導入 — flat pathから読み込み
+INFO [app_public] Landslide: atomic runtime lease機構が未導入（unsupported deployment model）のためskip（legacy flat fallbackは廃止済み）
+INFO [app_public] StormSurge: atomic runtime lease機構が未導入（unsupported deployment model）のためskip（legacy flat fallbackは廃止済み）
+INFO [app_public] hazard_runtime_service: HazardService 登録完了
+WARNING [app_public] InlandFlood fallback to legacy: /data/hazard/inland_flood_sample.geojson
+WARNING [app_public] Tsunami file not found for target 'chiba': checked runtime=/data_runtime/backend/hazard/tsunami/tsunami_chiba.geojson, validated=/data_lake/validated/tokyo/tsunami/tsunami_chiba.geojson — skipped (unsupported deployment modelではlegacy flat fallbackは廃止済み)
+WARNING [app_public] Tsunami file not found for target 'kanagawa': checked runtime=/data_runtime/backend/hazard/tsunami/tsunami_kanagawa.geojson, validated=/data_lake/validated/tokyo/tsunami/tsunami_kanagawa.geojson — skipped (unsupported deployment modelではlegacy flat fallbackは廃止済み)
+WARNING [app_public] Tsunami file not found for target 'tokyo': checked runtime=/data_runtime/backend/hazard/tsunami/tsunami_tokyo.geojson, validated=/data_lake/validated/tokyo/tsunami/tsunami_tokyo.geojson — skipped (unsupported deployment modelではlegacy flat fallbackは廃止済み)
+[leases]
+INFO [app_public] Flood loaded from runtime (streaming): /data_runtime/versions/20261012T064105Z-9f20dae7/backend/hazard/flood/kanagawa/kanagawa-river-001.routing.geojson
+INFO [app_public] Flood loaded from runtime (streaming): /data_runtime/versions/20261012T064105Z-9f20dae7/backend/hazard/flood/tokyo/tokyo-river-001.routing.geojson
+INFO [app_public] HazardService: 起動時読み込みをatomic publish leaseで保護（version=20261012T064105Z-9f20dae7）
+INFO [app_public] InlandFlood loaded from runtime: /data_runtime/versions/20261012T064105Z-9f20dae7/backend/hazard/inland_flood/kanagawa/kanagawa-urban-001.geojson
+INFO [app_public] InlandFlood loaded from runtime: /data_runtime/versions/20261012T064105Z-9f20dae7/backend/hazard/inland_flood/tokyo/tokyo-urban-001.geojson
+INFO [app_public] Landslide loaded from runtime: /data_runtime/versions/20261012T064105Z-9f20dae7/backend/hazard/landslide/kanagawa/kanagawa-landslide-001.geojson
+INFO [app_public] Landslide loaded from runtime: /data_runtime/versions/20261012T064105Z-9f20dae7/backend/hazard/landslide/tokyo/tokyo-landslide-001.geojson
+INFO [app_public] StormSurge loaded from runtime (streaming): /data_runtime/versions/20261012T064105Z-9f20dae7/backend/hazard/storm_surge/kanagawa/kanagawa-surge-001.geojson
+INFO [app_public] StormSurge loaded from runtime (streaming): /data_runtime/versions/20261012T064105Z-9f20dae7/backend/hazard/storm_surge/tokyo/tokyo-surge-001.geojson
+INFO [app_public] Tsunami coverage OK: all configured targets loaded: ['tokyo', 'kanagawa', 'chiba']
+INFO [app_public] Tsunami loaded from runtime: /data_runtime/versions/20261012T064105Z-9f20dae7/backend/hazard/tsunami/tsunami_chiba.geojson
+INFO [app_public] Tsunami loaded from runtime: /data_runtime/versions/20261012T064105Z-9f20dae7/backend/hazard/tsunami/tsunami_kanagawa.geojson
+INFO [app_public] Tsunami loaded from runtime: /data_runtime/versions/20261012T064105Z-9f20dae7/backend/hazard/tsunami/tsunami_tokyo.geojson
+INFO [app_public] hazard_runtime_service: HazardService 登録完了

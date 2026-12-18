@@ -1,0 +1,189 @@
+{
+ "label": "C",
+ "before_tide": {
+  "pid1_rss_mb": 1705.3,
+  "pid1_peak_rss_mb": 1790.4,
+  "pid1_swap_mb": 0.0,
+  "cgroup_anon_mb": 1642.2,
+  "cgroup_peak_mb": 2260.5
+ },
+ "first_call_ms": 1045.5,
+ "after_first_tide": {
+  "pid1_rss_mb": 2205.2,
+  "pid1_peak_rss_mb": 2205.2,
+  "pid1_swap_mb": 0.0,
+  "cgroup_anon_mb": 2142.3,
+  "cgroup_peak_mb": 2644.8
+ },
+ "cached_ms_median": 1.2,
+ "cached_ms_p95": 1.4,
+ "counts": {
+  "TK 2026-12-31": 24,
+  "TK 2027-01-01": 24,
+  "QS 2026-12-31": 24,
+  "QS 2027-01-01": 24
+ },
+ "steady": {
+  "pid1_rss_mb": 2205.3,
+  "pid1_peak_rss_mb": 2205.3,
+  "pid1_swap_mb": 0.0,
+  "cgroup_anon_mb": 2142.5,
+  "cgroup_peak_mb": 2645.5
+ },
+ "api": {
+  "current": {
+   "lat": 35.65,
+   "lon": 139.77,
+   "available": true,
+   "station": {
+    "id": "TK",
+    "name": "東京",
+    "distance_km": 0.3,
+    "lat": 35.65,
+    "lon": 139.767
+   },
+   "current_tide_cm": 81,
+   "next_high_tide": {
+    "time": "2026-12-19T00:03:00+09:00",
+    "tide_cm": 132,
+    "remaining_minutes": 281
+   },
+   "next_low_tide": {
+    "time": "2026-12-19T05:43:00+09:00",
+    "tide_cm": 96,
+    "remaining_minutes": 621
+   },
+   "source": "jma",
+   "year": "2026"
+  },
+  "stations": 50,
+  "TK 2026-12-31": {
+   "hourly": 24,
+   "first": [
+    {
+     "station": "TK",
+     "datetime": "2026-12-31T00:00:00+09:00",
+     "tide_cm": 116
+    }
+   ],
+   "extremes": {
+    "station": "TK",
+    "date": "2026-12-31",
+    "high_tides": [
+     {
+      "time": "2026-12-31T09:57:00+09:00",
+      "tide_cm": 166
+     },
+     {
+      "time": "2026-12-31T23:01:00+09:00",
+      "tide_cm": 127
+     }
+    ],
+    "low_tides": [
+     {
+      "time": "2026-12-31T03:33:00+09:00",
+      "tide_cm": 73
+     },
+     {
+      "time": "2026-12-31T17:00:00+09:00",
+      "tide_cm": 80
+     }
+    ]
+   }
+  },
+  "TK 2027-01-01": {
+   "hourly": 24,
+   "first": [
+    {
+     "station": "TK",
+     "datetime": "2027-01-01T00:00:00+09:00",
+     "tide_cm": 125
+    }
+   ],
+   "extremes": {
+    "station": "TK",
+    "date": "2027-01-01",
+    "high_tides": [
+     {
+      "time": "2027-01-01T10:34:00+09:00",
+      "tide_cm": 163
+     }
+    ],
+    "low_tides": [
+     {
+      "time": "2027-01-01T04:21:00+09:00",
+      "tide_cm": 95
+     },
+     {
+      "time": "2027-01-01T18:30:00+09:00",
+      "tide_cm": 69
+     }
+    ]
+   }
+  },
+  "QS 2026-12-31": {
+   "hourly": 24,
+   "first": [
+    {
+     "station": "QS",
+     "datetime": "2026-12-31T00:00:00+09:00",
+     "tide_cm": 112
+    }
+   ],
+   "extremes": {
+    "station": "QS",
+    "date": "2026-12-31",
+    "high_tides": [
+     {
+      "time": "2026-12-31T09:55:00+09:00",
+      "tide_cm": 160
+     },
+     {
+      "time": "2026-12-31T22:59:00+09:00",
+      "tide_cm": 123
+     }
+    ],
+    "low_tides": [
+     {
+      "time": "2026-12-31T03:28:00+09:00",
+      "tide_cm": 73
+     },
+     {
+      "time": "2026-12-31T16:58:00+09:00",
+      "tide_cm": 79
+     }
+    ]
+   }
+  },
+  "QS 2027-01-01": {
+   "hourly": 24,
+   "first": [
+    {
+     "station": "QS",
+     "datetime": "2027-01-01T00:00:00+09:00",
+     "tide_cm": 120
+    }
+   ],
+   "extremes": {
+    "station": "QS",
+    "date": "2027-01-01",
+    "high_tides": [
+     {
+      "time": "2027-01-01T10:30:00+09:00",
+      "tide_cm": 158
+     }
+    ],
+    "low_tides": [
+     {
+      "time": "2027-01-01T04:13:00+09:00",
+      "tide_cm": 94
+     },
+     {
+      "time": "2027-01-01T18:26:00+09:00",
+      "tide_cm": 69
+     }
+    ]
+   }
+  }
+ }
+}

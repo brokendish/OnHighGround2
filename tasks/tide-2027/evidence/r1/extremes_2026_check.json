@@ -1,0 +1,414 @@
+{
+ "stations": 50,
+ "stations_equal_master": true,
+ "station_days": 18250,
+ "source_days_without_high": 49,
+ "source_days_without_low": 39,
+ "before": {
+  "sha256": "376bdca73c09cc65afd3e9814553241657e7463d7505c47827ea4f3e486d5a5b",
+  "bytes": 5498174,
+  "records": 18250,
+  "duplicates": 0,
+  "missing_records": 0,
+  "surplus_records": 0,
+  "high": {
+   "count_source": 33495,
+   "count_jsonl": 40888,
+   "count_differs_days": 6386,
+   "time_not_in_jsonl": 32966,
+   "time_not_in_source": 40359,
+   "level_mismatch_at_same_time": 0,
+   "events_exact_match": 529,
+   "days_exact_match": 43,
+   "station_days": 18250
+  },
+  "low": {
+   "count_source": 33479,
+   "count_jsonl": 36324,
+   "count_differs_days": 7427,
+   "time_not_in_jsonl": 32980,
+   "time_not_in_source": 35825,
+   "level_mismatch_at_same_time": 0,
+   "events_exact_match": 499,
+   "days_exact_match": 55,
+   "station_days": 18250
+  },
+  "station_days_mismatch": 18250,
+  "stations_with_mismatch": 50
+ },
+ "after": {
+  "sha256": "19456c7c180b86cac631fe68cef28ec3b4f070703c2f5ccd3c15700cf3d11fc9",
+  "bytes": 4944058,
+  "records": 18250,
+  "duplicates": 0,
+  "missing_records": 0,
+  "surplus_records": 0,
+  "high": {
+   "count_source": 33495,
+   "count_jsonl": 33495,
+   "count_differs_days": 0,
+   "time_not_in_jsonl": 0,
+   "time_not_in_source": 0,
+   "level_mismatch_at_same_time": 0,
+   "events_exact_match": 33495,
+   "days_exact_match": 18250,
+   "station_days": 18250
+  },
+  "low": {
+   "count_source": 33479,
+   "count_jsonl": 33479,
+   "count_differs_days": 0,
+   "time_not_in_jsonl": 0,
+   "time_not_in_source": 0,
+   "level_mismatch_at_same_time": 0,
+   "events_exact_match": 33479,
+   "days_exact_match": 18250,
+   "station_days": 18250
+  },
+  "station_days_mismatch": 0,
+  "stations_with_mismatch": 0
+ },
+ "examples": {
+  "TK 2026-12-31": {
+   "source": {
+    "high": [
+     [
+      "09:57",
+      166
+     ],
+     [
+      "23:01",
+      127
+     ]
+    ],
+    "low": [
+     [
+      "03:33",
+      73
+     ],
+     [
+      "17:00",
+      80
+     ]
+    ]
+   },
+   "before": {
+    "high": [
+     [
+      "10:00",
+      166
+     ]
+    ],
+    "low": [
+     [
+      "04:00",
+      74
+     ],
+     [
+      "17:00",
+      80
+     ]
+    ]
+   },
+   "after": {
+    "high": [
+     [
+      "09:57",
+      166
+     ],
+     [
+      "23:01",
+      127
+     ]
+    ],
+    "low": [
+     [
+      "03:33",
+      73
+     ],
+     [
+      "17:00",
+      80
+     ]
+    ]
+   }
+  },
+  "QS 2026-12-31": {
+   "source": {
+    "high": [
+     [
+      "09:55",
+      160
+     ],
+     [
+      "22:59",
+      123
+     ]
+    ],
+    "low": [
+     [
+      "03:28",
+      73
+     ],
+     [
+      "16:58",
+      79
+     ]
+    ]
+   },
+   "before": {
+    "high": [
+     [
+      "10:00",
+      160
+     ]
+    ],
+    "low": [
+     [
+      "03:00",
+      74
+     ],
+     [
+      "17:00",
+      79
+     ]
+    ]
+   },
+   "after": {
+    "high": [
+     [
+      "09:55",
+      160
+     ],
+     [
+      "22:59",
+      123
+     ]
+    ],
+    "low": [
+     [
+      "03:28",
+      73
+     ],
+     [
+      "16:58",
+      79
+     ]
+    ]
+   }
+  },
+  "TK 2026-01-01": {
+   "source": {
+    "high": [
+     [
+      "04:08",
+      169
+     ],
+     [
+      "14:15",
+      176
+     ]
+    ],
+    "low": [
+     [
+      "09:01",
+      123
+     ],
+     [
+      "21:35",
+      -2
+     ]
+    ]
+   },
+   "before": {
+    "high": [
+     [
+      "04:00",
+      169
+     ],
+     [
+      "14:00",
+      175
+     ]
+    ],
+    "low": [
+     [
+      "09:00",
+      123
+     ],
+     [
+      "22:00",
+      0
+     ]
+    ]
+   },
+   "after": {
+    "high": [
+     [
+      "04:08",
+      169
+     ],
+     [
+      "14:15",
+      176
+     ]
+    ],
+    "low": [
+     [
+      "09:01",
+      123
+     ],
+     [
+      "21:35",
+      -2
+     ]
+    ]
+   }
+  },
+  "OS 2026-07-01": {
+   "source": {
+    "high": [
+     [
+      "06:30",
+      143
+     ],
+     [
+      "20:49",
+      154
+     ]
+    ],
+    "low": [
+     [
+      "01:18",
+      111
+     ],
+     [
+      "14:08",
+      19
+     ]
+    ]
+   },
+   "before": {
+    "high": [
+     [
+      "06:00",
+      142
+     ],
+     [
+      "07:00",
+      142
+     ],
+     [
+      "21:00",
+      154
+     ]
+    ],
+    "low": [
+     [
+      "01:00",
+      111
+     ],
+     [
+      "14:00",
+      19
+     ]
+    ]
+   },
+   "after": {
+    "high": [
+     [
+      "06:30",
+      143
+     ],
+     [
+      "20:49",
+      154
+     ]
+    ],
+    "low": [
+     [
+      "01:18",
+      111
+     ],
+     [
+      "14:08",
+      19
+     ]
+    ]
+   }
+  },
+  "NH 2026-09-15": {
+   "source": {
+    "high": [
+     [
+      "09:31",
+      196
+     ],
+     [
+      "21:12",
+      209
+     ]
+    ],
+    "low": [
+     [
+      "03:14",
+      45
+     ],
+     [
+      "15:16",
+      83
+     ]
+    ]
+   },
+   "before": {
+    "high": [
+     [
+      "09:00",
+      194
+     ],
+     [
+      "10:00",
+      194
+     ],
+     [
+      "21:00",
+      209
+     ]
+    ],
+    "low": [
+     [
+      "03:00",
+      46
+     ],
+     [
+      "15:00",
+      84
+     ]
+    ]
+   },
+   "after": {
+    "high": [
+     [
+      "09:31",
+      196
+     ],
+     [
+      "21:12",
+      209
+     ]
+    ],
+    "low": [
+     [
+      "03:14",
+      45
+     ],
+     [
+      "15:16",
+      83
+     ]
+    ]
+   }
+  }
+ },
+ "result": "PASS"
+}
