@@ -1,0 +1,196 @@
+[e2e server] http://127.0.0.1:8787  (frontend: /Users/hideki/Documents/GitHub/OnHighGround2/frontend)
+
+Running 46 tests using 1 worker
+
+(node:88751) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:88751) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chromium] › e2e/live-sun-moon-card.spec.js:72:5 › /live — 日月情報カード › 日月情報カードが DOM に存在する (408ms)
+  ✓   2 [chromium] › e2e/live-sun-moon-card.spec.js:76:5 › /live — 日月情報カード › 日月情報の body 要素が存在する (209ms)
+  ✓   3 [chromium] › e2e/live-sun-moon-card.spec.js:82:5 › /live — 日月情報カード › /api/live/sun-moon が呼ばれデータが反映される (193ms)
+  ✓   4 [chromium] › e2e/live-sun-moon-card.spec.js:90:5 › /live — 日月情報カード › 日の出時刻が表示される (184ms)
+  ✓   5 [chromium] › e2e/live-sun-moon-card.spec.js:94:5 › /live — 日月情報カード › 日の入り時刻が表示される (196ms)
+  ✓   6 [chromium] › e2e/live-sun-moon-card.spec.js:98:5 › /live — 日月情報カード › 月の出時刻が表示される (204ms)
+  ✓   7 [chromium] › e2e/live-sun-moon-card.spec.js:102:5 › /live — 日月情報カード › 月の入り時刻が表示される (198ms)
+  ✓   8 [chromium] › e2e/live-sun-moon-card.spec.js:106:5 › /live — 日月情報カード › 月齢が表示される (191ms)
+  ✓   9 [chromium] › e2e/live-sun-moon-card.spec.js:110:5 › /live — 日月情報カード › 月相名が表示される (194ms)
+  ✓  10 [chromium] › e2e/live-sun-moon-card.spec.js:116:5 › /live — 日月情報カード › 月の出なし時に -- が表示される (299ms)
+  ✓  11 [chromium] › e2e/live-sun-moon-card.spec.js:129:5 › /live — 日月情報カード › API 失敗時に「取得できません」が表示される (260ms)
+  ✓  12 [chromium] › e2e/live-sun-moon-card.spec.js:136:5 › /live — 日月情報カード › API 失敗時に危険表示へ変換しない (292ms)
+  ✓  13 [chromium] › e2e/live-sun-moon-card.spec.js:147:5 › /live — 日月情報カード › ナビ本体 index.html は /api/live/sun-moon を自動呼び出しない (2.6s)
+  ✓  14 [chromium] › e2e/live-sun-moon-card.spec.js:157:5 › /live — 日月情報カード › ページロード後に console.error が発生しない (2.2s)
+  ✓  15 [chromium] › e2e/live-sun-moon-card.spec.js:164:5 › /live — 日月情報カード › ステータスバーが存在し「雨雲」を含む (214ms)
+  ✓  16 [chromium] › e2e/live-tide-layer.spec.js:78:5 › /live — 潮位観測点レイヤー › 潮位観測点トグルが存在する (181ms)
+  ✓  17 [chromium] › e2e/live-tide-layer.spec.js:82:5 › /live — 潮位観測点レイヤー › 潮位観測点トグルの初期状態が OFF (190ms)
+  ✓  18 [chromium] › e2e/live-tide-layer.spec.js:89:5 › /live — 潮位観測点レイヤー › トグル ON で /api/live/tide/stations が呼ばれる (220ms)
+  ✓  19 [chromium] › e2e/live-tide-layer.spec.js:97:5 › /live — 潮位観測点レイヤー › トグル ON でマーカーが追加される (323ms)
+  ✓  20 [chromium] › e2e/live-tide-layer.spec.js:103:5 › /live — 潮位観測点レイヤー › トグル OFF でマーカーが消える (343ms)
+  ✓  21 [chromium] › e2e/live-tide-layer.spec.js:113:5 › /live — 潮位観測点レイヤー › マーカークリックで詳細 API が呼ばれる (352ms)
+  ✓  22 [chromium] › e2e/live-tide-layer.spec.js:124:5 › /live — 潮位観測点レイヤー › ポップアップに観測点名が表示される (347ms)
+  ✓  23 [chromium] › e2e/live-tide-layer.spec.js:132:5 › /live — 潮位観測点レイヤー › ポップアップに現在潮位が表示される (485ms)
+  ✓  24 [chromium] › e2e/live-tide-layer.spec.js:144:5 › /live — 潮位観測点レイヤー › ポップアップに満潮・干潮情報が表示される (443ms)
+  ✓  25 [chromium] › e2e/live-tide-layer.spec.js:156:5 › /live — 潮位観測点レイヤー › ポップアップにグラフ canvas が存在する (480ms)
+  ✓  26 [chromium] › e2e/live-tide-layer.spec.js:167:5 › /live — 潮位観測点レイヤー › ステータスバーに潮位ドットが存在する（OFF 時は unknown） (201ms)
+  ✓  27 [chromium] › e2e/live-tide-layer.spec.js:172:5 › /live — 潮位観測点レイヤー › トグル ON 後にステータスバーの潮位が ok になる (307ms)
+  ✓  28 [chromium] › e2e/live-tide-layer.spec.js:183:5 › /live — 潮位観測点レイヤー › ナビ本体 index.html は影響を受けない（潮位 API を自動呼び出しない） (2.3s)
+  ✘  29 [chromium] › e2e/tide-mock-verify.spec.js:43:1 › tide 0 stations: ct-tide=0, no crash (1.1s)
+(node:89080) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:89080) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  30 [chromium] › e2e/tide-mock-verify.spec.js:63:1 › tide 2 real stations: shows station names, testids, no crash (1.1s)
+(node:89109) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:89109) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  31 [chromium] › e2e/tide-mock-verify.spec.js:104:1 › tide stations API 500: ct-tide=-, no page error (1.1s)
+(node:89149) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:89149) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  32 [chromium] › e2e/tide-mock-verify.spec.js:123:1 › tide detail API 500: graceful fallback, no crash (1.1s)
+(node:89192) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:89192) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  33 [chromium] › e2e/tide-mock-verify.spec.js:149:1 › invalid JSON from tide API causes no page error (1.1s)
+(node:89236) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:89236) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  34 [chromium] › e2e/tide-mock-verify.spec.js:165:1 › tide station with no records: shows データなし SVG, no crash (1.1s)
+(node:89254) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:89254) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  35 [chromium] › e2e/tide-sun-moon-timeline.spec.js:77:3 › Tide panel: sun/moon timeline › 24h 更新時に前日・当日・翌日の天体データを取得する (539ms)
+  ✓  36 [chromium] › e2e/tide-sun-moon-timeline.spec.js:107:3 › Tide panel: sun/moon timeline › 前日から月が出たままの24h窓を月帯として描画する (261ms)
+  ✓  37 [chromium] › e2e/tide-sun-moon-timeline.spec.js:122:3 › Tide panel: sun/moon timeline › 日の出・日の入が24h窓外でもタイムラインを描画できる (273ms)
+  ✓  38 [chromium] › e2e/tide-sun-moon-timeline.spec.js:141:3 › Tide panel: sun/moon timeline › 月の出だけある場合は月の出以降を月帯として描画する (254ms)
+  ✓  39 [chromium] › e2e/tide-sun-moon-timeline.spec.js:157:3 › Tide panel: sun/moon timeline › 月の入だけある場合は開始時点から月の入までを月帯として描画する (261ms)
+  ✓  40 [chromium] › e2e/tide-sun-moon-timeline.spec.js:173:3 › Tide panel: sun/moon timeline › moonrise / moonset が null の場合は月帯なしで描画する (258ms)
+  ✓  41 [chromium] › e2e/tide-sun-moon-timeline.spec.js:191:3 › Tide panel: sun/moon timeline › 前日から月が出ていて24h窓の途中で月入りするケースを描画する (270ms)
+  ✓  42 [chromium] › e2e/tide-sun-moon-timeline.spec.js:219:3 › Tide panel: sun/moon timeline › 24h窓の途中で月が出て翌日に月入りするケースを描画する (264ms)
+  ✓  43 [chromium] › e2e/tide-sun-moon-timeline.spec.js:237:3 › Tide panel: sun/moon timeline › 現在時刻ラインが潮位グラフと日月タイムラインで同じX座標になる (250ms)
+  ✓  44 [chromium] › e2e/tide-sun-moon-timeline.spec.js:299:3 › Tide panel: sun/moon timeline › 折りたたみ再表示後に潮位Canvasと日月タイムラインの再描画が走る (280ms)
+  ✓  45 [chromium] › e2e/weather-sunmoon-layout.spec.js:105:3 › Rainy weather sun/moon layout › 雨域バナーと気象カード更新後も天体カードとタイムラインを残す (304ms)
+  ✓  46 [chromium] › e2e/weather-sunmoon-layout.spec.js:130:3 › Rainy weather sun/moon layout › 雨域バナー表示中のモバイル情報タブに横スクロールを出さない (256ms)
+
+
+  1) [chromium] › e2e/tide-mock-verify.spec.js:43:1 › tide 0 stations: ct-tide=0, no crash ─────────
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:8080/live/stream?state=alert&chrome=off&demoNow=2026-06-30T19:42:00%2B09:00
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:8080/live/stream?state=alert&chrome=off&demoNow=2026-06-30T19:42:00%2B09:00", waiting until "domcontentloaded"[22m
+
+
+      49 |   page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+      50 |   page.on('pageerror', e => perrs.push(e.message));
+    > 51 |   await page.goto(`${BASE}/live/stream?state=alert&chrome=off&demoNow=${DEMO_1942}`, { waitUntil: 'domcontentloaded' });
+         |              ^
+      52 |   await page.waitForTimeout(2500);
+      53 |
+      54 |   // 取得成功・0件 → ct-tide=0 (取得失敗ではないので '-' にならない)
+        at /Users/hideki/Documents/GitHub/OnHighGround2/e2e/tide-mock-verify.spec.js:51:14
+
+    Error Context: tasks/tide-2027/evidence/codex/regression-e2e/tide-mock-verify-tide-0-stations-ct-tide-0-no-crash-chromium/error-context.md
+
+  2) [chromium] › e2e/tide-mock-verify.spec.js:63:1 › tide 2 real stations: shows station names, testids, no crash 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:8080/live/stream?state=alert&chrome=off&demoNow=2026-06-30T19:42:00%2B09:00
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:8080/live/stream?state=alert&chrome=off&demoNow=2026-06-30T19:42:00%2B09:00", waiting until "domcontentloaded"[22m
+
+
+      83 |   page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+      84 |   page.on('pageerror', e => perrs.push(e.message));
+    > 85 |   await page.goto(`${BASE}/live/stream?state=alert&chrome=off&demoNow=${DEMO_1942}`, { waitUntil: 'domcontentloaded' });
+         |              ^
+      86 |   await page.waitForTimeout(2500);
+      87 |
+      88 |   // 実データ由来の testid が存在する
+        at /Users/hideki/Documents/GitHub/OnHighGround2/e2e/tide-mock-verify.spec.js:85:14
+
+    Error Context: tasks/tide-2027/evidence/codex/regression-e2e/tide-mock-verify-tide-2-re-1e48b-tion-names-testids-no-crash-chromium/error-context.md
+
+  3) [chromium] › e2e/tide-mock-verify.spec.js:104:1 › tide stations API 500: ct-tide=-, no page error 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:8080/live/stream?state=alert&chrome=off&demoNow=2026-06-30T19:42:00%2B09:00
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:8080/live/stream?state=alert&chrome=off&demoNow=2026-06-30T19:42:00%2B09:00", waiting until "domcontentloaded"[22m
+
+
+      111 |   });
+      112 |   page.on('pageerror', e => perrs.push(e.message));
+    > 113 |   await page.goto(`${BASE}/live/stream?state=alert&chrome=off&demoNow=${DEMO_1942}`, { waitUntil: 'domcontentloaded' });
+          |              ^
+      114 |   await page.waitForTimeout(2500);
+      115 |
+      116 |   await expect(page.locator('#ct-tide')).toHaveText('-');
+        at /Users/hideki/Documents/GitHub/OnHighGround2/e2e/tide-mock-verify.spec.js:113:14
+
+    Error Context: tasks/tide-2027/evidence/codex/regression-e2e/tide-mock-verify-tide-stat-9f9a4-500-ct-tide---no-page-error-chromium/error-context.md
+
+  4) [chromium] › e2e/tide-mock-verify.spec.js:123:1 › tide detail API 500: graceful fallback, no crash 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:8080/live/stream?state=alert&chrome=off&demoNow=2026-06-30T19:42:00%2B09:00
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:8080/live/stream?state=alert&chrome=off&demoNow=2026-06-30T19:42:00%2B09:00", waiting until "domcontentloaded"[22m
+
+
+      136 |   });
+      137 |   page.on('pageerror', e => perrs.push(e.message));
+    > 138 |   await page.goto(`${BASE}/live/stream?state=alert&chrome=off&demoNow=${DEMO_1942}`, { waitUntil: 'domcontentloaded' });
+          |              ^
+      139 |   await page.waitForTimeout(2500);
+      140 |
+      141 |   // 詳細がすべて失敗 → 地点0扱い → ct-tide=0 (未取得ではなく空)
+        at /Users/hideki/Documents/GitHub/OnHighGround2/e2e/tide-mock-verify.spec.js:138:14
+
+    Error Context: tasks/tide-2027/evidence/codex/regression-e2e/tide-mock-verify-tide-deta-d6731--graceful-fallback-no-crash-chromium/error-context.md
+
+  5) [chromium] › e2e/tide-mock-verify.spec.js:149:1 › invalid JSON from tide API causes no page error 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:8080/live/stream?state=alert&chrome=off&demoNow=2026-06-30T19:42:00%2B09:00
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:8080/live/stream?state=alert&chrome=off&demoNow=2026-06-30T19:42:00%2B09:00", waiting until "domcontentloaded"[22m
+
+
+      156 |     if (m.type() === 'error' && !m.text().includes('Failed to load resource')) errs.push(m.text());
+      157 |   });
+    > 158 |   await page.goto(`${BASE}/live/stream?state=alert&chrome=off&demoNow=${DEMO_1942}`, { waitUntil: 'domcontentloaded' });
+          |              ^
+      159 |   await page.waitForTimeout(2500);
+      160 |   expect(perrs, 'page errors').toEqual([]);
+      161 |   expect(errs,  'console errors').toEqual([]);
+        at /Users/hideki/Documents/GitHub/OnHighGround2/e2e/tide-mock-verify.spec.js:158:14
+
+    Error Context: tasks/tide-2027/evidence/codex/regression-e2e/tide-mock-verify-invalid-J-b3e72-de-API-causes-no-page-error-chromium/error-context.md
+
+  6) [chromium] › e2e/tide-mock-verify.spec.js:165:1 › tide station with no records: shows データなし SVG, no crash 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:8080/live/stream?state=alert&chrome=off&demoNow=2026-06-30T19:42:00%2B09:00
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:8080/live/stream?state=alert&chrome=off&demoNow=2026-06-30T19:42:00%2B09:00", waiting until "domcontentloaded"[22m
+
+
+      185 |   page.on('pageerror', e => perrs.push(e.message));
+      186 |   page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+    > 187 |   await page.goto(`${BASE}/live/stream?state=alert&chrome=off&demoNow=${DEMO_1942}`, { waitUntil: 'domcontentloaded' });
+          |              ^
+      188 |   await page.waitForTimeout(2500);
+      189 |
+      190 |   // 地点名が表示される
+        at /Users/hideki/Documents/GitHub/OnHighGround2/e2e/tide-mock-verify.spec.js:187:14
+
+    Error Context: tasks/tide-2027/evidence/codex/regression-e2e/tide-mock-verify-tide-stat-b8faf-ds-shows-データなし-SVG-no-crash-chromium/error-context.md
+
+  6 failed
+    [chromium] › e2e/tide-mock-verify.spec.js:43:1 › tide 0 stations: ct-tide=0, no crash ──────────
+    [chromium] › e2e/tide-mock-verify.spec.js:63:1 › tide 2 real stations: shows station names, testids, no crash 
+    [chromium] › e2e/tide-mock-verify.spec.js:104:1 › tide stations API 500: ct-tide=-, no page error 
+    [chromium] › e2e/tide-mock-verify.spec.js:123:1 › tide detail API 500: graceful fallback, no crash 
+    [chromium] › e2e/tide-mock-verify.spec.js:149:1 › invalid JSON from tide API causes no page error 
+    [chromium] › e2e/tide-mock-verify.spec.js:165:1 › tide station with no records: shows データなし SVG, no crash 
+  40 passed (27.0s)

@@ -1,0 +1,798 @@
+{
+  "format_url": "https://www.data.jma.go.jp/kaiyou/db/tide/suisan/readme.html",
+  "downloads": [
+    {
+      "year": 2026,
+      "station": "A8",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/A8.txt",
+      "sha256": "add01b482c9bc4320836f749490877bf7d15bd81abdf4980558f27dec22bf645",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "AB",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/AB.txt",
+      "sha256": "1470d78b78f16bfd75b4a65c62300073677ad1bec956d7b30fcc9b8397680b5c",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "AS",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/AS.txt",
+      "sha256": "4638226bffb07af70a445b11151a63afc93ead51cdd4f77f5faadfae4eab756a",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "B3",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/B3.txt",
+      "sha256": "3c78b156c5ca66e71f79c5ca23e61c26842573e009f90813c5aa98f9a794be10",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "B4",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/B4.txt",
+      "sha256": "4cd9f97569727c2c1e2a1509d213d765da45e9c7acf1f0fa0810008fbce16ad0",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "CS",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/CS.txt",
+      "sha256": "70a5ae3abbe565df113d876f48f5e119627946f8e0302fd336d2bb64964e218f",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "D6",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/D6.txt",
+      "sha256": "99a0fdc5e566335a24621249a6823ed9fe35418de977ff95beabea607656cbe9",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "E6",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/E6.txt",
+      "sha256": "e4e85f04b9ae3fb4a2acd45ce2768286ccab9cee0d7314f1a8e0a2af8bc99611",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "ES",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/ES.txt",
+      "sha256": "61236621065fcec2471160cbe80ebc2e1b9b7ae96df8e56c58db9376b224e37a",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "HK",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/HK.txt",
+      "sha256": "10f75c2c0101052ac177a0aac17a3d8ad135120b5c5b84fcc101b33e040ee2c5",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "IS",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/IS.txt",
+      "sha256": "40ffe1c71ec3e5ec6417eb0d9160e017ff0a246bc64fcd4e246f91fdab4bcc3d",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "KB",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/KB.txt",
+      "sha256": "b210d70dc5bf73f0b20cd3cdadd0b760a2650d0bb82adb4fba16a5bfdf56031d",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "KC",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/KC.txt",
+      "sha256": "660f48b798567c1e23d7521e1d0aafdfe4d0a234d3f8c4b0b822bb37d8ac3676",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "KG",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/KG.txt",
+      "sha256": "059bb12f58764db5408778b420c268057b9daf56c6668f13da54a5f59e2b51a1",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "KR",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/KR.txt",
+      "sha256": "a1497205e84f2f082913f92c103b540e97f711bc3893fd1cdce2db9f827919ab",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "MI",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/MI.txt",
+      "sha256": "e498b2c6a9271a1604615500ab214ceda6eaebcc2987ddb58130b1f188843d52",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "MJ",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/MJ.txt",
+      "sha256": "a629a979363464cc522c195e682b66ec39b617063a3187a26ed95d3dfdccf562",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "MT",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/MT.txt",
+      "sha256": "76244e378e3f781403b47837b789dbfc32b9ad8f217a142ade2f948b897bbc81",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "MU",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/MU.txt",
+      "sha256": "dd6b740e7f64c6e9b8e354f42a5503d5b8718943e8411107f1e9bd009b35475b",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "MY",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/MY.txt",
+      "sha256": "c3d1262e20ff75b9c22beda543f2d68feef6b7c91fcfc5c4ed4bda5b9f8bb233",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "NG",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/NG.txt",
+      "sha256": "058c589b68c41271a6f8c14e25b0303f54b6b9622b82651450fa823e95ed3f1b",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "NH",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/NH.txt",
+      "sha256": "87b2cd12235a885c969ea8d128012f9182da0adc89d3578de400b5adf4fe0ff9",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "NS",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/NS.txt",
+      "sha256": "ccf192b7ea911416a50d10a82d64dea6f407b207e0666a72c58f7aeb6c0a348d",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "O1",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/O1.txt",
+      "sha256": "ea66329897dc722d06a6f6b77f234b0500d50a0d0f9348aed3ba7a81cf0e2591",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "O9",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/O9.txt",
+      "sha256": "0e1c58dab99054eaa478874082a5f301d5fc4c2ca94612991d07166d12dce175",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "OM",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/OM.txt",
+      "sha256": "860d90aedc47d826010f7dc33f3d3b55947ac118f7d3e955434f0340148ea185",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "ON",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/ON.txt",
+      "sha256": "bb93a7d41ffa72d2d7cd6136bb4c3b84ab6e7b08f347bc3d314435e1a3ef8cb1",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "OS",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/OS.txt",
+      "sha256": "9081e40c08c98c774033ec30f4c3325fd88249537c7d740d692bacdccc7dbca6",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "OW",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/OW.txt",
+      "sha256": "180e47959166eaa127a5f910ee136ad452a915b6a9c9648a8de4c458a670dc17",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "Q6",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/Q6.txt",
+      "sha256": "2a5939fef0ed591517befb075a5efbde7f28a7ed3118ada1b668b09125280d48",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "Q8",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/Q8.txt",
+      "sha256": "9410ad6d07a05c3684678207bb65ac9f78be33765be895ad044aa08c3f360bc0",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "Q9",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/Q9.txt",
+      "sha256": "9c9bdb8a1886e0794999c3fa062053c8c6aaaeb89ba8ffcf7efb1a91e032bb67",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "QS",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/QS.txt",
+      "sha256": "b603b6635676faf8cfc561fdd8ef7f7051d804dcc742470c4afb7295482866eb",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "S1",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/S1.txt",
+      "sha256": "ac7f294b4a4ee795460b17e26d4937b9c273ab8bc88e88f52bd7fb468638c8d2",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "S9",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/S9.txt",
+      "sha256": "85495b7eb102a6203e53dada05feae9c0f693b6c58e97327363bf4be62393f4a",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "SG",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/SG.txt",
+      "sha256": "b77457a043d23b4a8748d691150714d21109d9990002c3db8ffa81d124c24fa3",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "SM",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/SM.txt",
+      "sha256": "5c44017d8443f809895575ce5d21a7ae2ba3541b3a5e7e34860ea3b903ca58b5",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "ST",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/ST.txt",
+      "sha256": "c93be1868e0f90f6dddd828428c63b47a932e82a6aedbbc0d204ba38881c02ba",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "T1",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/T1.txt",
+      "sha256": "7bd479c7b681ae51c6676d62ed5d3d37fc4763ba0a11a3de473b5d8ad33d50f9",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "TA",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/TA.txt",
+      "sha256": "5b0fa355d91bc773f36c67e2c35b3aebbe7863fd47743ec021c926aa2c2d7371",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "TK",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/TK.txt",
+      "sha256": "8a2d2186d57f6cabeba211b7da77a806f0b8c3dec472e24200c6bf79d15e05fe",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "UW",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/UW.txt",
+      "sha256": "e982119a6eb6a41f04fce7ca9e6732754ec45f206acb4121a6a897a9bb598b35",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "WN",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/WN.txt",
+      "sha256": "754a028ac48597f29aac418421548b648b388fced1bc1bd7e4123f8320e90069",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "WY",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/WY.txt",
+      "sha256": "296ac48fdb4b4aca1144d98d1d9a97958b4d87fcccc722ec81f4ff54c5fd9a11",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "X5",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/X5.txt",
+      "sha256": "487a83862636f936b1035608476b3adf16b933ef5269d1de4e731e990ffb2aa2",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "Z1",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/Z1.txt",
+      "sha256": "f57d3913e8a01b50c7278a0d1f2cdeea8b2d64ef4c2e9ed19df091e181bc8afb",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "Z5",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/Z5.txt",
+      "sha256": "d962b7b575917020ba95a814edeab2aa4cef13fa6b7bfc4d7988a9514d1bc0ea",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "ZD",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/ZD.txt",
+      "sha256": "30f67b5b10db3600ab993343306245577b923e96bf17c37e3722bc9db23d4fa7",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "ZF",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/ZF.txt",
+      "sha256": "a96e3e681c0780ea0126ced5bad42ce1f91cdd29910ca697bb60ee3fd3c26350",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2026,
+      "station": "ZM",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/ZM.txt",
+      "sha256": "44a76c2a652f5b160d0beb12193623919ec52d27605e2d4e4f0149f3c7693ce0",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "A8",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/A8.txt",
+      "sha256": "07ee84b1a3f02a5e4a040dcac369040d2c7ae129c846dfa06cf8dce01937d1ac",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "AB",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/AB.txt",
+      "sha256": "28f8ed39fca50bc0e8e0a0fe424d156804df5ffc8f85b8f6011961a78bdddf0a",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "AS",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/AS.txt",
+      "sha256": "b22248217bd0dc0ce48650ac0510bf08efd36d8a4a832dcbbba6bd3310753a68",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "B3",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/B3.txt",
+      "sha256": "a9d0933c4130172a618fc36eda223e7eee6bf234db5c0e0b0a05039f76bc0ed7",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "B4",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/B4.txt",
+      "sha256": "302f09af329a0aae21ac6032d95ffcde8e160e47bfa717c549caf7bbfcbec040",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "CS",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/CS.txt",
+      "sha256": "26f929d61f52d2a29c51ef4fd247d181a1abe74d278c1b0c8a923cc9d101229b",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "D6",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/D6.txt",
+      "sha256": "b0ae5a9e8be51d5fac9b1bab3e11a74fff87b1602f20881f041b348edeb94b0b",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "E6",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/E6.txt",
+      "sha256": "de004c15474df557b6920f5b401510cb5ac1038b2fb9691164fffc963ad4caf7",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "ES",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/ES.txt",
+      "sha256": "ac8478b9718c08e98c7666d6afe83b2f3bcef4efdb6ad809dcd15e11f0e831d5",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "HK",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/HK.txt",
+      "sha256": "996133f7496acce9f37b0eb47b5947f77c49e9139066eb2add63f3dbeeb86eae",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "IS",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/IS.txt",
+      "sha256": "45edc1ce71c7e900f8ae113c45b53647094d39e6f47b6da2a5e1536e069b7d48",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "KB",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/KB.txt",
+      "sha256": "9bd5ac33d2e446d0be1d609d1997dda28f13a6943d68803f51410be2c0d50ab9",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "KC",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/KC.txt",
+      "sha256": "c1adfafd828a025e8d6f1d8af96a40c5d0e79e41c4e808b652614bfa6938ba45",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "KG",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/KG.txt",
+      "sha256": "2cd5be18c88c203556b82a7996f2166bc9885bdb9115585386fa020e9dcf8b21",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "KR",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/KR.txt",
+      "sha256": "72a0a679c9905327a6f074a408a9a082e29744afe81cb3c75e098e428224f83f",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "MI",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/MI.txt",
+      "sha256": "824b7ffc64222c675e89b672d39737964741927773f023a0b5001275e108dc7f",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "MJ",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/MJ.txt",
+      "sha256": "c3967c9175343843666ff06331170b36b292d3c9fe8d76ef694fa2e44987237d",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "MT",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/MT.txt",
+      "sha256": "3674c64c0c8c93e1cf159097b60cd50819b5a493ff1f6ef077ee15f5d258eed9",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "MU",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/MU.txt",
+      "sha256": "5832da01d94d27df6e0e0b1718e72b96e3b9948da4f17068ade08e4fc0978c83",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "MY",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/MY.txt",
+      "sha256": "945efe36bac31a0e789712f0ab0a70088969cce3d735c03f83c6e1aeb0ccace0",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "NG",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/NG.txt",
+      "sha256": "d00cf2596661d932c7f3790aa8626a5dea3a8f58800f5eac16b4d2da919f73c3",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "NH",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/NH.txt",
+      "sha256": "52fd2367c1a4c6e1f070dc93c60dd5b62f7de3164bd60720899bae70d6b1dbf5",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "NS",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/NS.txt",
+      "sha256": "d41d2b9c6d23484eeb1583a4ec5953796e4d5e4c195c7870dd3f63fe7e6187f3",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "O1",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/O1.txt",
+      "sha256": "d6a3902aab31393e6f210ca9c9675c54012eb58dd46a05cc9afaeef80633a81f",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "O9",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/O9.txt",
+      "sha256": "c90e282818d2af8de412aa2154b8101b4e4cecd8ba23241b403a5c13e3a23d9a",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "OM",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/OM.txt",
+      "sha256": "b2575c0f7f6f7e73a5b44d988d1f5f5ce09ed5cfb86b8de739bf3e7d3e579b30",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "ON",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/ON.txt",
+      "sha256": "feed338a08dfc359db9f0660626e1b08de01ac039e00e058c1c92753790ad3e1",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "OS",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/OS.txt",
+      "sha256": "f6618c806fe717a5f83c1eb3365c2d68e3116686327fa42a637974c5c708c7e6",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "OW",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/OW.txt",
+      "sha256": "400b286983069c164d94f11c986b2583d1b90db94f07fadb7bdbc1bd21038ca4",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "Q6",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/Q6.txt",
+      "sha256": "a80f1cce4757fcdd2e1a5a74377b6ff8e403722ace606099da291f3ac329c602",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "Q8",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/Q8.txt",
+      "sha256": "32f0aa0c28c73699d6b2a09a20fdf24b78ab752ec26d40bc15f1962499e7b2b8",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "Q9",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/Q9.txt",
+      "sha256": "8140da1c05c0cbacbf507759612d968203a4792a415d8b30de58ea85ca4394eb",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "QS",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/QS.txt",
+      "sha256": "8ef08db3a8500a78e0b136915a1fea42bbd29bd2f18db4a7d1318f5ae91d7412",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "S1",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/S1.txt",
+      "sha256": "e216259aec9e64b2f052412f1932bd41054aad14be89809343e8c7b202a4f365",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "S9",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/S9.txt",
+      "sha256": "affad405a111a3d815b81baffe5624ee78a7ee12ff2c9d38dd6bebd044384911",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "SG",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/SG.txt",
+      "sha256": "03355c6d9221df04ed5b8870d184526af8e92d4af10508e4f9f6dd8a41cdfe4c",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "SM",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/SM.txt",
+      "sha256": "26ff58bae903d495b7ed8478e41d56d0ba304ee86ed8f349b21c2ac8eb36d8d9",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "ST",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/ST.txt",
+      "sha256": "6c67643f81615f7245d7582dfbf7739e1bdcbedc035e7fc46b77624259ba3374",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "T1",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/T1.txt",
+      "sha256": "37a16816f7e04088a1a173fe17da0e54b0aab5071126459e600f244436ebff1a",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "TA",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/TA.txt",
+      "sha256": "15e3feb651a0621fb3a57c1a73a68916e19cf0a7ebf6e66a550e32d846fce3cc",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "TK",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/TK.txt",
+      "sha256": "972e957c98d777a7e0e30b72676285cc6c0a9d4fc0ecf25c45d651e8d971b6a7",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "UW",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/UW.txt",
+      "sha256": "cb470b7940d7205b708cb0a99fc2347c9006fb51bbf709b02215610e213526db",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "WN",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/WN.txt",
+      "sha256": "5c9c2ab8826ea2576c784a0f93d1faa9738b7ca9619d855525e166e948dc2a77",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "WY",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/WY.txt",
+      "sha256": "c6bf45f67cca7b0840d94fadbcbca5ef5e0dc0eb714d6b659765cde9adc3983d",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "X5",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/X5.txt",
+      "sha256": "90a2278037df98df7d70d175584bd8c6491abdc70abd6460885aaf9c9b1531de",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "Z1",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/Z1.txt",
+      "sha256": "a43006c1760470b146d15d09c13a480336e9d6034bfe9a847d4c6740acae5113",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "Z5",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/Z5.txt",
+      "sha256": "8d0a5e163b96374300031ddb7d3e079b6afa7316470ed0cf387266e4ceffda0b",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "ZD",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/ZD.txt",
+      "sha256": "b19ef015f179be4e493d6ed4f5490c23719eb0a138ddde40c26bfe0040cf6988",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "ZF",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/ZF.txt",
+      "sha256": "391a969423a7775da198932502302ab8d7d091089a6fa43c65ed975caeaa887e",
+      "stored_raw_equal": true
+    },
+    {
+      "year": 2027,
+      "station": "ZM",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/ZM.txt",
+      "sha256": "0a0f2c671daf71cea86a4f0e65365271eb4ff45396aa873443d0802d9107847a",
+      "stored_raw_equal": true
+    }
+  ],
+  "years": {
+    "2026": {
+      "stations": 50,
+      "hourly": 438000,
+      "days": 18250,
+      "high": 33495,
+      "low": 33479,
+      "missing_hourly": 0,
+      "absent_slots": 79026,
+      "no_event_days": {
+        "high": 49,
+        "low": 39
+      },
+      "hourly_missing": 0,
+      "hourly_extra": 0,
+      "events_missing": 0,
+      "events_extra": 0,
+      "days_missing": 0,
+      "days_extra": 0,
+      "tokyo_boundary_events": [
+        [
+          "TK",
+          "2026-12-31",
+          "high",
+          "2026-12-31T09:57:00+09:00",
+          166
+        ],
+        [
+          "TK",
+          "2026-12-31",
+          "high",
+          "2026-12-31T23:01:00+09:00",
+          127
+        ],
+        [
+          "TK",
+          "2026-12-31",
+          "low",
+          "2026-12-31T03:33:00+09:00",
+          73
+        ],
+        [
+          "TK",
+          "2026-12-31",
+          "low",
+          "2026-12-31T17:00:00+09:00",
+          80
+        ]
+      ]
+    },
+    "2027": {
+      "stations": 50,
+      "hourly": 438000,
+      "days": 18250,
+      "high": 33570,
+      "low": 33562,
+      "missing_hourly": 0,
+      "absent_slots": 78868,
+      "no_event_days": {
+        "high": 51,
+        "low": 36
+      },
+      "hourly_missing": 0,
+      "hourly_extra": 0,
+      "events_missing": 0,
+      "events_extra": 0,
+      "days_missing": 0,
+      "days_extra": 0,
+      "tokyo_boundary_events": [
+        [
+          "TK",
+          "2027-01-01",
+          "high",
+          "2027-01-01T10:34:00+09:00",
+          163
+        ],
+        [
+          "TK",
+          "2027-01-01",
+          "low",
+          "2027-01-01T04:21:00+09:00",
+          95
+        ],
+        [
+          "TK",
+          "2027-01-01",
+          "low",
+          "2027-01-01T18:30:00+09:00",
+          69
+        ]
+      ]
+    }
+  }
+}

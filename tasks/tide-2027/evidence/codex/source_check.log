@@ -1,0 +1,93 @@
+{
+  "2026": {
+    "stations": 50,
+    "hourly": 438000,
+    "days": 18250,
+    "high": 33495,
+    "low": 33479,
+    "missing_hourly": 0,
+    "absent_slots": 79026,
+    "no_event_days": {
+      "high": 49,
+      "low": 39
+    },
+    "hourly_missing": 0,
+    "hourly_extra": 0,
+    "events_missing": 0,
+    "events_extra": 0,
+    "days_missing": 0,
+    "days_extra": 0,
+    "tokyo_boundary_events": [
+      [
+        "TK",
+        "2026-12-31",
+        "high",
+        "2026-12-31T09:57:00+09:00",
+        166
+      ],
+      [
+        "TK",
+        "2026-12-31",
+        "high",
+        "2026-12-31T23:01:00+09:00",
+        127
+      ],
+      [
+        "TK",
+        "2026-12-31",
+        "low",
+        "2026-12-31T03:33:00+09:00",
+        73
+      ],
+      [
+        "TK",
+        "2026-12-31",
+        "low",
+        "2026-12-31T17:00:00+09:00",
+        80
+      ]
+    ]
+  },
+  "2027": {
+    "stations": 50,
+    "hourly": 438000,
+    "days": 18250,
+    "high": 33570,
+    "low": 33562,
+    "missing_hourly": 0,
+    "absent_slots": 78868,
+    "no_event_days": {
+      "high": 51,
+      "low": 36
+    },
+    "hourly_missing": 0,
+    "hourly_extra": 0,
+    "events_missing": 0,
+    "events_extra": 0,
+    "days_missing": 0,
+    "days_extra": 0,
+    "tokyo_boundary_events": [
+      [
+        "TK",
+        "2027-01-01",
+        "high",
+        "2027-01-01T10:34:00+09:00",
+        163
+      ],
+      [
+        "TK",
+        "2027-01-01",
+        "low",
+        "2027-01-01T04:21:00+09:00",
+        95
+      ],
+      [
+        "TK",
+        "2027-01-01",
+        "low",
+        "2027-01-01T18:30:00+09:00",
+        69
+      ]
+    ]
+  }
+}

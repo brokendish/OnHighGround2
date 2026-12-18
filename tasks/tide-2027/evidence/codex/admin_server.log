@@ -1,0 +1,4 @@
+2026-12-18 20:00:47,769 INFO [httpx] HTTP Request: POST http://testserver/api/admin/datasets/TIDE-JMA-JAPAN-2026-001/deploy "HTTP/1.1 400 Bad Request"
+2026-12-18 20:00:47,770 INFO [httpx] HTTP Request: POST http://testserver/api/admin/datasets/TIDE-JMA-JAPAN-2026-001/rollback "HTTP/1.1 400 Bad Request"
+2026-12-18 20:00:47,772 INFO [httpx] HTTP Request: POST http://testserver/api/admin/datasets/TIDE-JMA-JAPAN-2027-001/deploy "HTTP/1.1 400 Bad Request"
+2026-12-18 20:00:47,773 INFO [httpx] HTTP Request: POST http://testserver/api/admin/datasets/TIDE-JMA-JAPAN-2027-001/rollback "HTTP/1.1 400 Bad Request"

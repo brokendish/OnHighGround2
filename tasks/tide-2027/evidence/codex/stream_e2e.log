@@ -1,0 +1,16 @@
+[e2e server] http://127.0.0.1:8787  (frontend: /Users/hideki/Documents/GitHub/OnHighGround2/frontend)
+
+Running 6 tests using 1 worker
+
+(node:92071) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:92071) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [chromium] › e2e/tide-mock-verify.spec.js:43:1 › tide 0 stations: ct-tide=0, no crash (3.0s)
+  ✓  2 [chromium] › e2e/tide-mock-verify.spec.js:63:1 › tide 2 real stations: shows station names, testids, no crash (2.8s)
+  ✓  3 [chromium] › e2e/tide-mock-verify.spec.js:104:1 › tide stations API 500: ct-tide=-, no page error (3.2s)
+  ✓  4 [chromium] › e2e/tide-mock-verify.spec.js:123:1 › tide detail API 500: graceful fallback, no crash (2.8s)
+  ✓  5 [chromium] › e2e/tide-mock-verify.spec.js:149:1 › invalid JSON from tide API causes no page error (2.9s)
+  ✓  6 [chromium] › e2e/tide-mock-verify.spec.js:165:1 › tide station with no records: shows データなし SVG, no crash (2.8s)
+
+  6 passed (17.8s)

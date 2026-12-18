@@ -1,0 +1,1 @@
+module.exports={testDir:__dirname,testMatch:'independent_ui.spec.js',timeout:30000,workers:1,reporter:[['list']],outputDir:__dirname+'/ui-results',use:{headless:true,locale:'ja-JP',viewport:{width:1440,height:900},permissions:['geolocation'],geolocation:{latitude:35.65,longitude:139.77}}};

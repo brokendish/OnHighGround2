@@ -1,0 +1,9 @@
+{
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.12.12",
+  "node": "v25.8.2",
+  "git_branch": "maintenance/tide-2027",
+  "candidate": "8f2b6194f889432849ffa9f65237e77909412722",
+  "scope": "local Mac / isolated Docker Desktop Linux only",
+  "production_operations": false
+}

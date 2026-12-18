@@ -1,0 +1,1937 @@
+diff --git a/backend/app/api/admin_datasets.py b/backend/app/api/admin_datasets.py
+index 1bea08b..faf0b51 100644
+--- a/backend/app/api/admin_datasets.py
++++ b/backend/app/api/admin_datasets.py
+@@ -57,6 +57,7 @@ from app.services import pipeline_service
+ from app.services import admin_atomic_publish as aap
+ from app.services import dataset_runtime_reconcile as drr
+ from app.services import source_group
++from app.services import tide_generation
+ 
+ logger = logging.getLogger(__name__)
+ 
+@@ -133,6 +134,10 @@ _ERROR_MESSAGES: Dict[str, Dict[str, str]] = {
+         "user_message": "このデータは実行環境の version 単位で管理されているため、ここからは戻せません。",
+         "action_message": "operator が scripts/publish/rollback_runtime.sh <version-id> で version（と tile mirror）を戻してください。",
+     },
++    tide_generation.BLOCK_CODE: {
++        "user_message": tide_generation.BLOCK_USER_MESSAGE,
++        "action_message": tide_generation.BLOCK_ACTION_MESSAGE,
++    },
+     "ROLLBACK_NOT_AVAILABLE": {
+         "user_message": "戻せるバックアップがありません。",
+         "action_message": "一度も反映が行われていないか、バックアップが削除されています。",
+@@ -709,6 +714,9 @@ async def deploy_dataset(
+     if jm.has_running_job(dataset_id):
+         return _error_response("DEPLOY_BLOCKED_RUNNING_JOB")
+ 
++    if tide_generation.blocks_flat_publish(defn, _PROJECT_ROOT):
++        return _error_response(tide_generation.BLOCK_CODE)
++
+     if not state.is_deployable:
+         # 理由を特定
+         if defn.requires_validation and state.validation_status != ValidationStatus.passed:
+@@ -785,6 +793,9 @@ async def rollback_dataset(
+     if defn.layer_type in aap.ATOMIC_PUBLISH_LAYER_TYPES | aap.ATOMIC_PUBLISH_UNSUPPORTED_LAYER_TYPES:
+         return _error_response("ROLLBACK_ATOMIC_PUBLISH_MANAGED")
+ 
++    if tide_generation.blocks_flat_publish(defn, _PROJECT_ROOT):
++        return _error_response(tide_generation.BLOCK_CODE)
++
+     if not state.backup_path:
+         return _error_response("ROLLBACK_NOT_AVAILABLE")
+ 
+diff --git a/backend/app/models/admin_dataset.py b/backend/app/models/admin_dataset.py
+index 02631c9..f9324c6 100644
+--- a/backend/app/models/admin_dataset.py
++++ b/backend/app/models/admin_dataset.py
+@@ -175,6 +175,7 @@ class DatasetDefinition(BaseModel):
+ 
+     # "replace_dir": runtime_path ディレクトリ全体を差し替え（デフォルト）
+     # "copy_file"  : runtime_path ディレクトリ内に単一ファイルをコピー（他ファイルを保持）
++    # "annual_generation": 潮位表。管理画面からは反映せず、publish_tide_generation.py が複数年度を一括で切り替える
+     deploy_mode: str = "replace_dir"
+ 
+     # レイヤータイプ（shelter / tsunami / flood / storm_surge / inland_flood / landslide / admin_boundary）
+diff --git a/backend/app/services/dataset_state_service.py b/backend/app/services/dataset_state_service.py
+index a530f0d..60654db 100644
+--- a/backend/app/services/dataset_state_service.py
++++ b/backend/app/services/dataset_state_service.py
+@@ -332,6 +332,14 @@ class DatasetStateService:
+                     state.current_runtime_path = str(published)
+                 else:
+                     state.deploy_status = DeployStatus.deployable
++            elif defn.deploy_mode == "annual_generation":
++                # 潮位表: 複数年度が同じ runtime_path を共有するため、対象年度の file の有無で判定する。
++                year = (defn.extra_attrs or {}).get("year")
++                if (runtime_path / f"tide_hourly_{year}.jsonl").exists():
++                    state.deploy_status = DeployStatus.deployed
++                    state.current_runtime_path = str(runtime_path)
++                else:
++                    state.deploy_status = DeployStatus.deployable
+             elif defn.deploy_mode == "copy_file":
+                 # copy_file モード: 同じ runtime_path を複数データセットが共有する場合があるため
+                 # ディレクトリ存在だけでは deployed と判定しない。
+diff --git a/backend/app/services/pipeline_service.py b/backend/app/services/pipeline_service.py
+index 1b7e47e..76c7023 100644
+--- a/backend/app/services/pipeline_service.py
++++ b/backend/app/services/pipeline_service.py
+@@ -47,6 +47,7 @@ from app.services.flood_routing_contract import (
+ )
+ from app.services import admin_atomic_publish as aap
+ from app.services import source_group
++from app.services import tide_generation
+ from app.services.acquisition_history import (
+     AcquisitionMethod,
+     AcquisitionRecord,
+@@ -1156,6 +1157,15 @@ async def run_deploy(
+                progress_message="現在のデータをバックアップ中...")
+     jm.log(job, f"=== deploy start: {defn.dataset_id} ===")
+ 
++    if tide_generation.blocks_flat_publish(defn, _PROJECT_ROOT):
++        # 潮位表: 年度別 dataset が同じ directory を共有する。directory ごと置き換えると他年度が消えるため、
++        # registry の deploy_mode / auto_deploy の値に関係なくここで止める（runtime には触れない）。
++        state.deploy_status = DeployStatus.failed
++        ss.save(state)
++        _fail(job, jm, tide_generation.BLOCK_CODE,
++              tide_generation.BLOCK_USER_MESSAGE, tide_generation.BLOCK_ACTION_MESSAGE)
++        return
++
+     if defn.layer_type in aap.ATOMIC_PUBLISH_UNSUPPORTED_LAYER_TYPES:
+         # tsunami: atomic publish 未統合。flat copy だけで「反映完了」にしない（current に入らないため）。
+         state.deploy_status = DeployStatus.failed
+@@ -1811,6 +1821,11 @@ async def run_rollback(
+               "operator が scripts/publish/rollback_runtime.sh <version-id> で version（と tile mirror）を戻してください。")
+         return
+ 
++    if tide_generation.blocks_flat_publish(defn, _PROJECT_ROOT):
++        _fail(job, jm, tide_generation.BLOCK_CODE,
++              tide_generation.BLOCK_USER_MESSAGE, tide_generation.BLOCK_ACTION_MESSAGE)
++        return
++
+     if not state.backup_path:
+         _fail(job, jm, "ROLLBACK_NOT_AVAILABLE",
+               "戻せるバックアップがありません。",
+diff --git a/backend/app/services/tide_generation.py b/backend/app/services/tide_generation.py
+new file mode 100644
+index 0000000..89008be
+--- /dev/null
++++ b/backend/app/services/tide_generation.py
+@@ -0,0 +1,477 @@
++"""
++tide_generation.py — 潮位表（年別 JSONL）の複数年度世代を、欠落時間なしで切り替える。
++
++tide_service は data_runtime/backend/tide/jma/ 直下の tide_{hourly,extremes}_{year}.jsonl を
++全年度まとめて読む。年度ごとの dataset が同じ directory を共有するため、1 年分の反映で directory ごと
++置き換えると他の年度が消える。ここでは「公開する年度一式」を 1 つの世代として扱う。
++
++  data_runtime/backend/tide/
++    jma/                      公開中の世代（tide_service が読む。layout は従来どおり）
++    .jma_generations/<id>/    退避済みの世代（切り戻し先）
++    .jma.publish.lock         公開・切り戻しの排他
++
++- 公開中の directory は変更せず、隣に候補を作り、全年度を検証してから renameat2(RENAME_EXCHANGE) で
++  directory 同士を 1 syscall で入れ替える。途中で止まっても公開中は旧世代か新世代のどちらか一式になる。
++- 公開済みの年度は公開中の file をそのまま引き継ぐ（--replace-year で明示した年度だけ差し替える）。
++  指定年度に含まれない公開済み年度があれば拒否する（--retire-year で明示した場合だけ外す）。
++- 世代の同一性は directory 名ではなく中の generation.json（全 file の sha256）で判定する。
++
++hazard の versions / current（runtime_publish.py）は対象外の data なので使わず、lock・syscall・fsync の
++低レベル処理（runtime_atomic.py）だけを共用する。Linux 専用（macOS には RENAME_EXCHANGE が無い）。
++"""
++from __future__ import annotations
++
++import calendar
++import ctypes
++import json
++import logging
++import os
++import re
++import shutil
++from contextlib import contextmanager
++from datetime import date, datetime, timedelta, timezone
++from pathlib import Path
++from typing import Dict, Iterable, List, Optional
++
++from app.services import runtime_atomic as ra
++from app.services.file_hash import sha256_file
++
++logger = logging.getLogger(__name__)
++
++RUNTIME_REL = Path("data_runtime/backend/tide/jma")
++GENERATION_FILE = "generation.json"
++_SCHEMA = "ohg2-tide-generation-1"
++_ANNUAL_RE = re.compile(r"^tide_(hourly|extremes)_(\d{4})\.jsonl$")
++_RENAME_EXCHANGE = 0x2
++_DIR_MODE, _FILE_MODE = 0o755, 0o644  # 公開 open data。backend-public（別 uid）が読む
++_MIN_FREE_BYTES = 512 * 1024 * 1024
++_TIDE_SCRIPTS = {"download_tide_jma", "normalize_tide_jma", "validate_tide_jma"}
++
++BLOCK_CODE = "TIDE_GENERATION_MANAGED"
++BLOCK_USER_MESSAGE = "潮位表は複数年度を一括で公開するため、単年度の反映・戻しはここからできません。公開中のデータは変更していません。"
++BLOCK_ACTION_MESSAGE = ("取得・検証までを管理画面で行い、operator が scripts/publish/publish_tide_generation.py で"
++                        "全年度をまとめて公開してください（docs/operations/tide-annual-update.md）。")
++
++
++class TideGenerationError(Exception):
++    """公開・切り戻しの拒否または失敗。"""
++
++
++# ── 管理画面 pipeline の guard ───────────────────────────────────────────────
++
++def blocks_flat_publish(defn, project_root: Path) -> bool:
++    """単年 dataset の反映・rollback が共有 directory を置き換える経路か（registry の設定値には依存しない）。
++
++    潮位表の pipeline を使う dataset と、年度 file が公開されている directory に重なる runtime_path を対象にする。
++    """
++    if {defn.downloader_name, defn.transformer_name, defn.validator_name} & _TIDE_SCRIPTS:
++        return True
++    live = (project_root / RUNTIME_REL).resolve()
++    target = (project_root / defn.runtime_path).resolve()
++    overlaps = target == live or target in live.parents or live in target.parents
++    return overlaps and bool(annual_years(live))
++
++
++# ── 内容の検証 ───────────────────────────────────────────────────────────────
++
++def annual_years(directory: Path) -> List[str]:
++    """directory 直下にある年度（hourly / extremes のどちらかでもあれば含む）。"""
++    if not directory.is_dir():
++        return []
++    return sorted({m.group(2) for p in directory.iterdir() if (m := _ANNUAL_RE.match(p.name))})
++
++
++def _dates(year: str) -> List[str]:
++    n = 366 if calendar.isleap(int(year)) else 365
++    return [(date(int(year), 1, 1) + timedelta(days=i)).isoformat() for i in range(n)]
++
++
++def _records(path: Path):
++    if not path.is_file():
++        raise TideGenerationError(f"{path.name} がありません: {path.parent}")
++    with path.open(encoding="utf-8") as f:
++        for no, line in enumerate(f, 1):
++            try:
++                rec = json.loads(line)
++                if not isinstance(rec, dict):
++                    raise ValueError("object ではない")
++            except ValueError as exc:
++                raise TideGenerationError(f"{path.name} line={no}: JSONL が壊れています: {exc}") from None
++            yield no, rec
++
++
++def verify_year(directory: Path, year: str) -> Dict[str, object]:
++    """1 年度の 2 file が全地点・全日・全時刻で過不足なく揃っていることを確認する（逐次読み）。"""
++    dates = _dates(year)
++    slot = {f"{d}T{h:02d}:00:00+09:00": i * 24 + h for i, d in enumerate(dates) for h in range(24)}
++    hours: Dict[str, bytearray] = {}
++    hourly = f"tide_hourly_{year}.jsonl"
++    for no, rec in _records(directory / hourly):
++        station, when = rec.get("station"), rec.get("datetime")
++        index = slot.get(when) if isinstance(when, str) else None
++        if not isinstance(station, str) or not station or index is None or type(rec.get("tide_cm")) is not int:
++            raise TideGenerationError(f"{hourly} line={no}: 不正な record: {rec}")
++        seen = hours.setdefault(station, bytearray(len(slot)))
++        if seen[index]:
++            raise TideGenerationError(f"{hourly} line={no}: 重複 {station} {when}")
++        seen[index] = 1
++    if not hours:
++        raise TideGenerationError(f"{hourly} が空です")
++    for station, seen in sorted(hours.items()):
++        if sum(seen) != len(slot):
++            raise TideGenerationError(f"{hourly}: {station} の毎時潮位が {sum(seen)} 件（期待 {len(slot)} 件）")
++
++    extremes = f"tide_extremes_{year}.jsonl"
++    date_set, days, highs, lows = set(dates), set(), 0, 0
++    for no, rec in _records(directory / extremes):
++        try:
++            station, day, high, low = rec["station"], rec["date"], rec["high_tides"], rec["low_tides"]
++            ok = station in hours and day in date_set and (station, day) not in days and all(
++                datetime.fromisoformat(t["time"]).utcoffset() == timedelta(hours=9)
++                and t["time"][:10] == day and type(t["tide_cm"]) is int for t in high + low)
++        except (KeyError, TypeError, ValueError):
++            ok = False
++        if not ok:
++            raise TideGenerationError(f"{extremes} line={no}: 不正または重複した record: {str(rec)[:200]}")
++        days.add((station, day))
++        highs += len(high)
++        lows += len(low)
++    if len(days) != len(hours) * len(dates):
++        raise TideGenerationError(f"{extremes}: {len(days)} 地点日（期待 {len(hours) * len(dates)}）")
++    return {"stations": sorted(hours), "hourly_records": len(hours) * len(slot),
++            "extremes_days": len(days), "high_tides": highs, "low_tides": lows}
++
++
++def _hash_files(directory: Path) -> Dict[str, Dict[str, object]]:
++    out = {}
++    for p in sorted(directory.iterdir()):
++        if p.name in (GENERATION_FILE, ".gitkeep"):
++            continue
++        if p.is_symlink() or not p.is_file():
++            raise TideGenerationError(f"想定外の entry があります: {p}")
++        out[p.name] = {"sha256": sha256_file(p), "bytes": p.stat().st_size}
++    return out
++
++
++def read_generation(directory: Path) -> Optional[dict]:
++    path = directory / GENERATION_FILE
++    if not path.is_file():
++        return None
++    try:
++        gen = json.loads(path.read_text(encoding="utf-8"))
++        ra.validate_version_id(gen["generation_id"])
++        if gen["schema"] != _SCHEMA or not isinstance(gen["files"], dict):
++            raise ValueError("schema 不一致")
++    except (OSError, ValueError, KeyError, TypeError, ra.RuntimeAtomicError) as exc:
++        raise TideGenerationError(f"{path} を読めません: {exc}") from None
++    return gen
++
++
++def verify_generation(directory: Path) -> dict:
++    """generation.json に記録した file 一式と実体が完全に一致することを確認する。"""
++    gen = read_generation(directory)
++    if gen is None:
++        raise TideGenerationError(f"{GENERATION_FILE} がありません: {directory}")
++    actual = _hash_files(directory)
++    if actual != gen["files"]:
++        bad = sorted(n for n in set(actual) | set(gen["files"]) if actual.get(n) != gen["files"].get(n))
++        raise TideGenerationError(f"世代 {gen['generation_id']} の内容が記録と一致しません: {', '.join(bad)}")
++    return gen
++
++
++# ── 低レベル操作 ─────────────────────────────────────────────────────────────
++
++def _exchange(a: Path, b: Path) -> None:
++    """2 つの directory を 1 syscall で入れ替える。非対応なら失敗する（代替手段は持たない）。"""
++    ra._ensure_libc()
++    if ra._libc.renameat2(ra.AT_FDCWD, os.fsencode(a), ra.AT_FDCWD, os.fsencode(b), _RENAME_EXCHANGE) != 0:
++        err = ctypes.get_errno()
++        raise OSError(err, f"renameat2(RENAME_EXCHANGE) 失敗: {os.strerror(err)}", str(a))
++
++
++def _write_file(path: Path, text: str) -> None:
++    tmp = path.with_name(f".{path.name}.tmp")
++    tmp.write_text(text, encoding="utf-8")
++    os.chmod(tmp, _FILE_MODE)
++    ra.fsync_path(tmp)
++    os.replace(tmp, path)
++    ra.fsync_path(path.parent)
++
++
++def _copy_verified(src: Path, dest: Path, expected_sha: str) -> None:
++    shutil.copyfile(src, dest)
++    os.chmod(dest, _FILE_MODE)
++    ra.fsync_path(dest)
++    if sha256_file(dest) != expected_sha:
++        raise TideGenerationError(f"copy 後の sha256 が一致しません: {src} -> {dest.name}")
++
++
++class TideGenerations:
++    def __init__(self, project_root: Path, lock_timeout_s: float = 5.0):
++        self.live = project_root / RUNTIME_REL
++        self.base = self.live.parent
++        self.store = self.base / f".{self.live.name}_generations"
++        self.lock_path = self.base / f".{self.live.name}.publish.lock"
++        self.validated = project_root / "data_lake/validated/japan/tide/jma"
++        registry = project_root / "data_lake/registry"
++        self.station_master = next((p for p in (registry / "station_master.json",
++                                                registry / "tide_station_master.json") if p.is_file()),
++                                   registry / "station_master.json")
++        self.lock_timeout_s = lock_timeout_s
++
++    @contextmanager
++    def _locked(self):
++        if not self.base.is_dir():
++            raise TideGenerationError(f"{self.base} がありません")
++        st = self.base.stat()
++        if os.geteuid() != st.st_uid:
++            raise TideGenerationError(
++                f"実行 uid={os.geteuid()} が {self.base} の所有者 uid={st.st_uid} と違います。"
++                "所有者の違う file を混ぜないため中止しました")
++        try:
++            os.close(os.open(self.lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
++        except FileExistsError:
++            pass
++        try:
++            lock = ra.WriterLock(self.lock_path, os.geteuid(), self.lock_path.stat().st_gid, self.lock_timeout_s)
++            with lock:
++                self.store.mkdir(exist_ok=True)
++                os.chmod(self.store, _DIR_MODE)
++                self._tidy_store()
++                yield
++        except ra.RuntimeAtomicError as exc:
++            raise TideGenerationError(str(exc)) from exc
++
++    def _tidy_store(self) -> None:
++        """中断で残った directory を整理する。generation.json（候補の最後に書く）が無いものは公開された
++        ことがない作りかけなので消し、あるものは世代 ID の名前に直す。"""
++        for p in sorted(self.store.iterdir()):
++            if not p.is_dir() or p.is_symlink():
++                continue
++            gen = read_generation(p)
++            if gen is None and p.name.startswith(".candidate-"):
++                shutil.rmtree(p)
++                logger.warning("作りかけの候補を削除: %s", p)
++            elif gen is not None and p.name != gen["generation_id"]:
++                self._file_away(p, gen["generation_id"])
++
++    def _file_away(self, path: Path, generation_id: str) -> None:
++        dest = self.store / generation_id
++        if dest.exists():
++            logger.warning("世代 %s の directory 名を直せない（既存）: %s", generation_id, path)
++            return
++        os.rename(path, dest)
++        ra.fsync_path(self.store)
++
++    def generations(self) -> List[dict]:
++        out = []
++        if self.store.is_dir():
++            for p in sorted(self.store.iterdir()):
++                if p.is_dir() and (gen := read_generation(p)) is not None:
++                    out.append({**gen, "path": str(p)})
++        return out
++
++    def status(self) -> dict:
++        live = read_generation(self.live)
++        return {"live_path": str(self.live), "live_years": annual_years(self.live),
++                "live_generation": live["generation_id"] if live else None,
++                "live_files": _hash_files(self.live) if self.live.is_dir() else {},
++                "retained": [{k: g[k] for k in ("generation_id", "years", "created_at", "path")}
++                             for g in self.generations()]}
++
++    # ── 公開中の世代の確認 ────────────────────────────────────────────────────
++
++    def _verified_live(self, expected: Dict[str, str]) -> Optional[dict]:
++        """公開中の世代を検証する。generation.json が無い従来の配置は、呼び出し側が渡した sha256 と全年度 file が
++        一致した場合だけ世代として扱う（登録は _activate の直前）。年度 file が無ければ None。"""
++        years = annual_years(self.live)
++        if not years:
++            return None
++        files = _hash_files(self.live)
++        for name, sha in expected.items():
++            if files.get(name, {}).get("sha256") != sha:
++                raise TideGenerationError(
++                    f"公開中の {name} の sha256 が期待値と一致しません: "
++                    f"expected={sha} actual={files.get(name, {}).get('sha256')}")
++        if read_generation(self.live) is not None:
++            return verify_generation(self.live)
++        unpinned = sorted(n for n in files if _ANNUAL_RE.match(n) and n not in expected)
++        if unpinned:
++            raise TideGenerationError(
++                "公開中の世代に generation.json がありません。初回は基準の sha256 を --expect-sha256 で"
++                f"全て指定してください: {', '.join(unpinned)}")
++        stats = {y: verify_year(self.live, y) for y in years}
++        return self._generation(files, stats, {y: "legacy" for y in years}, previous=None)
++
++    @staticmethod
++    def _generation(files, stats, source, previous) -> dict:
++        return {"schema": _SCHEMA, "generation_id": ra.generate_version_id(),
++                "created_at": datetime.now(timezone.utc).isoformat(), "previous_generation": previous,
++                "years": sorted(stats), "year_source": source, "stats": stats, "files": files}
++
++    # ── 公開 ─────────────────────────────────────────────────────────────────
++
++    def _validated_files(self, year: str) -> Dict[str, Path]:
++        """検証済み directory から公開する 1 年度分（公開名 → 元 file）。検証に合格した内容だけを使う。"""
++        src = self.validated / year
++        try:
++            report = json.loads((src / "validation_report.json").read_text(encoding="utf-8"))
++            manifest = json.loads((src / "manifest.json").read_text(encoding="utf-8"))
++            passed = report["passed"] is True and report["year"] == year and manifest["year"] == year
++            recorded = manifest["sha256"]
++        except (OSError, ValueError, KeyError, TypeError) as exc:
++            raise TideGenerationError(f"{year} 年の検証結果を確認できません: {src}: {exc!r}") from None
++        if not passed:
++            raise TideGenerationError(f"{year} 年は検証に合格していません: {src}")
++        out = {}
++        for name in (f"tide_hourly_{year}.jsonl", f"tide_extremes_{year}.jsonl"):
++            path = src / name
++            if not path.is_file() or sha256_file(path) != recorded.get(name):
++                raise TideGenerationError(f"{path} が検証時の sha256 と一致しません")
++            out[name] = path
++        out[f"manifest_{year}.json"] = src / "manifest.json"
++        out[f"validation_report_{year}.json"] = src / "validation_report.json"
++        return out
++
++    def _carried_files(self, year: str) -> Dict[str, Path]:
++        """公開中の年度をそのまま引き継ぐ。従来の配置の manifest.json / validation_report.json も年度名を付けて残す。"""
++        out = {n: self.live / n for n in (f"tide_hourly_{year}.jsonl", f"tide_extremes_{year}.jsonl")}
++        for stem in ("manifest", "validation_report"):
++            named, old = self.live / f"{stem}_{year}.json", self.live / f"{stem}.json"
++            if named.is_file():
++                out[named.name] = named
++            elif old.is_file():
++                try:
++                    same_year = json.loads(old.read_text(encoding="utf-8")).get("year") == year
++                except (ValueError, AttributeError):
++                    same_year = False
++                if same_year:
++                    out[named.name] = old
++        return out
++
++    def publish(self, years: Iterable[str], *, expected: Optional[Dict[str, str]] = None,
++                replace_years: Iterable[str] = (), retire_years: Iterable[str] = (),
++                allow_missing_stations: Iterable[str] = (), dry_run: bool = False) -> dict:
++        years, replace, retire = sorted(set(years)), set(replace_years), set(retire_years)
++        for y in [*years, *replace, *retire]:
++            if not re.fullmatch(r"20\d{2}", y):
++                raise TideGenerationError(f"不正な年度: {y!r}")
++        if not years or replace - set(years) or retire & set(years):
++            raise TideGenerationError("年度の指定が矛盾しています")
++
++        with self._locked():
++            live = self._verified_live(expected or {})
++            live_years = set(annual_years(self.live))
++            lost = live_years - set(years) - retire
++            if lost:
++                raise TideGenerationError(
++                    f"公開中の {', '.join(sorted(lost))} 年が消えるため拒否しました（全年度を --years に指定してください）")
++            carried = live_years & set(years) - replace
++
++            plan: Dict[str, Path] = {}
++            for y in years:
++                plan.update(self._carried_files(y) if y in carried else self._validated_files(y))
++            shas = {name: sha256_file(src) for name, src in plan.items()}
++            if live is not None and shas == {n: f["sha256"] for n, f in live["files"].items()}:
++                return {"result": "NOOP", "generation_id": live["generation_id"], "years": years}
++
++            size = sum(p.stat().st_size for p in plan.values())
++            ra.check_capacity_or_raise(self.base, size + _MIN_FREE_BYTES, None)
++            candidate = self.store / f".candidate-{ra.generate_version_id()}"
++            candidate.mkdir(mode=_DIR_MODE)
++            swapped = False
++            try:
++                for name, src in plan.items():
++                    _copy_verified(src, candidate / name, shas[name])
++                stats = {y: verify_year(candidate, y) for y in years}
++                self._check_stations(stats, set(allow_missing_stations))
++                gen = self._generation(_hash_files(candidate), stats,
++                                       {y: "carried" if y in carried else "validated" for y in years},
++                                       live["generation_id"] if live else None)
++                if dry_run:
++                    return {"result": "DRY_RUN_OK", "years": years, "stats": _summary(stats), "files": gen["files"]}
++                _write_file(candidate / GENERATION_FILE, json.dumps(gen, ensure_ascii=False, indent=2) + "\n")
++                os.chmod(candidate, _DIR_MODE)
++                verify_generation(candidate)
++                if live is not None:
++                    if read_generation(self.live) is None:  # 従来の配置: 記録だけを追加する（既存 file は変更しない）
++                        _write_file(self.live / GENERATION_FILE, json.dumps(live, ensure_ascii=False, indent=2) + "\n")
++                    verify_generation(self.live)  # 候補の作成中に公開中の file が変わっていないこと
++                self._activate(candidate, gen["generation_id"])
++                swapped = True
++            finally:
++                if not swapped and candidate.exists():
++                    self._discard(candidate, live)
++            return {"result": "PUBLISHED", "generation_id": gen["generation_id"], "years": years,
++                    "previous_generation": gen["previous_generation"], "stats": _summary(stats),
++                    "files": gen["files"]}
++
++    def _discard(self, candidate: Path, live: Optional[dict]) -> None:
++        """失敗した候補を消す。万一ここに直前の公開世代が入っている場合は消さない。"""
++        try:
++            gen = read_generation(candidate)
++            if gen is None or live is None or gen["generation_id"] != live["generation_id"]:
++                shutil.rmtree(candidate)
++        except (OSError, TideGenerationError) as exc:
++            logger.warning("候補を削除できません: %s: %s", candidate, exc)
++
++    def _check_stations(self, stats: Dict[str, dict], allowed: set) -> None:
++        try:
++            expected = {s["station_code"] for s in json.loads(self.station_master.read_text(encoding="utf-8"))}
++        except (OSError, ValueError, KeyError, TypeError) as exc:
++            raise TideGenerationError(f"地点マスターを読めません: {self.station_master}: {exc!r}") from None
++        for s in stats.values():
++            expected |= set(s["stations"])
++        for y, s in stats.items():
++            missing = expected - set(s["stations"]) - allowed
++            if missing:
++                raise TideGenerationError(
++                    f"{y} 年に地点の欠落があります: {', '.join(sorted(missing))}"
++                    "（廃止などの理由を確認できた地点だけ --allow-missing-station で指定できます）")
++
++    def _activate(self, slot: Path, generation_id: str) -> None:
++        """slot（検証済みの世代）を公開位置へ入れ、直前の世代を退避する。"""
++        if not self.live.exists():
++            os.rename(slot, self.live)
++            ra.fsync_path(self.base)
++            ra.fsync_path(self.store)
++            return
++        if not ra.same_device(slot, self.live):
++            raise TideGenerationError("候補と公開位置の filesystem が違います")
++        _exchange(slot, self.live)
++        for d in (self.base, self.store):
++            ra.fsync_path(d)
++        now = read_generation(self.live)
++        if now is None or now["generation_id"] != generation_id:
++            raise TideGenerationError(f"切替後の世代が想定と違います（要確認）: {now and now['generation_id']}")
++        old = read_generation(slot)
++        if old is not None:
++            try:
++                self._file_away(slot, old["generation_id"])
++            except OSError as exc:  # 切替は完了済み。名前は次回の _tidy_store が直す
++                logger.warning("退避した世代の directory 名を直せません: %s: %s", slot, exc)
++
++    # ── 切り戻し ─────────────────────────────────────────────────────────────
++
++    def rollback(self, generation_id: str) -> dict:
++        """退避済みの世代を公開位置へ戻す。現在の世代は退避され、再び戻せる。"""
++        ra.validate_version_id(generation_id)
++        with self._locked():
++            slot = next((Path(g["path"]) for g in self.generations() if g["generation_id"] == generation_id), None)
++            if slot is None:
++                raise TideGenerationError(f"退避済みの世代がありません: {generation_id}")
++            target = verify_generation(slot)
++            for y in target["years"]:
++                verify_year(slot, y)
++            # 公開中の世代が壊れていても切り戻しは許す（壊れた世代は退避先に残る）
++            try:
++                previous = read_generation(self.live)
++            except TideGenerationError:
++                previous = None
++            self._activate(slot, generation_id)
++            return {"result": "ROLLED_BACK", "generation_id": generation_id, "years": target["years"],
++                    "previous_generation": previous["generation_id"] if previous else None}
++
++
++def _summary(stats: Dict[str, dict]) -> Dict[str, dict]:
++    return {y: {**s, "stations": len(s["stations"])} for y, s in stats.items()}
+diff --git a/data_lake/registry/dataset_definitions.json b/data_lake/registry/dataset_definitions.json
+index 1d07fd1..ab36cf2 100644
+--- a/data_lake/registry/dataset_definitions.json
++++ b/data_lake/registry/dataset_definitions.json
+@@ -1424,7 +1424,7 @@
+     "layer_type": "tide",
+     "display_name": "潮位表（気象庁・全国・2026年）",
+     "description": "気象庁公式潮位表テキストデータ（2026年・全国観測地点）。各地点の毎時潮位と干満時刻を収録。\nDL元: https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/{code}.txt\nDL先: data_lake/raw/japan/tide/jma/2026/h{code}.txt",
+-    "hint_text": "【データ取得元】気象庁 潮位表（https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/）\n【ダウンロードURL】https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/{code}.txt\n【保存先】data_lake/raw/japan/tide/jma/2026/h{code}.txt\n「公式サイトから取得」ボタンで全国地点を一括DL→整形→検証→反映まで自動実行します。",
++    "hint_text": "【データ取得元】気象庁 潮位表（https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/）\n【ダウンロードURL】https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/{code}.txt\n【保存先】data_lake/raw/japan/tide/jma/2026/h{code}.txt\n「公式サイトから取得」ボタンで全国地点を一括DL→整形→検証まで自動実行します。反映は複数年度の一括公開のため管理画面からは行えません（operator が scripts/publish/publish_tide_generation.py で公開）。",
+     "impact_scope": "全国潮位情報・満潮干潮時刻表示",
+     "accepted_input_modes": [
+       "fetch_official"
+@@ -1441,7 +1441,7 @@
+     "normalized_storage_path": "data_lake/normalized/japan/tide/jma/2026",
+     "validated_storage_path": "data_lake/validated/japan/tide/jma/2026",
+     "runtime_path": "data_runtime/backend/tide/jma",
+-    "deploy_mode": "replace_dir",
++    "deploy_mode": "annual_generation",
+     "transformer_name": "normalize_tide_jma",
+     "validator_name": "validate_tide_jma",
+     "downloader_name": "download_tide_jma",
+@@ -1449,7 +1449,41 @@
+     "extra_attrs": {
+       "year": "2026"
+     },
+-    "auto_deploy": true
++    "auto_deploy": false
++  },
++  {
++    "dataset_id": "TIDE-JMA-JAPAN-2027-001",
++    "region": "japan",
++    "category": "tide",
++    "layer_type": "tide",
++    "display_name": "潮位表（気象庁・全国・2027年）",
++    "description": "気象庁公式潮位表テキストデータ（2027年・全国観測地点）。各地点の毎時潮位と干満時刻を収録。\nDL元: https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/{code}.txt\nDL先: data_lake/raw/japan/tide/jma/2027/h{code}.txt",
++    "hint_text": "【データ取得元】気象庁 潮位表（https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/）\n【ダウンロードURL】https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/{code}.txt\n【保存先】data_lake/raw/japan/tide/jma/2027/h{code}.txt\n「公式サイトから取得」ボタンで全国地点を一括DL→整形→検証まで自動実行します。反映は複数年度の一括公開のため管理画面からは行えません（operator が scripts/publish/publish_tide_generation.py で公開）。",
++    "impact_scope": "全国潮位情報・満潮干潮時刻表示",
++    "accepted_input_modes": [
++      "fetch_official"
++    ],
++    "accepted_extensions": [],
++    "max_browser_upload_mb": 0,
++    "requires_normalize": true,
++    "requires_validation": true,
++    "requires_deploy": true,
++    "requires_osrm_rebuild": false,
++    "source_url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/",
++    "official_source_url": null,
++    "raw_storage_path": "data_lake/raw/japan/tide/jma/2027",
++    "normalized_storage_path": "data_lake/normalized/japan/tide/jma/2027",
++    "validated_storage_path": "data_lake/validated/japan/tide/jma/2027",
++    "runtime_path": "data_runtime/backend/tide/jma",
++    "deploy_mode": "annual_generation",
++    "transformer_name": "normalize_tide_jma",
++    "validator_name": "validate_tide_jma",
++    "downloader_name": "download_tide_jma",
++    "normalized_output_dir": true,
++    "extra_attrs": {
++      "year": "2027"
++    },
++    "auto_deploy": false
+   },
+   {
+     "dataset_id": "RAILWAY-PMTILES-JAPAN-001",
+diff --git a/docs/README.md b/docs/README.md
+index f515659..9f3089a 100644
+--- a/docs/README.md
++++ b/docs/README.md
+@@ -13,6 +13,7 @@
+ - [runtime データ方針](architecture/runtime_data_policy.md)
+ - [runtime cutover チェックリスト](operations/runtime_cutover_checklist.md)
+ - [VPS 起動/再構築チェックリスト](checklists/vps_startup_checklist.md) — 新規構築・既存VPSの in-place 再構築の両方に対応
++- [潮位表の年次更新](operations/tide-annual-update.md) — 複数年度の一括公開・切り戻し
+ - [データ管理画面 運用ガイド](admin-data-management.md) — `/admin/datasets` の目的・用語・操作手順
+ 
+ ## アーキテクチャと開発
+diff --git a/docs/operations/tide-annual-update.md b/docs/operations/tide-annual-update.md
+new file mode 100644
+index 0000000..2741793
+--- /dev/null
++++ b/docs/operations/tide-annual-update.md
+@@ -0,0 +1,181 @@
++# 潮位表の年次更新
++
++気象庁の潮位表は 1 年分ずつ公開される。年末年始は当年と翌年の両方が必要なため、公開中の潮位データは
++「年度一式」を 1 つの世代として扱い、まとめて切り替える。対象者は operator。本番での実行には OWNER の承認が要る。
++
++## 仕組み
++
++| 場所 | 役割 |
++|---|---|
++| `data_lake/{raw,normalized,validated}/japan/tide/jma/<年>/` | 年度ごとの作業領域。管理画面の取得・整形・検証はここまで |
++| `data_runtime/backend/tide/jma/` | 公開中の世代。`tide_service` が全年度の JSONL を読む |
++| `data_runtime/backend/tide/.jma_generations/<世代 ID>/` | 退避済みの世代（切り戻し先） |
++
++- 管理画面・API の「反映」「戻す」は、潮位表では `TIDE_GENERATION_MANAGED` で拒否される。registry の `auto_deploy` / `deploy_mode` の値には依存しない。
++- 公開は `scripts/publish/publish_tide_generation.py` だけが行う。全年度を検証した候補と公開中の directory を 1 回の操作で入れ替えるため、データが無い時間はできない。失敗時は公開中の世代がそのまま残る。
++- 公開済みの年度は公開中の file をそのまま引き継ぐ。作業領域で取得し直しても、`--replace-year` を付けない限り公開内容は変わらない。
++- 公開 API はデータを process 内に保持する。**切り替え後に `backend-public` を再起動するまで、API は古い世代を返す。** 管理側 process の再読込では更新されない。
++
++以下では `<旧年>` = 公開中の年、`<新年>` = 追加する年とする。コマンドは repository の root で実行する。
++
++```bash
++tide() {  # data_runtime/backend/tide の所有者と同じ uid で実行する（違う uid では CLI が中止する）
++  docker compose --profile operator run --rm --no-deps -T --user "$TIDE_UID" \
++    --entrypoint python3 backend-operator /scripts/publish/publish_tide_generation.py "$@"
++}
++TIDE_UID="$(stat -c '%u:%g' data_runtime/backend/tide)"   # data_runtime が named volume の環境では 10002:10002
++```
++
++## 準備（開発機、11〜12 月）
++
++1. 気象庁の地点一覧 `https://www.data.jma.go.jp/kaiyou/db/tide/suisan/station<年>.php` で地点の増減を確認する。
++2. `data_lake/registry/dataset_definitions.json` の前年の定義を複製し、年をすべて `<新年>` に変える。
++3. 取得・整形・検証を行う。
++
++```bash
++Y=<新年>; D=japan/tide/jma/$Y
++python3 scripts/download/download_tide_jma.py   --raw-dir data_lake/raw/$D --year $Y
++python3 scripts/normalize/normalize_tide_jma.py --input data_lake/raw/$D --output-dir data_lake/normalized/$D
++python3 scripts/validate/validate_tide_jma.py   --input-dir data_lake/normalized/$D --output-dir data_lake/validated/$D
++```
++
++- **成功**: 3 つとも終了コード 0。`download_report.json` の `failed` が 0、`validation_report.json` の `passed` が true。
++- **中止**: 1 地点でも取得できない場合は終了コード 1 になる。再実行すると不足分だけ取得する。地点の廃止を公式一覧で確認できた場合は、地点マスターの変更として別に扱う。
++- 取得済みの原典を取り直すときは、`data_lake/raw/.../<年>/` を別の場所へ移してから実行する（既存 file は再取得しない）。
++
++## 本番反映
++
++### 1. 事前確認
++
++```bash
++git status --short; docker compose ps
++free -m; docker stats --no-stream; df -h data_runtime
++tide status
++curl -s 'http://127.0.0.1:8080/api/tide/hourly?station=TK'
++```
++
++- **成功**: `tide status` の `live_years` が想定どおり。空きメモリ・容量が、直近の `resource_measurement.json` の増加量（2026+2027 年の実測で約 +250〜260 MB、disk は候補を含めて約 +150 MB と CLI が求める空き 512 MB）を、同居サービスの余裕を残して上回る。公開バックエンドと全 service の絶対値は `tasks/tide-2027/r1_resource_measurement.json` を見る。
++- **中止**: メモリの上限や空きを確認できない、swap が増え続けている、`tide status` が失敗する、`data_runtime/backend/tide` の所有者が不明。
++
++### 2. 現行データの退避とチェックサム
++
++```bash
++B="data_lake/_backup/tide_$(date -u +%Y%m%dT%H%M%SZ)"; mkdir "$B"
++cp -p data_runtime/backend/tide/jma/* "$B"/ && (cd "$B" && sha256sum * > SHA256SUMS && cat SHA256SUMS)
++```
++
++- **成功**: `tide status` の sha256 と一致し、前回の記録（2026 年は `tasks/tide-2027/evidence/baseline_2026.sha256`）とも一致する。
++- **中止**: 一致しない。原因が分かるまで公開しない。値を合わせるための再生成はしない。
++
++### 3. 単年公開による上書きの防止
++
++```bash
++git pull --ff-only
++docker compose --profile operator restart backend-operator
++```
++
++管理画面で潮位表の「反映」を押し、拒否されることを確認する。
++
++- **成功**: `TIDE_GENERATION_MANAGED` で拒否され、`tide status` が変わらない。
++- **中止**: 反映ジョブが始まる。古い code が動いているため、ここから先へ進まない。**この工程が終わるまで、管理画面で潮位表を操作しない。**
++
++### 4. 候補の準備と検証
++
++`data_lake/validated/japan/tide/jma/<新年>/` を本番へ転送する（または管理画面の「公式サイトから取得」で作る）。どちらの場合も sha256 が準備時の `manifest.json` と一致することを確認する。
++
++```bash
++tide publish --years <旧年>,<新年> --dry-run \
++  --expect-sha256 tide_hourly_<旧年>.jsonl=<sha256> --expect-sha256 tide_extremes_<旧年>.jsonl=<sha256>
++```
++
++`--expect-sha256` は、公開中の世代に `generation.json` が無い初回だけ必須。
++
++- **成功**: `DRY_RUN_OK`。全年度の地点数と件数が想定どおり。
++- **中止**: `FAIL`。公開中のデータは変わっていない。
++
++### 5. 両年度の一括切り替え
++
++`--dry-run` を外して同じコマンドを実行し、`previous_generation` を記録する（切り戻しに使う）。
++
++- **成功**: `PUBLISHED`。`tide status` の `live_years` が両年度、`<旧年>` の sha256 が工程 2 と同じ。
++- **中止**: `FAIL`。まず `tide status` で公開中の世代を確認する。切り替え前の失敗なら旧世代のまま。`live_years` が新世代になっていれば切り替えは済んでいるので、`tide status` の sha256 を確認して続行か切り戻しを決める。
++
++### 6. 公開バックエンドの再起動
++
++```bash
++docker compose restart backend-public
++```
++
++- **成功**: healthcheck が healthy。
++- **切り戻し**: 5 分以内に healthy にならない、OOM で再起動を繰り返す。
++
++### 7. 確認
++
++```bash
++for s in TK QS; do for d in <旧年>-12-31 <新年>-01-01; do
++  curl -s "http://127.0.0.1:8080/api/tide/hourly?station=$s&date=$d" |
++    python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["station"], d["date"], len(d["records"]), d["extremes"])'
++done; done
++docker stats --no-stream; free -m
++```
++
++`/live` の潮位観測点とナビ本体の潮位カードも開く。最初の要求で全年度を読み込むため、その応答だけ 1 秒前後かかる。メモリは**この最初の要求の後**に測る。
++
++- **成功**: 4 件とも 24 件で、`<新年>` の干満が原典と一致する。画面に値が出る。メモリが工程 1 で決めた上限内で、同居サービス（WordPress）も応答する。
++- **切り戻し**: 1 件でも欠ける、画面に出ない、メモリが上限を超える、swap が増え続ける、同居サービスが応答しない。
++
++API の `year` は読み込んだ最初の年度を返す項目で、判定には使わない。
++
++### 8. 判定
++
++すべて成功なら完了。10〜30 分後にメモリと swap をもう一度確認する。
++
++## 切り戻し
++
++```bash
++tide rollback --generation <工程 5 の previous_generation>
++docker compose restart backend-public
++tide status
++```
++
++- **成功**: `ROLLED_BACK`。sha256 が工程 2 と一致し、工程 7 の `<旧年>` の確認が通る。切り戻した新世代も退避されるので、後から同じ方法で戻せる。
++- 退避済みの世代が壊れていると拒否される。その場合は公開中の directory を直接書き換えず、工程 2 の退避を使う手順を OWNER と決める。
++
++## 年明け: 古い年度を外す
++
++`/live` とナビの潮位グラフは前日のデータも使う。1 月 2 日（JST）以降であれば、前年を外してメモリを 1 年分に戻せる。外すと前年の日付を指定した API は空を返す。
++
++```bash
++tide publish --years <新年> --retire-year <旧年>
++docker compose restart backend-public
++```
++
++## 公開済みの年度を修正する
++
++公開済みの年度の誤りを直すときも、公開中の file を直接書き換えない。作業領域で作り直し、原典との照合に合格したものを `--replace-year` で一式ごと切り替える。
++
++1. 修正前の `normalized` / `validated` を `data_lake/_backup/` へ退避し、`SHA256SUMS` を付ける。
++2. 空の作業 directory に直す file だけを作り、直さない file は既存のものを byte copy する。`validate_tide_jma.py` を通し、sha256 入りの `manifest.json` を作る。
++3. 正規化とは別の方法で原典と全件照合する（例: `tasks/tide-2027/evidence/r1/verify_extremes_2026.py`）。**検証 script の合格は件数と形式の確認で、原典との一致は保証しない。**
++4. `tide publish --years <全年度> --replace-year <直す年>`（`generation.json` が無い初回は `--expect-sha256` も付ける。値は**修正前**の sha256）。直さない file の sha256 が変わっていないことを確認し、`backend-public` を再起動する。
++
++`--replace-year` を付け忘れると、公開は成功するが修正は入らない。公開後に必ず sha256 を確認する。
++
++### 2026 年の干満（初回の本番反映で必須）
++
++2026 年の干満は、2026-12-18 に気象庁の原典へ合わせて修正した（それまでは毎時潮位からの推定値で、時刻が正時に丸められ、一部の干満が欠けていた）。2027 年を追加する初回の本番反映では、工程 4・5 のコマンドに `--replace-year 2026` を加える。
++
++| file | 修正前（`--expect-sha256` に指定、工程 2 で確認） | 公開後（工程 5 で確認） |
++|---|---|---|
++| `tide_hourly_2026.jsonl` | `fb8303599009a0ae7cee94868d15d1f94a6b1f113cdea8eb4b90af025bac328a` | 同じ |
++| `tide_extremes_2026.jsonl` | `376bdca73c09cc65afd3e9814553241657e7463d7505c47827ea4f3e486d5a5b` | `19456c7c180b86cac631fe68cef28ec3b4f070703c2f5ccd3c15700cf3d11fc9` |
++
++- 転送するのは `data_lake/validated/japan/tide/jma/{2026,2027}/` の両方。2026 年は `manifest.json` と `validation_report.json` も必要。
++- 工程 5 の「`<旧年>` の sha256 が工程 2 と同じ」は、この回に限り毎時潮位だけに当てはまる。
++- 工程 7 では、東京 2026-12-31 の干満が満潮 09:57（166cm）・23:01（127cm）、干潮 03:33（73cm）・17:00（80cm）になる。満潮が 10:00 の 1 件だけなら修正前の世代を読んでいる（再起動漏れ、または `--replace-year` の付け忘れ）。
++- 切り戻すと、2026 年の干満も修正前の値へ戻る。
++
++## 中断したとき
++
++切り替えの途中で process が止まっても、公開中の世代は旧・新どちらか一式のまま残る。次に公開か切り戻しを実行すると、作りかけの候補は自動で片付く。排他 lock は process の終了で外れるため、lock file（`.jma.publish.lock`）は消さない。
++退避済みの世代は自動では消えない（2 年分で約 74 MB）。不要になったものは OWNER の確認後に消す。
+diff --git a/scripts/download/download_tide_jma.py b/scripts/download/download_tide_jma.py
+index 030d887..4868257 100644
+--- a/scripts/download/download_tide_jma.py
++++ b/scripts/download/download_tide_jma.py
+@@ -8,18 +8,25 @@ download_tide_jma.py — 気象庁潮位表テキストデータ 全国一括ダ
+     python3 scripts/download/download_tide_jma.py --raw-dir data_lake/raw/japan/tide/jma/2026 --year 2026
+ 
+ URL パターン:
+-    https://www.data.jma.go.jp/gmd/kaiyou/data/db/tide/suisan/txt/{year}/h{code}.txt
++    https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/{year}/{code}.txt
++
++取得結果は raw ディレクトリの download_report.json に地点ごとに記録する（取得日時・sha256・失敗理由）。
++1 地点でも取得できない、または原典の行数・年・地点記号が合わない場合は exit 1 とし、後続（normalize）へ
++進ませない。取得済みの地点は残るので、再実行すれば不足分だけを取得する。
+ 
+ 注意:
+     HTMLスクレイピングは行わない。station_master.json に定義された地点コードのみを使用する。
+ """
+ import argparse
++import calendar
++import hashlib
+ import json
+ import logging
+ import sys
+ import time
+ import urllib.error
+ import urllib.request
++from datetime import datetime, timezone
+ from pathlib import Path
+ 
+ logging.basicConfig(
+@@ -50,6 +57,21 @@ def _load_stations() -> list:
+         return json.load(f)
+ 
+ 
++def _content_problem(data: bytes, code: str, year: str) -> str | None:
++    """原典 1 ファイルが「対象年の全日・当該地点」であることを確認する。問題があれば理由を返す。"""
++    try:
++        lines = [ln for ln in data.decode("ascii").splitlines() if ln.strip()]
++    except UnicodeDecodeError:
++        return "not a tide text file (non-ascii)"
++    expected = 366 if calendar.isleap(int(year)) else 365
++    if len(lines) != expected:
++        return f"line_count={len(lines)} expected={expected}"
++    for no, line in enumerate(lines, 1):
++        if line[72:74] != year[2:] or line[78:80] != code:
++            return f"line={no}: year/station mismatch {line[72:80]!r}"
++    return None
++
++
+ def _fetch(url: str) -> bytes | None:
+     req = urllib.request.Request(url, headers={"User-Agent": _USER_AGENT})
+     try:
+@@ -67,6 +89,16 @@ def _fetch(url: str) -> bytes | None:
+         return None
+ 
+ 
++def _entry(code: str, name: str, url: str, data: bytes | None, retrieved_at: str | None,
++           status: str, problem: str | None) -> dict:
++    return {
++        "station": code, "name": name, "url": url, "status": status, "problem": problem,
++        "retrieved_at": retrieved_at,
++        "bytes": len(data) if data is not None else None,
++        "sha256": hashlib.sha256(data).hexdigest() if data is not None else None,
++    }
++
++
+ def main() -> None:
+     parser = argparse.ArgumentParser(description="JMA tide table batch downloader")
+     parser.add_argument("--raw-dir", required=True, help="raw 保存先ディレクトリ")
+@@ -83,6 +115,7 @@ def main() -> None:
+     success = 0
+     skipped = 0
+     failed = 0
++    entries: list[dict] = []
+ 
+     for station in stations:
+         code = station["station_code"]
+@@ -91,8 +124,16 @@ def main() -> None:
+         dest = raw_dir / f"h{code}.txt"
+ 
+         if dest.exists() and dest.stat().st_size > 0:
+-            logger.info("skip (exists) station=%s name=%s", code, name)
+-            skipped += 1
++            data = dest.read_bytes()
++            problem = _content_problem(data, code, year)
++            retrieved_at = datetime.fromtimestamp(dest.stat().st_mtime, timezone.utc).isoformat()
++            entries.append(_entry(code, name, url, data, retrieved_at, "existing", problem))
++            if problem:
++                logger.error("invalid existing file station=%s name=%s: %s", code, name, problem)
++                failed += 1
++            else:
++                logger.info("skip (exists) station=%s name=%s", code, name)
++                skipped += 1
+             continue
+ 
+         data = _fetch(url)
+@@ -100,10 +141,21 @@ def main() -> None:
+ 
+         if data is None:
+             logger.warning("missing station=%s name=%s url=%s", code, name, url)
++            entries.append(_entry(code, name, url, None, None, "failed", "fetch failed"))
++            failed += 1
++            continue
++
++        retrieved_at = datetime.now(timezone.utc).isoformat()
++        problem = _content_problem(data, code, year)
++        entries.append(_entry(code, name, url, data, retrieved_at, "failed" if problem else "downloaded", problem))
++        if problem:
++            logger.error("invalid content station=%s name=%s: %s", code, name, problem)
+             failed += 1
+             continue
+ 
+-        dest.write_bytes(data)
++        tmp = dest.with_suffix(".txt.part")
++        tmp.write_bytes(data)
++        tmp.replace(dest)
+         logger.info("saved station=%s name=%s bytes=%d", code, name, len(data))
+         success += 1
+ 
+@@ -112,8 +164,20 @@ def main() -> None:
+         year, success, skipped, failed, len(stations),
+     )
+ 
+-    if success + skipped == 0:
+-        logger.error("no files downloaded")
++    report = {
++        "year": year,
++        "generated_at": datetime.now(timezone.utc).isoformat(),
++        "target": len(stations),
++        "succeeded": success + skipped,
++        "failed": failed,
++        "stations": entries,
++    }
++    (raw_dir / "download_report.json").write_text(
++        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
++
++    if failed or success + skipped == 0:
++        bad = [f"{e['station']}({e['problem']})" for e in entries if e["problem"]]
++        logger.error("download incomplete: %s", ", ".join(bad) or "no stations")
+         sys.exit(1)
+ 
+ 
+diff --git a/scripts/normalize/normalize_tide_jma.py b/scripts/normalize/normalize_tide_jma.py
+index f8415cd..72f0030 100644
+--- a/scripts/normalize/normalize_tide_jma.py
++++ b/scripts/normalize/normalize_tide_jma.py
+@@ -6,7 +6,7 @@ raw ディレクトリ (h{code}.txt) を読み込み、
+ 
+ 生成ファイル:
+     tide_hourly_{year}.jsonl   — 毎時潮位レコード
+-    tide_extremes_{year}.jsonl — 日別満潮・干潮レコード
++    tide_extremes_{year}.jsonl — 日別満潮・干潮レコード（原典の満潮・干潮欄の時刻・潮位）
+ 
+ 使用方法 (pipeline_service から呼び出す):
+     python3 scripts/normalize/normalize_tide_jma.py \
+@@ -17,7 +17,6 @@ import argparse
+ import json
+ import logging
+ import sys
+-from collections import defaultdict
+ from datetime import date, datetime, timezone, timedelta
+ from pathlib import Path
+ from typing import Optional
+@@ -30,6 +29,10 @@ TIDE_FORMAT = {
+     "hourly_count": 24,
+     "date_start": 72,
+     "station_start": 78,
++    # 地点記号の後ろ: (時分 4 桁 + 潮位 3 桁) × 満潮 4 組、続いて干潮 4 組。該当なしは 9999999
++    "extremes_start": 80,
++    "extreme_width": 7,
++    "extreme_slots": 4,
+ }
+ 
+ _MISSING_VALUE = 999
+@@ -119,37 +122,45 @@ def iter_hourly(station_code: str, text: str, *, log_errors: bool = False) -> li
+     return records
+ 
+ 
+-def find_extremes(station_code: str, hourly: list[dict]) -> list[dict]:
+-    by_date: dict[str, list[dict]] = defaultdict(list)
+-    for rec in hourly:
+-        by_date[rec["datetime"][:10]].append(rec)
+-
+-    result = []
+-    for day_str in sorted(by_date):
+-        day_recs = by_date[day_str]
+-        valid = [(i, r) for i, r in enumerate(day_recs) if r["tide_cm"] is not None]
+-
+-        highs: list[dict] = []
+-        lows: list[dict] = []
++def _parse_extreme_slots(line: str, start: int, day: date) -> list[dict]:
++    out: list[dict] = []
++    width = TIDE_FORMAT["extreme_width"]
++    for i in range(TIDE_FORMAT["extreme_slots"]):
++        field = line[start + i * width : start + (i + 1) * width]
++        if len(field) < width:
++            raise TideFormatError(f"short extreme field date={day} slot={i}")
++        if field[:4] == "9999":
++            continue
++        try:
++            hh, mm, cm = int(field[0:2]), int(field[2:4]), int(field[4:7])
++            dt = datetime(day.year, day.month, day.day, hh, mm, tzinfo=_JST)
++        except ValueError:
++            raise TideFormatError(f"invalid extreme field date={day} value={field!r}") from None
++        if cm == _MISSING_VALUE:
++            raise TideFormatError(f"extreme time without level date={day} value={field!r}")
++        out.append({"time": dt.isoformat(), "tide_cm": cm})
++    return sorted(out, key=lambda t: t["time"])
+ 
+-        for idx, (i, rec) in enumerate(valid):
+-            cm = rec["tide_cm"]
+-            prev_cm = valid[idx - 1][1]["tide_cm"] if idx > 0 else None
+-            next_cm = valid[idx + 1][1]["tide_cm"] if idx < len(valid) - 1 else None
+ 
+-            if prev_cm is not None and next_cm is not None:
+-                if cm >= prev_cm and cm >= next_cm:
+-                    highs.append({"time": rec["datetime"], "tide_cm": cm})
+-                elif cm <= prev_cm and cm <= next_cm:
+-                    lows.append({"time": rec["datetime"], "tide_cm": cm})
++def iter_extremes(station_code: str, text: str) -> list[dict]:
++    """原典の満潮・干潮欄をそのまま日別レコードにする（毎時潮位からの推定はしない）。
+ 
++    毎時値からの推定では時刻が正時に丸まり、0 時・23 時台の満干潮が落ちるため使わない。
++    """
++    start = TIDE_FORMAT["extremes_start"]
++    low_start = start + TIDE_FORMAT["extreme_width"] * TIDE_FORMAT["extreme_slots"]
++    result = []
++    for raw_line in text.splitlines():
++        line = raw_line.rstrip()
++        if not line:
++            continue
++        day, _values = _parse_line(line, strict=True)
+         result.append({
+             "station": station_code,
+-            "date": day_str,
+-            "high_tides": highs,
+-            "low_tides": lows,
++            "date": day.isoformat(),
++            "high_tides": _parse_extreme_slots(line, start, day),
++            "low_tides": _parse_extreme_slots(line, low_start, day),
+         })
+-
+     return result
+ 
+ 
+@@ -273,7 +284,7 @@ def main() -> None:
+             hourly_count += len(hourly)
+ 
+             try:
+-                extremes = find_extremes(code, hourly)
++                extremes = iter_extremes(code, text)
+             except Exception as e:
+                 logger.error("extremes error station=%s: %s", code, e)
+                 error_count += 1
+diff --git a/scripts/publish/publish_tide_generation.py b/scripts/publish/publish_tide_generation.py
+new file mode 100644
+index 0000000..b7549b6
+--- /dev/null
++++ b/scripts/publish/publish_tide_generation.py
+@@ -0,0 +1,76 @@
++#!/usr/bin/env python3
++"""
++publish_tide_generation.py — 潮位表の複数年度世代の公開・切り戻し（operator 専用、Linux container 内で実行）。
++
++手順・成功条件・中止条件は docs/operations/tide-annual-update.md。実装は backend/app/services/tide_generation.py。
++
++    publish_tide_generation.py status
++    publish_tide_generation.py publish --years 2026,2027 [--dry-run]
++        [--expect-sha256 tide_hourly_2026.jsonl=<sha256> ...]   初回（generation.json が無い配置）は必須
++        [--replace-year 2027] [--retire-year 2026] [--allow-missing-station XX]
++    publish_tide_generation.py rollback --generation <id>
++
++公開後は backend-public を再起動するまで API は旧世代を返す（process 内 cache）。
++終了コード: 0 = 成功（変更なしを含む） / 1 = 拒否・失敗
++"""
++from __future__ import annotations
++
++import argparse
++import json
++import sys
++from pathlib import Path
++
++_ROOT = Path(__file__).resolve().parents[2]  # container では /scripts の親 = /
++for _p in (_ROOT / "backend", Path("/app")):
++    if (_p / "app/services/tide_generation.py").is_file():
++        sys.path.insert(0, str(_p))
++        break
++
++from app.services.tide_generation import TideGenerationError, TideGenerations  # noqa: E402
++
++
++def _pins(values) -> dict:
++    out = {}
++    for v in values or []:
++        name, sep, sha = v.partition("=")
++        if not sep or len(sha) != 64 or set(sha) - set("0123456789abcdef"):
++            raise TideGenerationError(f"--expect-sha256 は <file>=<sha256 64 桁> で指定してください: {v}")
++        out[name] = sha
++    return out
++
++
++def main() -> int:
++    ap = argparse.ArgumentParser(description="潮位表の複数年度世代の公開・切り戻し")
++    ap.add_argument("--project-root", type=Path, default=_ROOT, help="data_runtime / data_lake の親")
++    sub = ap.add_subparsers(dest="cmd", required=True)
++    sub.add_parser("status")
++    p = sub.add_parser("publish")
++    p.add_argument("--years", required=True, help="公開する全年度（例 2026,2027）")
++    p.add_argument("--expect-sha256", action="append", metavar="FILE=SHA256")
++    p.add_argument("--replace-year", action="append", default=[], help="公開済みの年度を検証済みデータで差し替える")
++    p.add_argument("--retire-year", action="append", default=[], help="公開済みの年度を外す")
++    p.add_argument("--allow-missing-station", action="append", default=[], metavar="CODE")
++    p.add_argument("--dry-run", action="store_true", help="候補の作成と検証だけを行い、切り替えない")
++    r = sub.add_parser("rollback")
++    r.add_argument("--generation", required=True)
++    args = ap.parse_args()
++
++    tg = TideGenerations(args.project_root)
++    try:
++        if args.cmd == "status":
++            result = tg.status()
++        elif args.cmd == "publish":
++            result = tg.publish([y.strip() for y in args.years.split(",")], expected=_pins(args.expect_sha256),
++                                replace_years=args.replace_year, retire_years=args.retire_year,
++                                allow_missing_stations=args.allow_missing_station, dry_run=args.dry_run)
++        else:
++            result = tg.rollback(args.generation)
++    except Exception as exc:  # noqa: BLE001 — 想定外も含め、失敗は必ず非 0 で返す
++        print(f"FAIL: {type(exc).__name__}: {exc}", file=sys.stderr)
++        return 1
++    print(json.dumps(result, ensure_ascii=False, indent=2))
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/scripts/test/run_linux_contract.sh b/scripts/test/run_linux_contract.sh
+index 250bc9d..200eaf0 100755
+--- a/scripts/test/run_linux_contract.sh
++++ b/scripts/test/run_linux_contract.sh
+@@ -37,6 +37,8 @@ DEFAULT_TESTS=(
+     tests/test_tile_mirror_reconcile.py
+     tests/test_tile_retirement.py
+     tests/test_tile_path_migration.py
++    tests/test_tide_annual_update.py
++    tests/test_tide_generation_atomic.py
+ )
+ 
+ die() { echo "ERROR: $*" >&2; exit 2; }
+diff --git a/scripts/validate/validate_tide_jma.py b/scripts/validate/validate_tide_jma.py
+index 58ef85e..4fe9442 100644
+--- a/scripts/validate/validate_tide_jma.py
++++ b/scripts/validate/validate_tide_jma.py
+@@ -10,6 +10,11 @@ validation_report.json と検証済み JSONL を output-dir へ出力する。
+     - 欠損率（20% 超でエラー）
+     - station 存在確認（station_master.json との照合）
+     - datetime 重複禁止
++    - 地点マスターの全地点が揃っていること
++    - 対象年の全日・全時刻が過不足なく揃っていること
++    - 満潮・干潮レコード（tide_extremes_{year}.jsonl）が全地点・全日に 1 件ずつあり、時刻・潮位が正しいこと
++
++検証済み JSONL の sha256 を manifest.json に記録する（公開時の照合に使う）。
+ 
+ 使用方法 (pipeline_service から呼び出す):
+     python3 scripts/validate/validate_tide_jma.py \
+@@ -18,11 +23,12 @@ validation_report.json と検証済み JSONL を output-dir へ出力する。
+ """
+ import argparse
+ import calendar
++import hashlib
+ import json
+ import logging
+ import shutil
+ import sys
+-from datetime import datetime, timezone, timedelta
++from datetime import date, datetime, timezone, timedelta
+ from pathlib import Path
+ 
+ logging.basicConfig(
+@@ -64,6 +70,44 @@ def _year_from_hourly_file(path: Path) -> str:
+     return suffix if suffix.isdigit() and len(suffix) == 4 else "unknown"
+ 
+ 
++def _expected_dates(year: str) -> list[str]:
++    start = date(int(year), 1, 1)
++    days = 366 if calendar.isleap(int(year)) else 365
++    return [(start + timedelta(days=i)).isoformat() for i in range(days)]
++
++
++def _check_extremes(path: Path, year: str, stations: set[str]) -> list[str]:
++    """満潮・干潮ファイルの検証。問題の一覧を返す。"""
++    if not path.is_file():
++        return [f"missing extremes file: {path.name}"]
++    errors: list[str] = []
++    seen: set[tuple] = set()
++    with path.open(encoding="utf-8") as f:
++        for lineno, line in enumerate(f, 1):
++            if not line.strip():
++                continue
++            try:
++                rec = json.loads(line)
++                station, day = rec["station"], rec["date"]
++                for tide in rec["high_tides"] + rec["low_tides"]:
++                    dt = datetime.fromisoformat(tide["time"])
++                    if dt.date().isoformat() != day or dt.utcoffset() != _JST.utcoffset(None) \
++                            or type(tide["tide_cm"]) is not int:
++                        raise ValueError(f"bad tide {tide}")
++            except (ValueError, KeyError, TypeError, AttributeError) as e:
++                errors.append(f"invalid extremes line={lineno}: {e}")
++                continue
++            if (station, day) in seen:
++                errors.append(f"duplicate extremes station={station} date={day}")
++            seen.add((station, day))
++    expected = {(s, d) for s in stations for d in _expected_dates(year)}
++    for station, day in sorted(expected - seen)[:20]:
++        errors.append(f"missing extremes station={station} date={day}")
++    for station, day in sorted(seen - expected)[:20]:
++        errors.append(f"unexpected extremes station={station} date={day}")
++    return errors
++
++
+ def validate(input_dir: Path, output_dir: Path) -> bool:
+     valid_codes = _load_valid_codes()
+ 
+@@ -129,6 +173,9 @@ def validate(input_dir: Path, output_dir: Path) -> bool:
+         for code in sorted(unknown):
+             errors.append(f"missing tide station: {code}")
+ 
++    for code in sorted(valid_codes - seen_stations):
++        errors.append(f"station in master but not in data: {code}")
++
+     # ── datetime 重複禁止 ────────────────────────────────────────────────────
+     seen_dts: set[tuple] = set()
+     for rec in records:
+@@ -177,6 +224,21 @@ def validate(input_dir: Path, output_dir: Path) -> bool:
+                     f"station={code} missing_rate={missing_rate:.1%} exceeds {_MAX_MISSING_RATE:.0%}"
+                 )
+ 
++    # ── 全日・全時刻の過不足 / 満潮・干潮 ────────────────────────────────────
++    if year.isdigit():
++        grid = {f"{d}T{h:02d}:00:00+09:00" for d in _expected_dates(year) for h in range(_HOURS_PER_DAY)}
++        times: dict[str, set] = defaultdict(set)
++        for code, dt_str in seen_dts:
++            times[code].add(dt_str)
++        for code in sorted(times, key=str):
++            lacking, extra = grid - times[code], times[code] - grid
++            if lacking or extra:
++                errors.append(f"station={code} missing_hours={len(lacking)} unexpected_hours={len(extra)}"
++                              f" e.g. {sorted(map(str, lacking | extra))[:3]}")
++        errors.extend(_check_extremes(input_dir / f"tide_extremes_{year}.jsonl", year, seen_stations))
++    else:
++        errors.append("year is unknown")
++
+     passed = len(errors) == 0
+     _write_report(output_dir, year, passed, errors, warnings)
+ 
+@@ -204,6 +266,8 @@ def validate(input_dir: Path, output_dir: Path) -> bool:
+         "hourly_records": len(records),
+         "missing_records": sum(1 for r in records if r.get("tide_cm") is None),
+         "files": sorted(p.name for p in output_dir.glob("tide_*.jsonl")),
++        "sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
++                   for p in sorted(output_dir.glob("tide_*.jsonl"))},
+     }
+     manifest_path = output_dir / "manifest.json"
+     with manifest_path.open("w", encoding="utf-8") as f:
+diff --git a/tests/test_tide_annual_update.py b/tests/test_tide_annual_update.py
+new file mode 100644
+index 0000000..087c7b7
+--- /dev/null
++++ b/tests/test_tide_annual_update.py
+@@ -0,0 +1,519 @@
++"""
++潮位表の年次更新（TIDE-2027）: 取得・正規化・検証、複数年度世代の公開、単年度反映による他年度消失の防止。
++
++世代の切替は Linux の renameat2(RENAME_EXCHANGE) に依存する。この file は scripts/test/run_linux_contract.sh の
++既定一式にも入り、Linux container では本物の syscall で実行される。syscall が無い環境（macOS）でのこの file の
++実行では、切替の 1 手だけを test double に差し替えて残りの処理を確認する（原子性はここでは判定しない。
++tests/test_tide_generation_atomic.py が Linux で判定する）。
++"""
++from __future__ import annotations
++
++import asyncio
++import importlib.util
++import json
++import os
++import shutil
++import subprocess
++import sys
++from datetime import date, datetime, timedelta
++from pathlib import Path
++from unittest.mock import Mock, patch
++
++import pytest
++
++ROOT = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT / "backend"))
++
++from app.models.admin_dataset import DatasetDefinition, DatasetState, DeployStatus  # noqa: E402
++from app.services import runtime_atomic as ra  # noqa: E402
++from app.services import tide_generation as tg  # noqa: E402
++from app.services import tide_service  # noqa: E402
++
++STATIONS = ("QS", "TK")
++
++
++def _script(rel: str):
++    spec = importlib.util.spec_from_file_location(Path(rel).stem, ROOT / rel)
++    mod = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(mod)
++    return mod
++
++
++dl = _script("scripts/download/download_tide_jma.py")
++norm = _script("scripts/normalize/normalize_tide_jma.py")
++val = _script("scripts/validate/validate_tide_jma.py")
++
++
++# ── fixture: 原典形式の 1 年分 ────────────────────────────────────────────────
++
++def raw_text(code: str, year: int, base: int = 100, days: int | None = None) -> str:
++    out, d = [], date(year, 1, 1)
++    while d.year == year and (days is None or len(out) < days):
++        hourly = "".join(f"{base + h:3d}" for h in range(24))
++        high = "1034163" + "2359 99" + "9999999" * 2
++        low = " 421 95" + "1830 -6" + "9999999" * 2
++        out.append(f"{hourly}{d:%y}{d.month:2d}{d.day:2d}{code}{high}{low}")
++        d += timedelta(days=1)
++    return "\n".join(out) + "\n"
++
++
++def _master(root: Path, codes=STATIONS) -> None:
++    p = root / "data_lake/registry/station_master.json"
++    p.parent.mkdir(parents=True, exist_ok=True)
++    p.write_text(json.dumps([{"station_code": c, "name": c, "lat": 35.0 + i, "lon": 139.0}
++                             for i, c in enumerate(codes)]))
++
++
++def build_year(root: Path, year: int, base: int = 100, codes=STATIONS) -> Path:
++    """raw → normalize → validate を実 script の関数で通し、validated directory を返す。"""
++    n = root / f"data_lake/normalized/japan/tide/jma/{year}"
++    n.mkdir(parents=True, exist_ok=True)
++    with (n / f"tide_hourly_{year}.jsonl").open("w") as fh, (n / f"tide_extremes_{year}.jsonl").open("w") as fe:
++        for c in codes:
++            text = raw_text(c, year, base)
++            fh.writelines(json.dumps(r) + "\n" for r in norm.iter_hourly(c, text, log_errors=True))
++            fe.writelines(json.dumps(r) + "\n" for r in norm.iter_extremes(c, text))
++    v = root / f"data_lake/validated/japan/tide/jma/{year}"
++    with patch.object(val, "_STATION_MASTER", root / "data_lake/registry/station_master.json"):
++        assert val.validate(n, v)
++    return v
++
++
++def _swap_double(a: Path, b: Path) -> None:
++    tmp = a.with_name(a.name + ".double")
++    os.rename(a, tmp); os.rename(b, a); os.rename(tmp, b)
++
++
++@pytest.fixture(scope="module")
++def prepared(tmp_path_factory):
++    root = tmp_path_factory.mktemp("tide")
++    _master(root)
++    v = build_year(root, 2026)
++    build_year(root, 2027, base=200)
++    # 従来の配置（generation.json なし、manifest に sha256 なし）を再現する
++    live = root / tg.RUNTIME_REL
++    shutil.copytree(v, live)
++    m = json.loads((live / "manifest.json").read_text()); m.pop("sha256")
++    (live / "manifest.json").write_text(json.dumps(m))
++    (live / ".gitkeep").touch()
++    return root
++
++
++@pytest.fixture
++def root(prepared, tmp_path, monkeypatch):
++    dst = tmp_path / "p"
++    shutil.copytree(prepared, dst)
++    if sys.platform != "linux":
++        monkeypatch.setattr(tg, "_exchange", _swap_double)
++    return dst
++
++
++def live_files(root: Path) -> dict:
++    d = root / tg.RUNTIME_REL
++    return {p.name: p.read_bytes() for p in d.iterdir() if p.name not in (tg.GENERATION_FILE, ".gitkeep")}
++
++
++def pins(root: Path) -> dict:
++    d = root / tg.RUNTIME_REL
++    return {p.name: tg.sha256_file(p) for p in d.glob("tide_*.jsonl")}
++
++
++def publish_both(root: Path) -> dict:
++    return tg.TideGenerations(root).publish(["2026", "2027"], expected=pins(root))
++
++
++def no_candidate_left(root: Path) -> bool:
++    store = root / "data_runtime/backend/tide/.jma_generations"
++    return not list(store.glob(".candidate-*"))
++
++
++# ── 取得 ─────────────────────────────────────────────────────────────────────
++
++def _download(tmp_path, monkeypatch, fetch):
++    _master(tmp_path)
++    monkeypatch.setattr(dl, "_STATION_MASTER", tmp_path / "data_lake/registry/station_master.json")
++    monkeypatch.setattr(dl, "_REQUEST_INTERVAL_SECONDS", 0)
++    monkeypatch.setattr(dl, "_fetch", fetch)
++    monkeypatch.setattr(sys, "argv", ["x", "--raw-dir", str(tmp_path / "raw"), "--year", "2027"])
++    try:
++        dl.main()
++        rc = 0
++    except SystemExit as exc:
++        rc = exc.code
++    return rc, json.loads((tmp_path / "raw/download_report.json").read_text())
++
++
++def test_download_success_is_recorded(tmp_path, monkeypatch):
++    rc, rep = _download(tmp_path, monkeypatch, lambda url: raw_text(url[-6:-4], 2027).encode())
++    assert rc == 0 and (rep["target"], rep["succeeded"], rep["failed"]) == (2, 2, 0)
++    assert all(e["sha256"] and e["retrieved_at"] and e["problem"] is None for e in rep["stations"])
++
++
++@pytest.mark.parametrize("bad", [
++    None,                                              # 404 / 通信失敗
++    raw_text("QS", 2027, days=200).encode(),           # 途中で切れた原典
++    raw_text("QS", 2026).encode(),                     # 別の年
++    raw_text("TK", 2027).encode(),                     # 別の地点
++    "<html>エラー</html>".encode(),
++])
++def test_download_failure_is_not_silent(tmp_path, monkeypatch, bad):
++    rc, rep = _download(tmp_path, monkeypatch,
++                        lambda url: bad if "QS" in url else raw_text("TK", 2027).encode())
++    assert rc == 1 and rep["failed"] == 1
++    assert [e["station"] for e in rep["stations"] if e["problem"]] == ["QS"]
++    assert not (tmp_path / "raw/hQS.txt").exists() and (tmp_path / "raw/hTK.txt").exists()
++
++
++# ── 正規化・検証 ─────────────────────────────────────────────────────────────
++
++def test_extremes_come_from_source_columns():
++    rec = norm.iter_extremes("TK", raw_text("TK", 2027, days=1))[0]
++    assert rec["high_tides"] == [{"time": "2027-01-01T10:34:00+09:00", "tide_cm": 163},
++                                 {"time": "2027-01-01T23:59:00+09:00", "tide_cm": 99}]
++    assert rec["low_tides"] == [{"time": "2027-01-01T04:21:00+09:00", "tide_cm": 95},
++                                {"time": "2027-01-01T18:30:00+09:00", "tide_cm": -6}]
++
++
++@pytest.mark.parametrize("field", ["2560100", "1034999", "10x4163"])
++def test_broken_extreme_field_is_rejected(field):
++    line = raw_text("TK", 2027, days=1).replace("1034163", field)
++    with pytest.raises(norm.TideFormatError):
++        norm.iter_extremes("TK", line)
++
++
++def _edit(path: Path, fn) -> None:
++    lines = path.read_text().splitlines()
++    path.write_text("\n".join(fn(lines)) + "\n")
++
++
++@pytest.mark.parametrize("name,fn", [
++    ("hourly", lambda ls: ls[:-1]),                        # 1 時刻の欠落
++    ("hourly", lambda ls: ls + [ls[0]]),                   # 重複
++    ("hourly", lambda ls: [l for l in ls if '"QS"' not in l]),  # 地点の欠落
++    ("hourly", lambda ls: ["{broken"] + ls[1:]),           # JSONL 破損
++    ("extremes", lambda ls: ls[:-1]),
++    ("extremes", lambda ls: ["{broken"] + ls[1:]),
++    ("extremes", lambda ls: [ls[0].replace("10:34", "10:99")] + ls[1:]),
++])
++def test_validator_and_publisher_reject_bad_data(root, name, fn):
++    before = live_files(root)
++    n = root / "data_lake/normalized/japan/tide/jma/2027"
++    v = root / "data_lake/validated/japan/tide/jma/2027"
++    for d in (n, v):
++        _edit(d / f"tide_{name}_2027.jsonl", fn)
++    # publisher: 検証後に変わった file は sha256 で拒否する
++    with pytest.raises(tg.TideGenerationError, match="sha256"):
++        publish_both(root)
++    # sha256 の記録まで書き換えられていても、公開側の内容検証で拒否する
++    m = json.loads((v / "manifest.json").read_text())
++    m["sha256"] = {p.name: tg.sha256_file(p) for p in v.glob("tide_*.jsonl")}
++    (v / "manifest.json").write_text(json.dumps(m))
++    with pytest.raises(tg.TideGenerationError):
++        publish_both(root)
++    # validator: 不合格になり、その結果でも公開できない
++    with patch.object(val, "_STATION_MASTER", root / "data_lake/registry/station_master.json"):
++        assert not val.validate(n, v)
++    with pytest.raises(tg.TideGenerationError, match="合格していません"):
++        publish_both(root)
++    assert live_files(root) == before and no_candidate_left(root)
++
++
++# ── 公開・切り戻し ───────────────────────────────────────────────────────────
++
++def test_publish_keeps_2026_bytes_and_adds_2027(root):
++    before = live_files(root)
++    res = publish_both(root)
++    after = live_files(root)
++    assert res["result"] == "PUBLISHED" and tg.annual_years(root / tg.RUNTIME_REL) == ["2026", "2027"]
++    for n in ("tide_hourly_2026.jsonl", "tide_extremes_2026.jsonl"):
++        assert after[n] == before[n]
++    assert after["manifest_2026.json"] == before["manifest.json"]  # 従来の metadata も残る
++    assert {"manifest_2027.json", "validation_report_2027.json"} <= set(after)
++    for p in (root / tg.RUNTIME_REL).iterdir():
++        assert p.stat().st_mode & 0o777 == 0o644
++    assert (root / tg.RUNTIME_REL).stat().st_mode & 0o777 == 0o755
++    assert publish_both(root)["result"] == "NOOP"
++
++
++def test_dry_run_changes_nothing(root):
++    d = root / tg.RUNTIME_REL
++    before = sorted((p.name, p.read_bytes()) for p in d.iterdir())
++    r = tg.TideGenerations(root).publish(["2026", "2027"], expected=pins(root), dry_run=True)
++    assert r["result"] == "DRY_RUN_OK" and no_candidate_left(root)
++    assert sorted((p.name, p.read_bytes()) for p in d.iterdir()) == before
++
++
++def test_first_publish_requires_matching_baseline(root):
++    before = live_files(root)
++    with pytest.raises(tg.TideGenerationError, match="--expect-sha256"):
++        tg.TideGenerations(root).publish(["2026", "2027"])
++    with pytest.raises(tg.TideGenerationError, match="期待値と一致しません"):
++        tg.TideGenerations(root).publish(["2026", "2027"], expected={**pins(root), "tide_hourly_2026.jsonl": "0" * 64})
++    assert live_files(root) == before
++
++
++@pytest.mark.parametrize("year", ["2026", "2027"])
++def test_single_year_publish_is_refused(root, year):
++    publish_both(root)
++    before = live_files(root)
++    with pytest.raises(tg.TideGenerationError, match="消えるため拒否"):
++        tg.TideGenerations(root).publish([year])
++    with pytest.raises(tg.TideGenerationError, match="消えるため拒否"):
++        tg.TideGenerations(root).publish([year], replace_years=[year])
++    assert live_files(root) == before
++
++
++def test_refetched_year_only_changes_with_explicit_replace(root):
++    publish_both(root)
++    before = live_files(root)
++    build_year(root, 2027, base=300)  # 2027 を取得し直した（内容が変わった）
++    assert live_files(root) == before
++    assert tg.TideGenerations(root).publish(["2026", "2027"])["result"] == "NOOP"
++    assert tg.TideGenerations(root).publish(["2026", "2027"], replace_years=["2027"])["result"] == "PUBLISHED"
++    after = live_files(root)
++    assert after["tide_hourly_2027.jsonl"] != before["tide_hourly_2027.jsonl"]
++    assert after["tide_hourly_2026.jsonl"] == before["tide_hourly_2026.jsonl"]
++
++
++def test_correcting_one_file_of_a_published_year(root):
++    """公開済み 2026 年の干満だけを原典どおりに直す（TIDE-2027-B-R1）。毎時潮位は 1 byte も変えず、修正前へ戻せる。"""
++    d = root / "data_lake/validated/japan/tide/jma/2026"
++    live = root / tg.RUNTIME_REL
++    _edit(live / "tide_extremes_2026.jsonl", lambda ls: [ln.replace("T10:34:", "T10:00:") for ln in ls])  # 修正前の公開内容
++    before = live_files(root)
++    t = tg.TideGenerations(root)
++
++    t.publish(["2026", "2027"], expected=pins(root))  # 明示しない限り、修正前の内容を引き継ぐ
++    assert live_files(root)["tide_extremes_2026.jsonl"] == before["tide_extremes_2026.jsonl"]
++
++    r = t.publish(["2026", "2027"], replace_years=["2026"])
++    after = live_files(root)
++    assert after["tide_extremes_2026.jsonl"] == (d / "tide_extremes_2026.jsonl").read_bytes() != before["tide_extremes_2026.jsonl"]
++    assert after["tide_hourly_2026.jsonl"] == before["tide_hourly_2026.jsonl"]
++    t.rollback(r["previous_generation"])
++    assert live_files(root)["tide_extremes_2026.jsonl"] == before["tide_extremes_2026.jsonl"]
++    t.rollback(r["generation_id"])
++    assert live_files(root) == after
++
++
++def test_correction_on_first_publish_from_legacy_layout(root):
++    """従来の配置から 1 回の公開で「修正後 2026 + 2027」へ移り、修正前の一式へ戻せる（本番で想定する経路）。"""
++    _edit(root / tg.RUNTIME_REL / "tide_extremes_2026.jsonl", lambda ls: [ln.replace("T10:34:", "T10:00:") for ln in ls])
++    before = live_files(root)
++    t = tg.TideGenerations(root)
++    with pytest.raises(tg.TideGenerationError, match="--expect-sha256"):
++        t.publish(["2026", "2027"], replace_years=["2026"])
++    r = t.publish(["2026", "2027"], expected=pins(root), replace_years=["2026"])
++    after = live_files(root)
++    assert b"T10:34:" in after["tide_extremes_2026.jsonl"] and b"T10:00:" not in after["tide_extremes_2026.jsonl"]
++    assert after["tide_hourly_2026.jsonl"] == before["tide_hourly_2026.jsonl"] and "tide_hourly_2027.jsonl" in after
++    t.rollback(r["previous_generation"])
++    assert live_files(root) == before
++
++
++def test_leap_year_rollover_retires_old_year_explicitly(root):
++    publish_both(root)
++    build_year(root, 2028)
++    r = tg.TideGenerations(root).publish(["2027", "2028"], retire_years=["2026"])
++    assert r["stats"]["2028"]["hourly_records"] == 366 * 24 * len(STATIONS)
++    assert tg.annual_years(root / tg.RUNTIME_REL) == ["2027", "2028"]
++
++
++def test_tampered_live_year_is_refused(root):
++    publish_both(root)
++    _edit(root / tg.RUNTIME_REL / "tide_hourly_2026.jsonl", lambda ls: [ls[0].replace("100", "101")] + ls[1:])
++    with pytest.raises(tg.TideGenerationError, match="記録と一致しません"):
++        tg.TideGenerations(root).publish(["2026", "2027"])
++
++
++def test_missing_station_needs_explicit_approval(root):
++    _master(root, ("QS", "TK", "ZZ"))
++    with pytest.raises(tg.TideGenerationError, match="ZZ"):
++        publish_both(root)
++    r = tg.TideGenerations(root).publish(["2026", "2027"], expected=pins(root), allow_missing_stations=["ZZ"])
++    assert r["result"] == "PUBLISHED"
++
++
++@pytest.mark.parametrize("target", ["_copy_verified", "verify_year", "_exchange"])
++def test_failure_midway_keeps_live(root, monkeypatch, target):
++    before = live_files(root)
++    expected = pins(root)
++    real, calls = getattr(tg, target), []
++
++    def boom(*a, **k):
++        calls.append(1)
++        if len(calls) >= (1 if target == "_exchange" else 3):
++            raise OSError(28, "No space left on device")
++        return real(*a, **k)
++
++    monkeypatch.setattr(tg, target, boom)
++    with pytest.raises(OSError):
++        tg.TideGenerations(root).publish(["2026", "2027"], expected=expected)
++    assert live_files(root) == before and no_candidate_left(root)
++    monkeypatch.setattr(tg, target, real)
++    assert publish_both(root)["result"] == "PUBLISHED"
++
++
++def test_concurrent_publish_is_refused(root):
++    publish_both(root)
++    a, b = tg.TideGenerations(root), tg.TideGenerations(root, lock_timeout_s=0.3)
++    with a._locked():
++        with pytest.raises(tg.TideGenerationError, match="busy"):
++            b.publish(["2026", "2027"])
++        with pytest.raises(tg.TideGenerationError, match="busy"):
++            b.rollback(ra.generate_version_id())
++
++
++def test_rollback_to_2026_only_and_forward_again(root):
++    original = live_files(root)
++    first = publish_both(root)
++    both = live_files(root)
++    t = tg.TideGenerations(root)
++    assert t.rollback(first["previous_generation"])["years"] == ["2026"]
++    assert live_files(root) == original
++    assert t.rollback(first["generation_id"])["years"] == ["2026", "2027"]
++    assert live_files(root) == both
++
++
++def test_rollback_refuses_damaged_generation(root):
++    first = publish_both(root)
++    before = live_files(root)
++    old = root / "data_runtime/backend/tide/.jma_generations" / first["previous_generation"]
++    _edit(old / "tide_hourly_2026.jsonl", lambda ls: ls[:-1])
++    with pytest.raises(tg.TideGenerationError, match="記録と一致しません"):
++        tg.TideGenerations(root).rollback(first["previous_generation"])
++    assert live_files(root) == before
++
++
++def test_interrupted_after_swap_keeps_previous_generation(root):
++    """切替直後・退避名への変更前に落ちても、次の操作で直前世代を見つけて戻せる。"""
++    with patch.object(tg.TideGenerations, "_file_away", side_effect=OSError("killed")):
++        first = publish_both(root)
++    assert not no_candidate_left(root)
++    assert tg.TideGenerations(root).rollback(first["previous_generation"])["years"] == ["2026"]
++
++
++def test_cli(root):
++    cli = [sys.executable, str(ROOT / "scripts/publish/publish_tide_generation.py"), "--project-root", str(root)]
++    r = subprocess.run([*cli, "status"], capture_output=True, text=True)
++    assert r.returncode == 0 and json.loads(r.stdout)["live_years"] == ["2026"]
++    r = subprocess.run([*cli, "publish", "--years", "2027"], capture_output=True, text=True)
++    assert r.returncode == 1 and r.stderr.startswith("FAIL:")
++
++
++# ── tide_service からの見え方 ────────────────────────────────────────────────
++
++def test_service_crosses_year_boundary_and_needs_reload(root, monkeypatch):
++    monkeypatch.setattr(tide_service, "_RUNTIME_BASE", root / tg.RUNTIME_REL)
++    monkeypatch.setattr(tide_service, "_STATION_MASTER", root / "data_lake/registry/station_master.json")
++    for n, v in (("_stations", []), ("_hourly_index", {}), ("_extremes_index", {}), ("_loaded_year", None)):
++        monkeypatch.setattr(tide_service, n, v)
++    assert len(tide_service.get_hourly_data("TK", "2026-12-31")) == 24
++    publish_both(root)
++    assert tide_service.get_hourly_data("TK", "2027-01-01") == []  # 再読込まで旧世代のまま
++    tide_service.reload()
++    assert len(tide_service.get_hourly_data("TK", "2027-01-01")) == 24
++    now = datetime.fromisoformat("2026-12-31T23:59:30+09:00")
++    assert tide_service._get_current_tide_cm("TK", now) == 123
++    assert tide_service._get_next_extreme("TK", now, "high")["time"] == "2027-01-01T10:34:00+09:00"
++    assert tide_service._get_next_extreme("TK", now, "low")["time"] == "2027-01-01T04:21:00+09:00"
++    assert tide_service._get_current_tide_cm("TK", datetime.fromisoformat("2027-01-01T00:00:00+09:00")) == 200
++
++
++# ── 管理画面 pipeline / registry ─────────────────────────────────────────────
++
++def _registry_tide() -> list:
++    defs = json.loads((ROOT / "data_lake/registry/dataset_definitions.json").read_text(encoding="utf-8"))
++    return [d for d in defs if d["category"] == "tide"]
++
++
++def test_registry_definitions():
++    defs = {d["extra_attrs"]["year"]: d for d in _registry_tide()}
++    assert {"2026", "2027"} <= set(defs)
++    for y, d in defs.items():
++        assert d["dataset_id"] == f"TIDE-JMA-JAPAN-{y}-001"
++        assert d["auto_deploy"] is False and d["deploy_mode"] == "annual_generation"
++        assert all(d[k].endswith(f"/{y}") for k in
++                   ("raw_storage_path", "normalized_storage_path", "validated_storage_path"))
++
++
++@pytest.mark.parametrize("overrides", [
++    {},
++    {"deploy_mode": "replace_dir", "auto_deploy": True},   # 古い registry のまま動いた場合
++    {"deploy_mode": "copy_file"},
++    {"downloader_name": None, "transformer_name": None, "validator_name": None,   # pipeline 名が違う定義
++     "deploy_mode": "replace_dir"},
++    {"downloader_name": None, "transformer_name": None, "validator_name": None,   # 親 directory を置き換える定義
++     "deploy_mode": "replace_dir", "runtime_path": "data_runtime/backend/tide"},
++])
++@pytest.mark.parametrize("action", ["deploy", "rollback"])
++@pytest.mark.parametrize("year", ["2026", "2027"])
++def test_admin_pipeline_never_touches_shared_runtime(root, overrides, action, year):
++    from app.services import pipeline_service as ps
++    publish_both(root)
++    before = live_files(root)
++    d = next(d for d in _registry_tide() if d["extra_attrs"]["year"] == year)
++    defn = DatasetDefinition(**{**d, **overrides})
++    backup = root / "data_runtime/backend/tide/jma.backup"
++    backup.mkdir()
++    state = DatasetState(dataset_id=defn.dataset_id, backup_path=str(backup),
++                         current_validated_path=str(root / defn.validated_storage_path))
++    jm, ss = Mock(), Mock()
++    with patch.object(ps, "_PROJECT_ROOT", root):
++        fn = ps.run_deploy if action == "deploy" else ps.run_rollback
++        asyncio.run(fn(Mock(job_id="j", actor_id=None, request_id=None), defn, state, jm, ss))
++    assert any(c.kwargs.get("error_code") == tg.BLOCK_CODE for c in jm.update.call_args_list)
++    assert live_files(root) == before
++
++
++@pytest.mark.parametrize("action", ["deploy_dataset", "rollback_dataset"])
++def test_admin_api_refuses(action):
++    from app.api import admin_datasets as api
++    defn = DatasetDefinition(**_registry_tide()[0])
++    ds, ss, jm = Mock(), Mock(), Mock()
++    ds.get.return_value = defn
++    ss.init_from_definition.return_value = DatasetState(dataset_id=defn.dataset_id, is_deployable=True,
++                                                        backup_path="/x")
++    jm.has_running_job.return_value = False
++    with patch.object(api, "get_definition_service", return_value=ds), \
++         patch.object(api, "get_state_service", return_value=ss), \
++         patch.object(api, "get_job_manager", return_value=jm):
++        res = asyncio.run(getattr(api, action)(defn.dataset_id, Mock(), principal=Mock(actor_id="op")))
++    assert json.loads(res.body)["error_code"] == tg.BLOCK_CODE
++    jm.create.assert_not_called()
++
++
++def test_fetch_pipeline_stops_before_runtime(root):
++    """取得→正規化→検証の実 pipeline を 2027 で通しても、公開中の directory は変わらない。"""
++    from app.services import pipeline_service as ps
++    publish_both(root)
++    before = live_files(root)
++    defn = DatasetDefinition(**next(d for d in _registry_tide() if d["extra_attrs"]["year"] == "2027"))
++    raw = root / defn.raw_storage_path
++    raw.mkdir(parents=True)
++    for c in STATIONS:
++        (raw / f"h{c}.txt").write_text(raw_text(c, 2027, base=300))
++    for sub in ("scripts/normalize/normalize_tide_jma.py", "scripts/validate/validate_tide_jma.py"):
++        (root / sub).parent.mkdir(parents=True, exist_ok=True)
++        shutil.copy(ROOT / sub, root / sub)
++    from app.services.dataset_state_service import DatasetStateService
++    from app.models.admin_dataset import StorageStatus
++    ss = Mock()
++    ss.update_deployable.side_effect = lambda s, d: DatasetStateService.update_deployable(ss, s, d)
++    state = DatasetState(dataset_id=defn.dataset_id, current_raw_path=str(raw), storage_status=StorageStatus.stored)
++    jm = Mock()
++    with patch.object(ps, "_PROJECT_ROOT", root), patch.object(ps, "_SCRIPTS_DIR", root / "scripts"):
++        asyncio.run(ps._run_post_ingest_pipeline(Mock(job_id="j", actor_id=None, request_id=None),
++                                                 defn, state, jm, ss))
++    assert state.is_deployable and state.deploy_status == DeployStatus.deployable
++    assert '"tide_cm": 300' in (root / defn.validated_storage_path / "tide_hourly_2027.jsonl").read_text()[:200]
++    assert live_files(root) == before
++
++
++def test_state_inference_is_per_year(root):
++    from app.services import dataset_state_service as dss
++    svc = dss.DatasetStateService.__new__(dss.DatasetStateService)
++    defs = {d["extra_attrs"]["year"]: DatasetDefinition(**d) for d in _registry_tide()}
++    with patch.object(dss, "_PROJECT_ROOT", root):
++        got = {y: svc._infer_state_from_filesystem(defs[y]).deploy_status for y in ("2026", "2027")}
++    assert got == {"2026": DeployStatus.deployed, "2027": DeployStatus.deployable}
+diff --git a/tests/test_tide_generation_atomic.py b/tests/test_tide_generation_atomic.py
+new file mode 100644
+index 0000000..e79db29
+--- /dev/null
++++ b/tests/test_tide_generation_atomic.py
+@@ -0,0 +1,79 @@
++"""
++潮位世代の切替が本番の syscall（renameat2 RENAME_EXCHANGE）で原子的であること。Linux 専用。
++macOS からは scripts/test/run_linux_contract.sh で Linux container 内に委譲して実行する。
++"""
++from __future__ import annotations
++
++import os
++import signal
++import subprocess
++import sys
++import threading
++from pathlib import Path
++
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++
++import linux_contract  # noqa: E402
++from test_tide_annual_update import (  # noqa: E402,F401
++    live_files, pins, prepared, publish_both, root, tg,
++)
++
++
++def test_reader_never_sees_missing_directory(root, tmp_path):
++    if not linux_contract.run_natively_or_in_linux(__file__, "test_reader_never_sees_missing_directory", tmp_path):
++        return
++    first = publish_both(root)
++    live, stop, seen, problems = root / tg.RUNTIME_REL, threading.Event(), set(), []
++
++    def reader():
++        while not stop.is_set():
++            try:
++                names = frozenset(n for n in os.listdir(live) if n.startswith("tide_"))
++                seen.add(names)
++                (live / "tide_hourly_2026.jsonl").stat()
++            except OSError as exc:
++                problems.append(repr(exc))
++
++    th = threading.Thread(target=reader)
++    th.start()
++    t = tg.TideGenerations(root)
++    try:
++        for i in range(10):
++            t.rollback(first["previous_generation"] if i % 2 == 0 else first["generation_id"])
++    finally:
++        stop.set()
++        th.join()
++    assert problems == []
++    assert {len(s) for s in seen} == {2, 4}  # 旧世代一式か新世代一式のどちらかだけ
++
++
++def test_sigkill_during_publish_keeps_a_complete_generation(root, tmp_path):
++    if not linux_contract.run_natively_or_in_linux(
++            __file__, "test_sigkill_during_publish_keeps_a_complete_generation", tmp_path):
++        return
++    before = live_files(root)
++    code = f"""
++import os, signal, sys
++from pathlib import Path
++sys.path.insert(0, {str(Path(tg.__file__).resolve().parents[2])!r})
++from app.services import tide_generation as tg
++step = sys.argv[1]
++real = getattr(tg, step)
++def die(*a, **k):
++    if step == "_exchange":
++        real(*a, **k)
++    os.kill(os.getpid(), signal.SIGKILL)
++setattr(tg, step, die)
++tg.TideGenerations(Path({str(root)!r})).publish(["2026", "2027"], expected={pins(root)!r})
++"""
++    for step in ("_copy_verified", "verify_generation"):  # 切替前に落ちる
++        r = subprocess.run([sys.executable, "-c", code, step])
++        assert r.returncode == -signal.SIGKILL
++        assert live_files(root) == before
++    r = subprocess.run([sys.executable, "-c", code, "_exchange"])  # 切替直後に落ちる
++    assert r.returncode == -signal.SIGKILL
++    t = tg.TideGenerations(root)
++    live = tg.verify_generation(t.live)
++    assert live["years"] == ["2026", "2027"]
++    assert t.rollback(live["previous_generation"])["years"] == ["2026"]  # lock も残らず、直前世代へ戻せる
++    assert live_files(root) == before

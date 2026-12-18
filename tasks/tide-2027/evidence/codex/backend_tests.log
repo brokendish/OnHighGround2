@@ -1,0 +1,26 @@
+.....................................s.s................................ [100%][admin_isolation] 実 data_lake/admin への変更 0 件（isolated: /var/folders/nr/6lpdw61n58g2bpf13x9hnyg40000gn/T/ohg2-admin-test-lqjclaxr）
+
+=============================== warnings summary ===============================
+backend/app/services/job_manager.py:254
+  /Users/hideki/Documents/GitHub/OnHighGround2/backend/app/services/job_manager.py:254: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "started_at": datetime.utcnow().isoformat(),
+
+tests/test_admin_metadata_file_mode.py::test_dataset_state_append_history_applies_target_mode
+tests/test_admin_metadata_file_mode.py::test_job_manager_save_applies_target_mode
+tests/test_admin_metadata_file_mode.py::test_job_manager_log_applies_target_mode
+  /Users/hideki/Documents/GitHub/OnHighGround2/venv/lib/python3.12/site-packages/pydantic/main.py:164: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    __pydantic_self__.__pydantic_validator__.validate_python(data, self_instance=__pydantic_self__)
+
+tests/test_admin_metadata_file_mode.py::test_job_manager_log_applies_target_mode
+  /Users/hideki/Documents/GitHub/OnHighGround2/backend/app/services/job_manager.py:430: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    ts = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+
+tests/test_dataset_state_invalidation.py::test_stale_state_with_old_runtime_path_is_reresolved
+tests/test_dataset_state_invalidation.py::test_stale_state_pseudo_inland_flood_scenario
+tests/test_dataset_state_invalidation.py::test_stale_state_lowland_kanagawa_scenario
+tests/test_dataset_state_invalidation.py::test_missing_state_file_falls_back_to_filesystem_inference
+  /Users/hideki/Documents/GitHub/OnHighGround2/backend/app/services/dataset_state_service.py:361: DeprecationWarning: datetime.datetime.utcfromtimestamp() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.fromtimestamp(timestamp, datetime.UTC).
+    state.updated_at = datetime.utcfromtimestamp(validated_file.stat().st_mtime)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+70 passed, 2 skipped, 9 warnings in 0.50s

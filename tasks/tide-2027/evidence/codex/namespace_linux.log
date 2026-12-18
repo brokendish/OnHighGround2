@@ -1,0 +1,4 @@
+.........                                                                [100%][admin_isolation] 実 data_lake/admin への変更 0 件（isolated: /contract/tmp/ohg2-admin-test-nkr7clhi）
+
+9 passed in 0.09s
+LINUX_CONTRACT_EVIDENCE {"git_head": "8f2b6194f889432849ffa9f65237e77909412722", "git_dirty_paths": 1, "test_image_id": "sha256:cef55bf19eac275b93fa35bc2af6790bd8a5c264f654c1d01ff8525cb1e5ac94", "base_image": "onhighground2-backend-public:latest", "uname": "Linux 7.0.12-linuxkit aarch64", "fs_type": "ext2/ext3", "mount": "/dev/vda1 /contract ext4 rw,relatime,discard 0 0", "renameat2_noreplace": true, "identity": "10002:10002 + 20001", "tests": ["tests/test_dataset_state_nondestructive_load.py"], "pytest_exit": 0, "summary": "9 passed in 0.09s", "result": "PASS", "elapsed_sec": 1}

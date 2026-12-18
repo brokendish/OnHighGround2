@@ -1,0 +1,10 @@
+{
+  "result": "ROLLED_BACK",
+  "generation_id": "20261218T110651Z-8f4f135a",
+  "years": [
+    "2026",
+    "2027"
+  ],
+  "previous_generation": "20261218T110747Z-02136189"
+}
+exit=0

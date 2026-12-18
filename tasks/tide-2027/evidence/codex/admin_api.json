@@ -1,0 +1,46 @@
+[
+  {
+    "dataset": "TIDE-JMA-JAPAN-2026-001",
+    "action": "deploy",
+    "http_status": 400,
+    "body": {
+      "accepted": false,
+      "error_code": "TIDE_GENERATION_MANAGED",
+      "user_message": "潮位表は複数年度を一括で公開するため、単年度の反映・戻しはここからできません。公開中のデータは変更していません。",
+      "action_message": "取得・検証までを管理画面で行い、operator が scripts/publish/publish_tide_generation.py で全年度をまとめて公開してください（docs/operations/tide-annual-update.md）。"
+    }
+  },
+  {
+    "dataset": "TIDE-JMA-JAPAN-2026-001",
+    "action": "rollback",
+    "http_status": 400,
+    "body": {
+      "accepted": false,
+      "error_code": "TIDE_GENERATION_MANAGED",
+      "user_message": "潮位表は複数年度を一括で公開するため、単年度の反映・戻しはここからできません。公開中のデータは変更していません。",
+      "action_message": "取得・検証までを管理画面で行い、operator が scripts/publish/publish_tide_generation.py で全年度をまとめて公開してください（docs/operations/tide-annual-update.md）。"
+    }
+  },
+  {
+    "dataset": "TIDE-JMA-JAPAN-2027-001",
+    "action": "deploy",
+    "http_status": 400,
+    "body": {
+      "accepted": false,
+      "error_code": "TIDE_GENERATION_MANAGED",
+      "user_message": "潮位表は複数年度を一括で公開するため、単年度の反映・戻しはここからできません。公開中のデータは変更していません。",
+      "action_message": "取得・検証までを管理画面で行い、operator が scripts/publish/publish_tide_generation.py で全年度をまとめて公開してください（docs/operations/tide-annual-update.md）。"
+    }
+  },
+  {
+    "dataset": "TIDE-JMA-JAPAN-2027-001",
+    "action": "rollback",
+    "http_status": 400,
+    "body": {
+      "accepted": false,
+      "error_code": "TIDE_GENERATION_MANAGED",
+      "user_message": "潮位表は複数年度を一括で公開するため、単年度の反映・戻しはここからできません。公開中のデータは変更していません。",
+      "action_message": "取得・検証までを管理画面で行い、operator が scripts/publish/publish_tide_generation.py で全年度をまとめて公開してください（docs/operations/tide-annual-update.md）。"
+    }
+  }
+]

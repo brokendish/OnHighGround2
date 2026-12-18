@@ -1,0 +1,20 @@
+/ohg2-tide-r1-79856-public restart=0 oom=false sha256:d20786306028401d8a433b94c75a6d890c7365c0502ce0503e7c078595c5b166
+2026-12-18 11:01:03,400 INFO [app.services.earthquake_source_p2p_ws] P2P WS connect attempt: wss://api.p2pquake.net/v2/ws
+2026-12-18 11:01:03,437 WARNING [app.services.earthquake_source_p2p_ws] P2P WS disconnected: [Errno -3] Temporary failure in name resolution
+2026-12-18 11:01:03,437 INFO [app.services.earthquake_source_p2p_ws] P2P WS reconnect scheduled delay=20s retry_count=3
+INFO:     172.24.0.6:52500 - "GET /api/tide/hourly?station=TK&date=2026-12-31 HTTP/1.0" 200 OK
+/ohg2-tide-r1-79856-operator restart=0 oom=false sha256:4fb98583b8422b612b104de3948c440282bce129ed34f9f2fde5b65ce6cb62f0
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8100 (Press CTRL+C to quit)
+2026-12-18 11:00:59,383 INFO [app.services.dataset_state_service] state RAILWAY-PMTILES-JAPAN-001: recorded paths not all visible from this process (kept as-is): {'current_runtime_path': 'unobservable'}
+2026-12-18 11:00:59,383 INFO [app_operator] runtime state reconcile: current=20261012T064105Z-9f20dae7 statuses={'legacy': 12, 'published': 14} unregistered=0 errors=0
+/ohg2-tide-r1-79856-martin restart=0 oom=false sha256:fe5e8952312ca8ea0a25c4b1f72ceb13676f2b50dca310843e48b31c8ceb2264
+[2m2026-12-18T10:55:19.554024Z[0m [32m INFO[0m [2mmartin[0m[2m:[0m Use --save-config to save or print Martin configuration.
+[2m2026-12-18T10:55:19.555856Z[0m [32m INFO[0m [2mmartin::config::file::cors[0m[2m:[0m CORS enabled with defaults: CorsProperties { origin: ["*"], max_age: None, unrecognized: UnrecognizedValues({}) }
+[2m2026-12-18T10:55:19.556476Z[0m [32m INFO[0m [2mmartin[0m[2m:[0m Martin server is now active. See http://0.0.0.0:3000/catalog to see available services
+[2m2026-12-18T10:55:19.556483Z[0m [32m INFO[0m [2mmartin[0m[2m:[0m Web UI is disabled. Use `--webui enable-for-all` in CLI or a config value to enable it for all connections.
+/ohg2-tide-r1-79856-osrm-walking restart=0 oom=false sha256:bdfa60e64ae1376bff6ff5605991be50600132a27469a4a9e77c23afd3a6d555
+[info] IP port: 5001
+[info] http 1.1 compression handled by zlib version 1.2.8
+[info] Listening on: 0.0.0.0:5001
+[info] running and waiting for requests

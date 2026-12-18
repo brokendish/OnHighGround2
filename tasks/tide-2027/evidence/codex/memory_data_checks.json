@@ -1,0 +1,42 @@
+[
+  {
+    "folder": "memory",
+    "condition": "A",
+    "hashes_and_api_counts_match": true
+  },
+  {
+    "folder": "memory",
+    "condition": "B",
+    "hashes_and_api_counts_match": true
+  },
+  {
+    "folder": "memory",
+    "condition": "C",
+    "hashes_and_api_counts_match": true
+  },
+  {
+    "folder": "memory",
+    "condition": "A2",
+    "hashes_and_api_counts_match": true
+  },
+  {
+    "folder": "memory",
+    "condition": "C2",
+    "hashes_and_api_counts_match": true
+  },
+  {
+    "folder": "retirement_memory",
+    "condition": "C",
+    "hashes_and_api_counts_match": true
+  },
+  {
+    "folder": "retirement_memory",
+    "condition": "D",
+    "hashes_and_api_counts_match": true
+  },
+  {
+    "folder": "retirement_memory",
+    "condition": "C2",
+    "hashes_and_api_counts_match": true
+  }
+]

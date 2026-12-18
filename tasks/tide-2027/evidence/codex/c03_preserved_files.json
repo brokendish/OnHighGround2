@@ -1,0 +1,38 @@
+[
+  {
+    "file": "data_lake/normalized/japan/tide/jma/2026/tide_hourly_2026.jsonl",
+    "pre_R1_recorded_sha256": "fb8303599009a0ae7cee94868d15d1f94a6b1f113cdea8eb4b90af025bac328a",
+    "candidate_sha256": "fb8303599009a0ae7cee94868d15d1f94a6b1f113cdea8eb4b90af025bac328a",
+    "matches": true
+  },
+  {
+    "file": "data_lake/validated/japan/tide/jma/2026/tide_hourly_2026.jsonl",
+    "pre_R1_recorded_sha256": "fb8303599009a0ae7cee94868d15d1f94a6b1f113cdea8eb4b90af025bac328a",
+    "candidate_sha256": "fb8303599009a0ae7cee94868d15d1f94a6b1f113cdea8eb4b90af025bac328a",
+    "matches": true
+  },
+  {
+    "file": "data_lake/normalized/japan/tide/jma/2027/tide_hourly_2027.jsonl",
+    "pre_R1_recorded_sha256": "01b23807b0f11a7902b81b553b6b43695889fc9a885ec1bcee12fc2c300b1d69",
+    "candidate_sha256": "01b23807b0f11a7902b81b553b6b43695889fc9a885ec1bcee12fc2c300b1d69",
+    "matches": true
+  },
+  {
+    "file": "data_lake/validated/japan/tide/jma/2027/tide_hourly_2027.jsonl",
+    "pre_R1_recorded_sha256": "01b23807b0f11a7902b81b553b6b43695889fc9a885ec1bcee12fc2c300b1d69",
+    "candidate_sha256": "01b23807b0f11a7902b81b553b6b43695889fc9a885ec1bcee12fc2c300b1d69",
+    "matches": true
+  },
+  {
+    "file": "data_lake/normalized/japan/tide/jma/2027/tide_extremes_2027.jsonl",
+    "pre_R1_recorded_sha256": "ceaf5b1c4067949d066183c35bc167761add5e0c4183feaafa32d0815c82ce01",
+    "candidate_sha256": "ceaf5b1c4067949d066183c35bc167761add5e0c4183feaafa32d0815c82ce01",
+    "matches": true
+  },
+  {
+    "file": "data_lake/validated/japan/tide/jma/2027/tide_extremes_2027.jsonl",
+    "pre_R1_recorded_sha256": "ceaf5b1c4067949d066183c35bc167761add5e0c4183feaafa32d0815c82ce01",
+    "candidate_sha256": "ceaf5b1c4067949d066183c35bc167761add5e0c4183feaafa32d0815c82ce01",
+    "matches": true
+  }
+]

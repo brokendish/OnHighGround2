@@ -1,0 +1,92 @@
+diff --git a/docs/operations/tide-annual-update.md b/docs/operations/tide-annual-update.md
+index c7135f5..2741793 100644
+--- a/docs/operations/tide-annual-update.md
++++ b/docs/operations/tide-annual-update.md
+@@ -54,7 +54,7 @@ tide status
+ curl -s 'http://127.0.0.1:8080/api/tide/hourly?station=TK'
+ ```
+ 
+-- **成功**: `tide status` の `live_years` が想定どおり。空きメモリ・容量が、直近の `resource_measurement.json` の増加量（2026+2027 年の実測で約 +260 MB、disk は候補を含めて約 +150 MB と CLI が求める空き 512 MB）を、同居サービスの余裕を残して上回る。
++- **成功**: `tide status` の `live_years` が想定どおり。空きメモリ・容量が、直近の `resource_measurement.json` の増加量（2026+2027 年の実測で約 +250〜260 MB、disk は候補を含めて約 +150 MB と CLI が求める空き 512 MB）を、同居サービスの余裕を残して上回る。公開バックエンドと全 service の絶対値は `tasks/tide-2027/r1_resource_measurement.json` を見る。
+ - **中止**: メモリの上限や空きを確認できない、swap が増え続けている、`tide status` が失敗する、`data_runtime/backend/tide` の所有者が不明。
+ 
+ ### 2. 現行データの退避とチェックサム
+@@ -150,6 +150,31 @@ tide publish --years <新年> --retire-year <旧年>
+ docker compose restart backend-public
+ ```
+ 
++## 公開済みの年度を修正する
++
++公開済みの年度の誤りを直すときも、公開中の file を直接書き換えない。作業領域で作り直し、原典との照合に合格したものを `--replace-year` で一式ごと切り替える。
++
++1. 修正前の `normalized` / `validated` を `data_lake/_backup/` へ退避し、`SHA256SUMS` を付ける。
++2. 空の作業 directory に直す file だけを作り、直さない file は既存のものを byte copy する。`validate_tide_jma.py` を通し、sha256 入りの `manifest.json` を作る。
++3. 正規化とは別の方法で原典と全件照合する（例: `tasks/tide-2027/evidence/r1/verify_extremes_2026.py`）。**検証 script の合格は件数と形式の確認で、原典との一致は保証しない。**
++4. `tide publish --years <全年度> --replace-year <直す年>`（`generation.json` が無い初回は `--expect-sha256` も付ける。値は**修正前**の sha256）。直さない file の sha256 が変わっていないことを確認し、`backend-public` を再起動する。
++
++`--replace-year` を付け忘れると、公開は成功するが修正は入らない。公開後に必ず sha256 を確認する。
++
++### 2026 年の干満（初回の本番反映で必須）
++
++2026 年の干満は、2026-12-18 に気象庁の原典へ合わせて修正した（それまでは毎時潮位からの推定値で、時刻が正時に丸められ、一部の干満が欠けていた）。2027 年を追加する初回の本番反映では、工程 4・5 のコマンドに `--replace-year 2026` を加える。
++
++| file | 修正前（`--expect-sha256` に指定、工程 2 で確認） | 公開後（工程 5 で確認） |
++|---|---|---|
++| `tide_hourly_2026.jsonl` | `fb8303599009a0ae7cee94868d15d1f94a6b1f113cdea8eb4b90af025bac328a` | 同じ |
++| `tide_extremes_2026.jsonl` | `376bdca73c09cc65afd3e9814553241657e7463d7505c47827ea4f3e486d5a5b` | `19456c7c180b86cac631fe68cef28ec3b4f070703c2f5ccd3c15700cf3d11fc9` |
++
++- 転送するのは `data_lake/validated/japan/tide/jma/{2026,2027}/` の両方。2026 年は `manifest.json` と `validation_report.json` も必要。
++- 工程 5 の「`<旧年>` の sha256 が工程 2 と同じ」は、この回に限り毎時潮位だけに当てはまる。
++- 工程 7 では、東京 2026-12-31 の干満が満潮 09:57（166cm）・23:01（127cm）、干潮 03:33（73cm）・17:00（80cm）になる。満潮が 10:00 の 1 件だけなら修正前の世代を読んでいる（再起動漏れ、または `--replace-year` の付け忘れ）。
++- 切り戻すと、2026 年の干満も修正前の値へ戻る。
++
+ ## 中断したとき
+ 
+ 切り替えの途中で process が止まっても、公開中の世代は旧・新どちらか一式のまま残る。次に公開か切り戻しを実行すると、作りかけの候補は自動で片付く。排他 lock は process の終了で外れるため、lock file（`.jma.publish.lock`）は消さない。
+diff --git a/tests/test_tide_annual_update.py b/tests/test_tide_annual_update.py
+index 8be70e4..087c7b7 100644
+--- a/tests/test_tide_annual_update.py
++++ b/tests/test_tide_annual_update.py
+@@ -275,6 +275,42 @@ def test_refetched_year_only_changes_with_explicit_replace(root):
+     assert after["tide_hourly_2026.jsonl"] == before["tide_hourly_2026.jsonl"]
+ 
+ 
++def test_correcting_one_file_of_a_published_year(root):
++    """公開済み 2026 年の干満だけを原典どおりに直す（TIDE-2027-B-R1）。毎時潮位は 1 byte も変えず、修正前へ戻せる。"""
++    d = root / "data_lake/validated/japan/tide/jma/2026"
++    live = root / tg.RUNTIME_REL
++    _edit(live / "tide_extremes_2026.jsonl", lambda ls: [ln.replace("T10:34:", "T10:00:") for ln in ls])  # 修正前の公開内容
++    before = live_files(root)
++    t = tg.TideGenerations(root)
++
++    t.publish(["2026", "2027"], expected=pins(root))  # 明示しない限り、修正前の内容を引き継ぐ
++    assert live_files(root)["tide_extremes_2026.jsonl"] == before["tide_extremes_2026.jsonl"]
++
++    r = t.publish(["2026", "2027"], replace_years=["2026"])
++    after = live_files(root)
++    assert after["tide_extremes_2026.jsonl"] == (d / "tide_extremes_2026.jsonl").read_bytes() != before["tide_extremes_2026.jsonl"]
++    assert after["tide_hourly_2026.jsonl"] == before["tide_hourly_2026.jsonl"]
++    t.rollback(r["previous_generation"])
++    assert live_files(root)["tide_extremes_2026.jsonl"] == before["tide_extremes_2026.jsonl"]
++    t.rollback(r["generation_id"])
++    assert live_files(root) == after
++
++
++def test_correction_on_first_publish_from_legacy_layout(root):
++    """従来の配置から 1 回の公開で「修正後 2026 + 2027」へ移り、修正前の一式へ戻せる（本番で想定する経路）。"""
++    _edit(root / tg.RUNTIME_REL / "tide_extremes_2026.jsonl", lambda ls: [ln.replace("T10:34:", "T10:00:") for ln in ls])
++    before = live_files(root)
++    t = tg.TideGenerations(root)
++    with pytest.raises(tg.TideGenerationError, match="--expect-sha256"):
++        t.publish(["2026", "2027"], replace_years=["2026"])
++    r = t.publish(["2026", "2027"], expected=pins(root), replace_years=["2026"])
++    after = live_files(root)
++    assert b"T10:34:" in after["tide_extremes_2026.jsonl"] and b"T10:00:" not in after["tide_extremes_2026.jsonl"]
++    assert after["tide_hourly_2026.jsonl"] == before["tide_hourly_2026.jsonl"] and "tide_hourly_2027.jsonl" in after
++    t.rollback(r["previous_generation"])
++    assert live_files(root) == before
++
++
+ def test_leap_year_rollover_retires_old_year_explicitly(root):
+     publish_both(root)
+     build_year(root, 2028)

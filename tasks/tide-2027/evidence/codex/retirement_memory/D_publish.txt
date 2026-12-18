@@ -1,0 +1,36 @@
+{
+  "result": "PUBLISHED",
+  "generation_id": "20261218T110747Z-02136189",
+  "years": [
+    "2027"
+  ],
+  "previous_generation": "20261218T110651Z-8f4f135a",
+  "stats": {
+    "2027": {
+      "stations": 50,
+      "hourly_records": 438000,
+      "extremes_days": 18250,
+      "high_tides": 33570,
+      "low_tides": 33562
+    }
+  },
+  "files": {
+    "manifest_2027.json": {
+      "sha256": "753b400f679d75ee185f39afd7e1b9ecb1bb0810b06c844087d68ce9285f7b0f",
+      "bytes": 505
+    },
+    "tide_extremes_2027.jsonl": {
+      "sha256": "ceaf5b1c4067949d066183c35bc167761add5e0c4183feaafa32d0815c82ce01",
+      "bytes": 4951807
+    },
+    "tide_hourly_2027.jsonl": {
+      "sha256": "01b23807b0f11a7902b81b553b6b43695889fc9a885ec1bcee12fc2c300b1d69",
+      "bytes": 32610460
+    },
+    "validation_report_2027.json": {
+      "sha256": "5263fd6e41c59031e97a7b543527bf57ae58fa08496395fab8cfc439b333135e",
+      "bytes": 72
+    }
+  }
+}
+exit=0

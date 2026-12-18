@@ -1,0 +1,37 @@
+
+Running 28 tests using 1 worker
+
+(node:90513) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:90513) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tasks/tide-2027/evidence/codex/independent_ui.spec.js:4:55 › live TK 2026-12-31T18:00:00+09:00 retired=false (1.7s)
+  ✓   2 tasks/tide-2027/evidence/codex/independent_ui.spec.js:4:55 › nav TK 2026-12-31T18:00:00+09:00 retired=false (850ms)
+  ✓   3 tasks/tide-2027/evidence/codex/independent_ui.spec.js:4:55 › live QS 2026-12-31T18:00:00+09:00 retired=false (420ms)
+  ✓   4 tasks/tide-2027/evidence/codex/independent_ui.spec.js:4:55 › nav QS 2026-12-31T18:00:00+09:00 retired=false (386ms)
+  ✓   5 tasks/tide-2027/evidence/codex/independent_ui.spec.js:4:55 › live TK 2026-12-31T23:59:00+09:00 retired=false (1.4s)
+  ✓   6 tasks/tide-2027/evidence/codex/independent_ui.spec.js:4:55 › nav TK 2026-12-31T23:59:00+09:00 retired=false (407ms)
+  ✓   7 tasks/tide-2027/evidence/codex/independent_ui.spec.js:4:55 › live QS 2026-12-31T23:59:00+09:00 retired=false (350ms)
+  ✓   8 tasks/tide-2027/evidence/codex/independent_ui.spec.js:4:55 › nav QS 2026-12-31T23:59:00+09:00 retired=false (386ms)
+  ✓   9 tasks/tide-2027/evidence/codex/independent_ui.spec.js:4:55 › live TK 2027-01-01T00:00:00+09:00 retired=false (1.5s)
+  ✓  10 tasks/tide-2027/evidence/codex/independent_ui.spec.js:4:55 › nav TK 2027-01-01T00:00:00+09:00 retired=false (419ms)
+  ✓  11 tasks/tide-2027/evidence/codex/independent_ui.spec.js:4:55 › live QS 2027-01-01T00:00:00+09:00 retired=false (420ms)
+  ✓  12 tasks/tide-2027/evidence/codex/independent_ui.spec.js:4:55 › nav QS 2027-01-01T00:00:00+09:00 retired=false (420ms)
+  ✓  13 tasks/tide-2027/evidence/codex/independent_ui.spec.js:4:55 › live TK 2027-01-02T12:00:00+09:00 retired=false (1.4s)
+  ✓  14 tasks/tide-2027/evidence/codex/independent_ui.spec.js:4:55 › nav TK 2027-01-02T12:00:00+09:00 retired=false (446ms)
+  ✓  15 tasks/tide-2027/evidence/codex/independent_ui.spec.js:4:55 › live QS 2027-01-02T12:00:00+09:00 retired=false (444ms)
+  ✓  16 tasks/tide-2027/evidence/codex/independent_ui.spec.js:4:55 › nav QS 2027-01-02T12:00:00+09:00 retired=false (404ms)
+  ✓  17 tasks/tide-2027/evidence/codex/independent_ui.spec.js:4:55 › live TK 2027-01-02T12:00:00+09:00 retired=true (937ms)
+  ✓  18 tasks/tide-2027/evidence/codex/independent_ui.spec.js:4:55 › nav TK 2027-01-02T12:00:00+09:00 retired=true (404ms)
+  ✓  19 tasks/tide-2027/evidence/codex/independent_ui.spec.js:4:55 › live QS 2027-01-02T12:00:00+09:00 retired=true (336ms)
+  ✓  20 tasks/tide-2027/evidence/codex/independent_ui.spec.js:4:55 › nav QS 2027-01-02T12:00:00+09:00 retired=true (409ms)
+  ✓  21 tasks/tide-2027/evidence/codex/independent_ui.spec.js:4:55 › live TK 2027-01-02T00:00:00+09:00 retired=false (1.5s)
+  ✓  22 tasks/tide-2027/evidence/codex/independent_ui.spec.js:4:55 › nav TK 2027-01-02T00:00:00+09:00 retired=false (392ms)
+  ✓  23 tasks/tide-2027/evidence/codex/independent_ui.spec.js:4:55 › live QS 2027-01-02T00:00:00+09:00 retired=false (445ms)
+  ✓  24 tasks/tide-2027/evidence/codex/independent_ui.spec.js:4:55 › nav QS 2027-01-02T00:00:00+09:00 retired=false (401ms)
+  ✓  25 tasks/tide-2027/evidence/codex/independent_ui.spec.js:4:55 › live TK 2027-01-02T00:00:00+09:00 retired=true (1.0s)
+  ✓  26 tasks/tide-2027/evidence/codex/independent_ui.spec.js:4:55 › nav TK 2027-01-02T00:00:00+09:00 retired=true (417ms)
+  ✓  27 tasks/tide-2027/evidence/codex/independent_ui.spec.js:4:55 › live QS 2027-01-02T00:00:00+09:00 retired=true (405ms)
+  ✓  28 tasks/tide-2027/evidence/codex/independent_ui.spec.js:4:55 › nav QS 2027-01-02T00:00:00+09:00 retired=true (387ms)
+
+  28 passed (19.5s)

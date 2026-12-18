@@ -1,0 +1,1 @@
+module.exports={testDir:__dirname,testMatch:'admin_ui.spec.js',timeout:30000,workers:1,reporter:[['list']],outputDir:__dirname+'/admin-ui-results',use:{headless:true,viewport:{width:1440,height:900}}};
