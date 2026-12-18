@@ -1,0 +1,433 @@
+{
+ "service_sha256": "a75360c5424b529005e826aaf8153ead99cac56422d0ecda4555088232f7cb7c",
+ "cases": {
+  "正常": {
+   "current": {
+    "status": 200,
+    "value": true,
+    "parse": 2
+   },
+   "stations": {
+    "status": 200,
+    "value": [
+     50,
+     50
+    ],
+    "parse": 2
+   },
+   "hourly": {
+    "status": 200,
+    "value": 24,
+    "parse": 2
+   },
+   "live_stations": {
+    "status": 200,
+    "value": 50,
+    "parse": 2
+   },
+   "live_detail": {
+    "status": 200,
+    "value": 72,
+    "parse": 2
+   },
+   "未処理例外": {},
+   "修復直後（再起動なし）": {
+    "status": 200,
+    "value": 72
+   }
+  },
+  "file なし": {
+   "current": {
+    "status": 200,
+    "value": false,
+    "parse": 0
+   },
+   "stations": {
+    "status": 200,
+    "value": [
+     0,
+     0
+    ],
+    "parse": 0
+   },
+   "hourly": {
+    "status": 200,
+    "value": 0,
+    "parse": 0
+   },
+   "live_stations": {
+    "status": 200,
+    "value": 0,
+    "parse": 0
+   },
+   "live_detail": {
+    "status": 404,
+    "value": {
+     "detail": "station not found: TK"
+    },
+    "parse": 0
+   },
+   "未処理例外": {},
+   "修復直後（再起動なし）": {
+    "status": 200,
+    "value": 72
+   }
+  },
+  "壊れた JSON": {
+   "current": {
+    "status": 200,
+    "value": false,
+    "parse": 0
+   },
+   "stations": {
+    "status": 200,
+    "value": [
+     0,
+     0
+    ],
+    "parse": 0
+   },
+   "hourly": {
+    "status": 200,
+    "value": 0,
+    "parse": 0
+   },
+   "live_stations": {
+    "status": 200,
+    "value": 0,
+    "parse": 0
+   },
+   "live_detail": {
+    "status": 500,
+    "value": "Internal Server Error",
+    "parse": 0
+   },
+   "未処理例外": {
+    "live_detail": "JSONDecodeError"
+   },
+   "修復直後（再起動なし）": {
+    "status": 200,
+    "value": 72
+   }
+  },
+  "空 file": {
+   "current": {
+    "status": 200,
+    "value": false,
+    "parse": 0
+   },
+   "stations": {
+    "status": 200,
+    "value": [
+     0,
+     0
+    ],
+    "parse": 0
+   },
+   "hourly": {
+    "status": 200,
+    "value": 0,
+    "parse": 0
+   },
+   "live_stations": {
+    "status": 200,
+    "value": 0,
+    "parse": 0
+   },
+   "live_detail": {
+    "status": 500,
+    "value": "Internal Server Error",
+    "parse": 0
+   },
+   "未処理例外": {
+    "live_detail": "JSONDecodeError"
+   },
+   "修復直後（再起動なし）": {
+    "status": 200,
+    "value": 72
+   }
+  },
+  "UTF-8 でない": {
+   "current": {
+    "status": 200,
+    "value": false,
+    "parse": 0
+   },
+   "stations": {
+    "status": 200,
+    "value": [
+     0,
+     0
+    ],
+    "parse": 0
+   },
+   "hourly": {
+    "status": 200,
+    "value": 0,
+    "parse": 0
+   },
+   "live_stations": {
+    "status": 200,
+    "value": 0,
+    "parse": 0
+   },
+   "live_detail": {
+    "status": 500,
+    "value": "Internal Server Error",
+    "parse": 0
+   },
+   "未処理例外": {
+    "live_detail": "UnicodeDecodeError"
+   },
+   "修復直後（再起動なし）": {
+    "status": 200,
+    "value": 72
+   }
+  },
+  "空配列": {
+   "current": {
+    "status": 200,
+    "value": false,
+    "parse": 0
+   },
+   "stations": {
+    "status": 200,
+    "value": [
+     0,
+     0
+    ],
+    "parse": 0
+   },
+   "hourly": {
+    "status": 200,
+    "value": 0,
+    "parse": 0
+   },
+   "live_stations": {
+    "status": 200,
+    "value": 0,
+    "parse": 0
+   },
+   "live_detail": {
+    "status": 404,
+    "value": {
+     "detail": "station not found: TK"
+    },
+    "parse": 0
+   },
+   "未処理例外": {},
+   "修復直後（再起動なし）": {
+    "status": 200,
+    "value": 72
+   }
+  },
+  "読取権限なし": {
+   "current": {
+    "status": 200,
+    "value": false,
+    "parse": 0
+   },
+   "stations": {
+    "status": 200,
+    "value": [
+     0,
+     0
+    ],
+    "parse": 0
+   },
+   "hourly": {
+    "status": 200,
+    "value": 0,
+    "parse": 0
+   },
+   "live_stations": {
+    "status": 200,
+    "value": 0,
+    "parse": 0
+   },
+   "live_detail": {
+    "status": 500,
+    "value": "Internal Server Error",
+    "parse": 0
+   },
+   "未処理例外": {
+    "live_detail": "PermissionError"
+   },
+   "修復直後（再起動なし）": {
+    "status": 200,
+    "value": 72
+   }
+  },
+  "JSON だが配列でない": {
+   "current": {
+    "status": 200,
+    "value": false,
+    "parse": 2
+   },
+   "stations": {
+    "status": 200,
+    "value": [
+     0,
+     0
+    ],
+    "parse": 2
+   },
+   "hourly": {
+    "status": 200,
+    "value": 24,
+    "parse": 2
+   },
+   "live_stations": {
+    "status": 200,
+    "value": 0,
+    "parse": 2
+   },
+   "live_detail": {
+    "status": 500,
+    "value": "Internal Server Error",
+    "parse": 2
+   },
+   "未処理例外": {
+    "live_detail": "AttributeError"
+   },
+   "修復直後（再起動なし）": {
+    "status": 500,
+    "value": "Internal Server Error"
+   }
+  },
+  "要素が object でない": {
+   "current": {
+    "status": 200,
+    "value": false,
+    "parse": 2
+   },
+   "stations": {
+    "status": 200,
+    "value": [
+     0,
+     0
+    ],
+    "parse": 2
+   },
+   "hourly": {
+    "status": 200,
+    "value": 24,
+    "parse": 2
+   },
+   "live_stations": {
+    "status": 200,
+    "value": 0,
+    "parse": 2
+   },
+   "live_detail": {
+    "status": 500,
+    "value": "Internal Server Error",
+    "parse": 2
+   },
+   "未処理例外": {
+    "live_detail": "AttributeError"
+   },
+   "修復直後（再起動なし）": {
+    "status": 500,
+    "value": "Internal Server Error"
+   }
+  },
+  "TK の lat が欠落": {
+   "current": {
+    "status": 200,
+    "value": false,
+    "parse": 2
+   },
+   "stations": {
+    "status": 200,
+    "value": [
+     0,
+     0
+    ],
+    "parse": 2
+   },
+   "hourly": {
+    "status": 200,
+    "value": 24,
+    "parse": 2
+   },
+   "live_stations": {
+    "status": 200,
+    "value": 0,
+    "parse": 2
+   },
+   "live_detail": {
+    "status": 500,
+    "value": "Internal Server Error",
+    "parse": 2
+   },
+   "未処理例外": {
+    "live_detail": "KeyError"
+   },
+   "修復直後（再起動なし）": {
+    "status": 500,
+    "value": "Internal Server Error"
+   }
+  },
+  "先頭要素の station_code が欠落": {
+   "current": {
+    "status": 200,
+    "value": false,
+    "parse": 2
+   },
+   "stations": {
+    "status": 200,
+    "value": [
+     0,
+     0
+    ],
+    "parse": 2
+   },
+   "hourly": {
+    "status": 200,
+    "value": 24,
+    "parse": 2
+   },
+   "live_stations": {
+    "status": 200,
+    "value": 0,
+    "parse": 2
+   },
+   "live_detail": {
+    "status": 200,
+    "value": 72,
+    "parse": 2
+   },
+   "未処理例外": {},
+   "修復直後（再起動なし）": {
+    "status": 200,
+    "value": 72
+   }
+  },
+  "正常読込後に壊れた JSON へ変化": {
+   "current": {
+    "status": 200,
+    "value": true
+   },
+   "stations": {
+    "status": 200,
+    "value": [
+     50,
+     50
+    ]
+   },
+   "hourly": {
+    "status": 200,
+    "value": 24
+   },
+   "live_stations": {
+    "status": 200,
+    "value": 50
+   },
+   "live_detail": {
+    "status": 200,
+    "value": 72
+   }
+  }
+ }
+}
