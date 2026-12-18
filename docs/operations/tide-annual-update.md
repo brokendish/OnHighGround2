@@ -24,7 +24,29 @@
 - 管理画面・API の「反映」「戻す」は、潮位表では `TIDE_GENERATION_MANAGED` で拒否される。**この拒否は隔離環境の test で確認するもので、本番で試してはならない。** 保護の無い code が動いていると、押した時点で公開中の年度が消える。
 - 公開済みの年度は公開中の file を引き継ぐ。作業領域を直しても、`--replace-year` を付けない限り公開内容は変わらない。
 - 公開 API は、1 回の読み込みを必ず 1 つの世代だけで行う。公開・切り戻しと読み込みが重なっても世代は混ざらないので、**切り替えのために `backend-public` を止める必要はない**。ただし読み込んだ世代を process 内に保持するため、新しい世代を返すには切り替え後の再起動が要る。
-- **無停止ではない。** 再起動のたびに、起動が終わるまで全 API が応答しない（ローカル実測で約 35〜40 秒。本番は未計測）。初回移行は 2 回、それ以外は 1 回再起動する。
+- **無停止ではない。** 再起動のたびに、起動が終わるまで全 API が応答しない。**1 回約 90 秒、初回移行は 2 回で合計約 3 分**を見込む（本番の host 起動時の記録が約 85 秒。単独の再起動は未計測）。初回移行以外は 1 回再起動する。
+
+## メモリの基準
+
+現在の本番（物理 3.9 GiB、swap 2 GiB、WordPress と同居）での値。構成が変わったら見直し、OWNER の承認を受ける。判定は工程 0 の `mem_gate`（その時点の確認）と `mem_watch`（継続した監視）で行う。
+
+| 時点 | 進んでよい条件 |
+|---|---|
+| 工程 1（作業前） | MemAvailable 900 MiB 以上、swap 空き 600 MiB 以上、継続した swap 入出力なし |
+| 工程 4 の後 | MemAvailable 800 MiB 以上 |
+| 工程 9〜11 | MemAvailable 600 MiB 以上 |
+
+次のどれかになったら[切り戻す](#切り戻し)（公開前なら中止する）。
+
+- MemAvailable 500 MiB 未満が 5 分続く。
+- swap 使用量が作業前より 200 MiB 以上増える。
+- swap 入出力が 1 分以上続く。
+- memory PSI の some avg60 が 5% を超える。
+- OOM が発生する。
+- WordPress が異常、または 5 秒を超える応答が 2 回続く。
+
+**急な低下やサービスの異常では、5 分待たずに中断する。** `mem_watch` は、MemAvailable が 300 MiB を切るか 1 分間に 200 MiB 以上減ったとき、公開 API の `/health` が 2 回続けて失敗したときに、すぐ中断の判定を出す。
+切り戻し条件に当たらなくても、「進んでよい条件」を満たさない間は次へ進まず、**正常完了ともしない**（`MEM HOLD`）。10 分観察しても戻らなければ OWNER と決める。
 
 ## 候補の準備（開発機、11〜12 月）
 
@@ -67,6 +89,8 @@ python3 scripts/validate/validate_tide_jma.py   --input-dir data_lake/normalized
 # block: setup
 APPROVED=<OWNER が最終承認した commit SHA（40 桁）>
 BASE=http://127.0.0.1:8080
+WP_URL=<同居する WordPress の URL>
+PROC=/proc
 WORK="$HOME/tide-$(date -u +%Y%m%dT%H%M%SZ)"; mkdir "$WORK"
 git fetch origin; git cat-file -e "$APPROVED^{commit}" && echo "APPROVED exists"
 CANDIDATE="$WORK/approved_candidate.sha256"   # 公開後に並ぶべき全 8 file
@@ -109,6 +133,46 @@ print(d["station"], d["date"], len(d["records"]), "満潮", f("high_tides"), "�
 public_process() { docker inspect -f '{{.Id}} {{.State.Status}} {{.State.StartedAt}} restarts={{.RestartCount}}' "$(dc ps -aq backend-public)"; }
 same_process() {  # 工程 4 でウォームアップした公開バックエンドが、止まらずに動き続けていること
   public_process | diff "$WORK/public_process" - && echo "SAME PROCESS"; }
+mem_now() {  # 空き swap空き swap使用（MiB）、swap 入出力の累計（page）、OOM の累計、PSI some avg60
+  echo $(awk '/^MemAvailable/{a=$2} /^SwapTotal/{t=$2} /^SwapFree/{f=$2} END{printf "%d %d %d", a/1024, f/1024, (t-f)/1024}' "$PROC/meminfo") \
+    $(awk '/^pswp(in|out) /{s+=$2} /^oom_kill /{o=$2} END{printf "%d %d", s, o}' "$PROC/vmstat") \
+    $(sed -nE 's/^some .*avg60=([0-9.]+).*/\1/p' "$PROC/pressure/memory"); }
+mem_gate() {  # mem_gate <空きの下限> [swap 空きの下限]: 5 秒おきに 4 回見て、全部が条件を満たすときだけ成功
+  local a f u s o p prev="" moved=0 bad=0 i
+  for i in 1 2 3 4; do
+    read -r a f u s o p <<< "$(mem_now)"; echo "空き=$a swap空き=$f swap使用=$u PSI=$p"
+    [ "$a" -ge "$1" ] && [ "$f" -ge "${2:-0}" ] && awk -v p="$p" 'BEGIN{exit !(p<=5)}' || bad=1
+    [ -n "$prev" ] && [ "$s" != "$prev" ] && moved=$((moved+1)); prev=$s
+    [ "$i" = 4 ] || sleep 5
+  done
+  [ "$bad" = 0 ] && [ "$moved" -lt 3 ] && echo "MEM GATE OK" || { echo "MEM GATE NG（swap 入出力 $moved/3 回）"; return 1; }; }
+mem_watch() {  # mem_watch <分>: 10 秒おきに監視する。MEM OK（0）/ MEM ABORT = 切り戻す（1）/ MEM HOLD = 完了としない（2）
+  local a f u s o p bu bo prev="" pt="" low="" io="" wp=0 ap=0 why="" min=999999 hist="" old end=$((SECONDS + $1*60)) x
+  read -r x x bu x bo x < "$WORK/mem_base" || { echo "MEM ABORT: 作業前の記録が無い"; return 1; }
+  while :; do
+    read -r a f u s o p <<< "$(mem_now)"; x=$SECONDS; [ "$a" -lt "$min" ] && min=$a
+    if [ "$a" -lt 500 ]; then low=${low:-$x}; [ $((x-low)) -ge 300 ] && why="空き 500 MiB 未満が 5 分継続"; else low=""; fi
+    if [ -n "$prev" ] && [ "$s" != "$prev" ]; then io=${io:-$pt}; [ $((x-io)) -ge 60 ] && why="swap 入出力が 1 分継続"; else io=""; fi
+    prev=$s; pt=$x; hist="$hist $a"; set -- $hist; [ $# -gt 7 ] && { shift; hist="$*"; }; old=$1
+    [ $((old-a)) -ge 200 ] && why="空きが 1 分で $((old-a)) MiB 低下"
+    [ "$a" -lt 300 ] && why="空き 300 MiB 未満"
+    [ $((u-bu)) -ge 200 ] && why="swap 使用が作業前より $((u-bu)) MiB 増加"
+    awk -v p="$p" 'BEGIN{exit !(p>5)}' && why="PSI some avg60 = $p"
+    [ "$o" -gt "$bo" ] && why="OOM 発生"
+    [ "$(curl -s -o /dev/null -m 5 -w '%{http_code}' "$WP_URL")" = 200 ] && wp=0 || { wp=$((wp+1)); [ $wp -ge 2 ] && why="WordPress の異常または 5 秒超が 2 回継続"; }
+    curl -fsS -o /dev/null -m 5 "$BASE/health" 2>/dev/null && ap=0 || { ap=$((ap+1)); [ $ap -ge 2 ] && why="公開 API の異常が 2 回継続"; }
+    echo "$(date +%T) 空き=$a swap空き=$f swap使用=$u PSI=$p"
+    [ -n "$why" ] && { echo "MEM ABORT: $why"; return 1; }
+    [ "$x" -ge "$end" ] && break; sleep 10
+  done
+  [ "$min" -ge 600 ] && echo "MEM OK（最小 $min MiB）" || { echo "MEM HOLD（最小 $min MiB、600 MiB 未満があった）"; return 2; }; }
+tide_only() {  # 潮位領域だけを見せた使い捨て container で、root として command を実行する（工程 3b 専用）
+  docker run --rm --network none --read-only --user 0:0 --cap-drop ALL --cap-add CHOWN --cap-add DAC_READ_SEARCH --security-opt no-new-privileges \
+    --mount "type=bind,src=$TIDE_DIR,dst=/tide,bind-recursive=disabled" --entrypoint sh "$(docker inspect -f '{{.Image}}' "$(dc ps -aq backend-public)")" -c "$1"; }
+owner_list() {  # 潮位領域の全 entry: 所有者 権限 種類 path（file は hard link 数も）
+  dc exec -T backend-public sh -c 'cd /data_runtime/backend/tide && find . \( -type f -printf "%U:%G %m f links=%n %p\n" -o -printf "%U:%G %m %y %p\n" \)' | LC_ALL=C sort -k3; }
+outside_list() {  # 潮位領域の外側の所有者と権限
+  dc exec -T backend-public sh -c 'stat -c "%u:%g %a %n" /data_runtime /data_runtime/* /data_runtime/backend/*' | grep -v ' /data_runtime/backend/tide$'; }
 tide() {  # 公開 CLI。潮位領域の所有者と同じ uid で実行する（違う uid では CLI が中止する）
   dc run --rm --no-deps -T --user "$TIDE_UID" --entrypoint python3 backend-operator /scripts/publish/publish_tide_generation.py "$@"; }
 ```
@@ -128,13 +192,21 @@ curl -fsS "$BASE/api/tide/hourly?station=TK&date=2026-12-31"; echo
 ```
 
 ```bash
-# Linux host で実行
-free -m; swapon --show; vmstat 5 3
+# block: 1-mem
+cat /proc/swaps; vmstat 5 3
+mem_gate 900 600 && mem_now > "$WORK/mem_base"; cat "$WORK/mem_base"
 ```
 
-- **成功**: `mount_of` の 2 行が同じで、`bind <path>` か `volume <名前>` のどちらか。host の `data_runtime/` が公開データの実体とは限らないので、以降はこの結果だけを根拠にする。`TIDE_UID` が root 以外の `数字:数字`。
-- **成功**: メモリの空きが `tasks/tide-2027/` の最新の実測値（2 年分の保持で公開バックエンドが約 +250 MB）を、同居サービス（WordPress）の余裕を残して上回る。disk の空きが 1 GB 以上ある。
-- **中止**: 配置・所有者・メモリの上限のどれかを確認できない、2 行が違う、swap が増え続けている、`git status` の未 commit 差分が承認 commit の変更 file と重なる。
+```bash
+# block: 1-fs
+dc exec -T backend-public sh -c 'stat -f -c "filesystem=%T" /data_runtime/backend/tide; uname -r'
+```
+
+- **成功**: `mount_of` の 2 行が同じで、`bind <path>` か `volume <名前>` のどちらか。host の `data_runtime/` が公開データの実体とは限らないので、以降はこの結果だけを根拠にする。
+- **成功**: `TIDE_UID` が `10002:10002`（工程 3b は行わない）か `0:0`（工程 3b で変更する）。`0:0` のままでは公開しない。
+- **成功**: file system が `xfs` か `ext2/ext3`（ext4 の表示）。どちらも directory の交換に対応する。実際に交換できることは工程 6 で確認する。
+- **成功**: `MEM GATE OK`（[メモリの基準](#メモリの基準)）。2 年分の保持で、公開バックエンドは約 250 MiB 増える見込み。disk の空きが 1 GB 以上ある。
+- **中止**: 配置・所有者・メモリのどれかを確認できない、2 行が違う、`TIDE_UID` が上の 2 つ以外、`MEM GATE NG`、`git status` の未 commit 差分が承認 commit の変更 file と重なる。
 
 ### 2. 管理操作と競合ジョブを止める
 
@@ -146,7 +218,15 @@ dc ps -a backend-operator operator-gateway
 pgrep -af 'tide_jma|publish_tide_generation' || echo "host 側の潮位処理なし"
 ```
 
-- **成功**: ジョブが無い状態で 2 つとも停止した。`crontab -l` と systemd timer にも潮位・dataset の更新が無い。
+```bash
+# block: 2-host
+crontab -l; sudo crontab -l; sudo ls /var/spool/cron/crontabs /etc/cron.d /etc/cron.hourly /etc/cron.daily /etc/cron.weekly
+systemctl list-timers --all --no-pager; systemctl --user list-timers --all --no-pager
+sudo grep -rlE 'tide|data_lake|data_runtime|OnHighGround2|docker' /etc/cron* /var/spool/cron /etc/systemd/system || echo "定期処理に該当なし"
+```
+
+- **成功**: ジョブが無い状態で 2 つとも停止した。
+- **成功**: 作業用 user と**管理者（root）の両方の crontab**、`/etc/cron.*`、systemd timer（system と user）に、潮位・dataset・Docker を扱う処理が無い。最後の command が file 名を出したら中身を確認する。該当があれば、止め方を OWNER と決めるまで進まない。
 - **中止**: 実行中のジョブを止めてしまった。内容を確認するまで進まない。
 - 保護の無い旧 code の管理バックエンドは、ここから先、二度と起動しない。
 
@@ -163,6 +243,55 @@ grep 'jsonl$' "$WORK/before.sha256" > "$WORK/before.jsonl.sha256"; same "$BASELI
 
 - **成功**: 退避した全 file が `OK` で、移行前の 2026 年が記録どおり（`MATCH 2 files`）。
 - **中止**: 一致しない。原因が分かるまで公開しない。値を合わせるための再生成はしない。
+
+### 3b. 潮位領域の所有者の変更（初回移行で `TIDE_UID=0:0` のときだけ）
+
+公開 CLI は、潮位領域の所有者と同じ uid でしか動かない。管理側と同じ `10002:10002` に 1 度だけ変更する。**本番の権限変更なので OWNER の承認が要る。**
+
+| | |
+|---|---|
+| 対象 | 公開中の `/data_runtime/backend/tide` と、その中の `jma/`、`jma/` の 4 file。合計 6 entry |
+| 対象外 | それ以外の全部。**`data_runtime` や `data_runtime/backend` への `chown -R` は禁止** |
+| 変えないもの | 権限（directory 755、file 644）、file の内容 |
+
+潮位領域だけを見せた container で変更するため、外側は path を間違えても変わらない。symlink はたどらず（`find` の既定と `chown -h`）、中に別の mount があっても見えない（`bind-recursive=disabled`）。
+
+```bash
+# block: 3b-check
+case "$(mount_of backend-public)" in "bind /"*) TIDE_DIR="$(mount_of backend-public | sed 's/^bind //')/backend/tide";; *) TIDE_DIR="";; esac; echo "対象: $TIDE_DIR"
+[ "$(tide_only 'stat -c %d:%i /tide')" = "$(dc exec -T backend-public stat -c %d:%i /data_runtime/backend/tide)" ] && echo "SAME DIRECTORY"
+dc exec -T backend-public sh -c 'test "$(readlink -f /data_runtime/backend/tide/jma)" = /data_runtime/backend/tide/jma && ! grep " /data_runtime/backend" /proc/self/mountinfo && echo "NO SYMLINK OR MOUNT"'
+outside_list > "$WORK/outside_before"; owner_list > "$WORK/owner_before"; cat "$WORK/owner_before"
+printf '%s\n' '0:0 755 d .' '0:0 755 d ./jma' '0:0 644 f links=1 ./jma/manifest.json' '0:0 644 f links=1 ./jma/tide_extremes_2026.jsonl' \
+  '0:0 644 f links=1 ./jma/tide_hourly_2026.jsonl' '0:0 644 f links=1 ./jma/validation_report.json' | diff - "$WORK/owner_before" && echo "OWNER EXPECTED"
+```
+
+- **成功**: `SAME DIRECTORY`、`NO SYMLINK OR MOUNT`、`OWNER EXPECTED` の 3 つ。変更前の所有者・group・権限は `"$WORK/owner_before"` に残る。
+- **中止**: 1 つでも出ない。symlink、hard link、別の mount、想定外の file や権限がある。`volume` 方式だった場合も、この工程は使わず OWNER と決める。
+
+```bash
+# block: 3b
+[ -z "$(dc ps -q --status running backend-operator operator-gateway)" ] && tide_only 'find /tide -xdev \( -type d -o -type f \) -exec chown -h 10002:10002 {} +' && echo "CHOWN DONE"
+owner_list > "$WORK/owner_after"; sed 's/^0:0 /10002:10002 /' "$WORK/owner_before" | diff - "$WORK/owner_after" && echo "OWNER CHANGED"
+outside_list | diff "$WORK/outside_before" - && echo "OUTSIDE UNCHANGED"
+live_sums > "$WORK/owner_after.sha256"; same "$WORK/before.sha256" "$WORK/owner_after.sha256"
+TIDE_UID="$(dc exec -T backend-public stat -c '%u:%g' /data_runtime/backend/tide)"; echo "TIDE_UID=$TIDE_UID"
+```
+
+- **成功**: `CHOWN DONE`、`OWNER CHANGED`（所有者だけが変わり、権限は同じ）、`OUTSIDE UNCHANGED`、`MATCH 4 files`、`TIDE_UID=10002:10002`。照合は公開バックエンドの process と同じ user で全 file を読むので、読み取り権限の確認も兼ねる。
+- **切り戻し**: 1 つでも出ない。一部だけ変わった状態でも、次で全 entry を元へ戻せる。
+
+```bash
+# block: 3b-rollback
+tide_only 'find /tide -xdev \( -type d -o -type f \) -exec chown -h 0:0 {} +'
+owner_list | diff "$WORK/owner_before" - && echo "OWNER RESTORED"; outside_list | diff "$WORK/outside_before" - && echo "OUTSIDE UNCHANGED"
+live_sums > "$WORK/owner_restored.sha256"; same "$WORK/before.sha256" "$WORK/owner_restored.sha256"
+TIDE_UID="$(dc exec -T backend-public stat -c '%u:%g' /data_runtime/backend/tide)"; echo "TIDE_UID=$TIDE_UID"
+```
+
+- **成功**: `OWNER RESTORED`、`OUTSIDE UNCHANGED`、`MATCH 4 files`、`TIDE_UID=0:0`。作業は中止し、原因を OWNER に報告する。戻らない場合は公開バックエンドを再起動せず、`"$WORK/owner_before"` と退避を添えて OWNER と決める。
+- 所有者の切り戻しを使うのは**工程 5 まで**。工程 6 以降は公開 CLI の管理 file が増えるので、データを切り戻す場合も所有者は `10002:10002` のままにする（公開側は読める）。
+- **変更後は、管理側の code が潮位領域へ書き込めるようになる。** 反映の拒否が無い旧 code の管理バックエンドを起動すると、公開中の年度を消せる状態になる。工程 11 の確認が終わるまで起動しない。移行をやめて旧 code の管理側を再開するなら、その前に必ず所有者を戻す。
 
 ### 4. 承認済み code の導入
 
@@ -192,6 +321,13 @@ diff "$WORK/warmup_expected" "$WORK/warmup" && public_process > "$WORK/public_pr
 
 - **成功**: `WARMUP OK`。移行前の 2026 年の値（工程 3 で記録と一致したもの）が返った。潮位 API はデータを読めないときも HTTP 200 を返すので、200 だけでは成功としない。
 - **中止**: 値が違う、件数が 24 でない、応答しない。公開へ進まない。
+
+```bash
+# block: 4-mem
+mem_gate 800
+```
+
+- **成功**: `MEM GATE OK`。**中止**: `MEM GATE NG`。公開へ進まない。
 - **これは補助の対策で、候補の固定を保証しない。** 防ぐのは、工程 8 の照合より前に来た要求が未照合の世代を読み込むことだけ。`backend-public` が再起動すれば効果は消える。候補の固定は、工程 2 の停止・確認、工程 5 の変更禁止、工程 6〜8 の全件照合で守る。
 - **ここから工程 8 の照合が終わるまで、`backend-public` を再起動しない。** 異常終了・再起動したときは作業を中断し、[公開バックエンドが止まったとき](#公開バックエンドが止まったとき工程-48)へ進む。
 - `backend-public` が起動しない場合は `git checkout --detach "$(cat "$WORK/code_before")"` と再起動で公開側だけを戻せる。潮位データはまだ変わっていない。**管理バックエンドは停止したままにする。**
@@ -227,6 +363,25 @@ result_sums "$WORK/dry_run.json" > "$WORK/dry_run.sha256"; same "$CANDIDATE" "$W
 
 - **成功**: `DRY_RUN_OK` **かつ** `MATCH 8 files`。
 - **中止**: 終了コード 0 や `DRY_RUN_OK` だけでは公開しない。`--replace-year 2026` を忘れても `DRY_RUN_OK` になり、`tide_extremes_2026.jsonl` と `manifest_2026.json` の違いとしてだけ現れる。
+
+続けて、この file system で directory を交換できることを確かめる。潮位領域に空の directory を 2 つ作り、公開 CLI と同じ関数で入れ替えて消す。公開中の `jma/` には触れない。
+
+```bash
+# block: 6-exchange
+dc run --rm --no-deps -T --user "$TIDE_UID" --entrypoint python3 backend-operator -c 'import pathlib, shutil, tempfile
+from app.services import tide_generation as tg
+base = pathlib.Path("/") / tg.RUNTIME_REL.parent
+d = pathlib.Path(tempfile.mkdtemp(prefix=".exchange-probe-", dir=base))
+try:
+    a, b = d / "a", d / "b"; a.mkdir(); b.mkdir(); (a / "A").touch(); (b / "B").touch()
+    tg._exchange(a, b); assert (a / "B").exists() and (b / "A").exists(); print("EXCHANGE OK", base)
+finally:
+    shutil.rmtree(d)'
+live_sums > "$WORK/after_probe.sha256"; same "$WORK/before.sha256" "$WORK/after_probe.sha256"
+```
+
+- **成功**: `EXCHANGE OK /data_runtime/backend/tide` と `MATCH 4 files`。XFS は Linux の仕様上この交換（`RENAME_EXCHANGE`）に対応し、隔離環境の XFS でも公開と切り戻しを確認済み。本番の host ではこの確認が初めてになる。
+- **中止**: 失敗する。公開 CLI に代替手段は無く、実行しても旧世代のまま失敗する。手作業で directory を置き換えない。
 - `--expect-sha256` は公開中の**旧**世代を確認する引数で、候補の内容は確認しない。
 
 | file | 移行前（`--expect-sha256`） | 候補 |
@@ -271,6 +426,12 @@ dc restart backend-public; wait_up                        # 2 回目の停止
 curl -fsS -o /dev/null -w 'warmup %{http_code} %{time_total}s\n' "$BASE/api/tide/current?lat=35.65&lon=139.77"
 ```
 
+```bash
+# block: 9-mem
+mem_gate 600
+```
+
+- **成功**: `MEM GATE OK`。`NG` なら下の監視を始めて判断する。工程 9 だけで完了としない。
 - **成功**: `UP`、`warmup 200`。この最初の要求で全年度を読み込む（ローカル実測で約 1〜2 秒）。
 - **切り戻し**: 5 分以内に起動しない、OOM で再起動を繰り返す。
 
@@ -291,17 +452,24 @@ docker stats --no-stream
 | `QS 2026-12-31 24 満潮 09:55/160 22:59/123 干潮 03:28/73 16:58/79` |
 | `QS 2027-01-01 24 満潮 10:30/158 干潮 04:13/94 18:26/69` |
 
-続けて `free -m` と、`/live` の潮位観測点、ナビ本体の潮位カード、同居サービス（WordPress）の応答を確認する。
+```bash
+# block: 10-mem
+mem_watch 10
+```
 
-- **成功**: 4 行とも一致し、画面に値が出て、メモリが工程 1 で決めた上限内に収まり、WordPress が応答する。
-- **切り戻し**: 1 つでも満たさない、swap が増え続ける。東京 12-31 の満潮が `10:00/166` だけなら、修正前の世代を読んでいる。
+続けて、`/live` の潮位観測点、ナビ本体の潮位カード、同居サービス（WordPress）の応答を確認する。
+
+- **成功**: 4 行とも一致し、画面に値が出て、`MEM OK` になり、WordPress が応答する。
+- **保留**: `MEM HOLD`。次へ進まず、`mem_watch 10` をもう 1 度行う。戻らなければ OWNER と決める。
+- **切り戻し**: `MEM ABORT`、値か画面が違う。東京 12-31 の満潮が `10:00/166` だけなら、修正前の世代を読んでいる。
 - API の `year` は読み込んだ最初の年度を返す項目で、判定には使わない。
 
 ### 11. 管理バックエンドの再開と監視
 
 ```bash
 # block: 11
-dc start backend-operator; sleep 10
+docker start "$(dc ps -aq backend-operator)"
+for i in $(seq 120); do [ "$(docker inspect -f '{{.State.Health.Status}}' "$(dc ps -aq backend-operator)")" = healthy ] && { echo "OPERATOR HEALTHY"; break; }; sleep 1; done
 code_matches backend-operator
 dc exec -T backend-operator python3 -c 'import json, pathlib, types
 from app.services.tide_generation import blocks_flat_publish
@@ -310,10 +478,18 @@ for d in ds: print(d["dataset_id"], "auto_deploy", d["auto_deploy"], d["deploy_m
 running_jobs
 ```
 
-- **成功**: `CODE MATCH backend-operator`。潮位の全 dataset が `auto_deploy False annual_generation guarded True`。実行中のジョブが無い。確認できてから `dc start operator-gateway` で管理画面を開く。
+- **`dc start` / `dc up` は使わない。** 依存する `runtime-init`（権限を初期化する一度だけの処理）まで起動する。`docker start` なら、止めた container だけがそのままの設定で再開する。
+- **成功**: `OPERATOR HEALTHY` と `CODE MATCH backend-operator`。潮位の全 dataset が `auto_deploy False annual_generation guarded True`。実行中のジョブが無い。確認できてから `docker start "$(dc ps -aq operator-gateway)"` で管理画面を開く。
 - **中止**: 1 つでも違えば `dc stop backend-operator`。管理画面は開かない。
 - 判定だけを呼び出す確認で、反映は実行しない。管理画面の「反映」「戻す」は押さない。
-- 10〜30 分後にメモリと swap をもう一度確認し、増え続けていなければ完了。`"$WORK"` は OWNER の確認まで残す。
+
+```bash
+# block: 11-mem
+mem_watch 10
+```
+
+- `MEM OK` なら、30 分後に `mem_watch 1` をもう一度行い、`MEM OK` で完了。`MEM HOLD` は完了としない。`MEM ABORT` なら管理側を `dc stop` してから切り戻す。
+- `"$WORK"` は OWNER の確認まで残す。
 
 ## 公開バックエンドが止まったとき（工程 4〜8）
 
@@ -351,6 +527,7 @@ curl -fsS "$BASE/api/tide/hourly?station=TK&date=2026-12-31"; echo
 - **成功**: `ROLLED_BACK`、工程 3 の記録と `MATCH`、再起動後の API が切り戻した世代の値を返す（初回移行の切り戻しなら、東京の満潮は `10:00` 166cm の 1 件）。
 - 切り戻した新世代も退避されるので、`publish.json` の `generation_id` を指定して同じ方法で戻せる。その場合は候補一覧と照合する。
 - 退避済みの世代が壊れていると拒否される。公開中の directory を直接書き換えず、`"$WORK/tide_before.tar"` を使う手順を OWNER と決める。
+- 所有者は `10002:10002` のまま戻さない（工程 3b）。
 - **これはデータの切り戻しで、code は戻さない。** 移行前の code には管理画面の保護が無く、戻すと公開中の年度を消せる状態になる。code の問題が疑われる場合は、管理バックエンドを止めたまま OWNER と決める。
 
 ## 通常の年次更新（2028 年以降）
@@ -362,10 +539,12 @@ curl -fsS "$BASE/api/tide/hourly?station=TK&date=2026-12-31"; echo
 | 0 | `CANDIDATE` は今回承認された候補一覧。`BASELINE` は前回公開時の承認済み一覧（全行） |
 | 1 | 確認用 API の日付を `<旧年>-12-31` にする。`tide status` も使える |
 | 3 | 照合は公開中の全 file で行う: `same "$BASELINE" "$WORK/before.sha256"` |
+| 3b | 行わない。`TIDE_UID` は `10002:10002` のはずで、違えば中止する |
 | 4 | 今回の commit に製品 code の変更が無ければ、`dc restart backend-public` を省き、再起動は工程 9 の 1 回だけにできる。その場合も `HEAD = APPROVED` と内容の一致は確認する（`code_matches` の起動時刻の判定だけが失敗する）。**ウォームアップは再起動を省いても必ず行う。** `warmup_expected` は、前回公開時に承認された `<旧年>-12-31` の値にする |
 | 5 | 転送するのは `<新年>` だけ。`candidate_sums <新年>` を、候補一覧の `<新年>` の 4 行と照合する |
 | 6 | `PUB=(--years <旧年>,<新年>)`。`--expect-sha256` と `--replace-year` は付けない。照合は候補一覧の全件で行う |
 | 7 | 直前の照合も `<新年>` の 4 行で行う |
+| 1・4・9〜11 | メモリの基準は、その時点の本番の構成で見直す |
 | 10 | 期待値は、地点ごとに原典から書き出して承認を受けたものを使う |
 
 ## 公開済み年度の修正
