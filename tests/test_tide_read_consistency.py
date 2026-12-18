@@ -360,3 +360,107 @@ def test_legacy_layout_and_read_only_directory(env):
         assert which(env) == env.old
     finally:
         env.t.live.chmod(0o755)
+
+
+# ── 地点マスターの異常・空の年度（TIDE-2027-C-R2） ────────────────────────────
+
+_TK = {"station_code": "TK", "lat": 35.65, "lon": 139.77}
+_BAD_MASTERS = {
+    "broken_json": "[{", "empty_file": "", "not_utf8": b"\xff\xfe\x00", "missing": None, "empty_list": "[]", "not_list": '{"a": 1}', "null": "null",
+    "not_objects": '["TK"]', "no_code": json.dumps([_TK, {"lat": 1, "lon": 1}]), "no_lat": json.dumps([{"station_code": "TK", "lon": 1}]),
+    "text_lat": json.dumps([{**_TK, "lat": "35.65"}]), "nan_lon": json.dumps([{**_TK, "lon": float("nan")}]),
+}
+
+
+def _get_all():
+    """全 API を実 router 経由で呼ぶ。未処理例外があればここで送出される。"""
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    app = FastAPI()
+    app.include_router(tide.router)
+    app.include_router(live_tide.router)
+    http = TestClient(app)
+    got = {}
+    for k, url in (("current", "/api/tide/current?lat=36&lon=139"), ("stations", "/api/tide/stations"),
+                   ("hourly", "/api/tide/hourly?station=TK&date=2026-12-31"),
+                   ("live", "/api/live/tide/stations"), ("detail", "/api/live/tide/stations/TK")):
+        r = http.get(url)
+        got[k] = (r.status_code, r.json())
+    return got
+
+
+def _assert_unavailable(got):
+    assert got["current"] == (200, {"lat": 36.0, "lon": 139.0, "available": False, "source": "jma"})
+    assert got["hourly"] == (200, {"station": "TK", "date": "2026-12-31", "records": [], "extremes": None})
+    assert got["live"] == (200, {"count": 0, "stations": []})
+    assert got["detail"][0] == 404
+
+
+def _count_reads(monkeypatch):
+    reads, real = [], svc._read_index
+    monkeypatch.setattr(svc, "_read_index", lambda *a: (reads.append(1), real(*a))[1])
+    return reads
+
+
+@pytest.mark.parametrize("how", _BAD_MASTERS)
+def test_bad_station_master_is_unavailable_not_500_and_never_cached(env, monkeypatch, how):
+    svc.get_stations()
+    good, master, text = (svc._stations, *cached()), svc._STATION_MASTER, svc._STATION_MASTER.read_text()
+    monkeypatch.setattr(svc, "_LEGACY_STATION_MASTER", master.with_name("none.json"))
+    bad = _BAD_MASTERS[how]
+    master.unlink() if bad is None else master.write_bytes(bad if isinstance(bad, bytes) else bad.encode())
+
+    with pytest.raises(Exception):
+        svc.reload()
+    assert (svc._stations, *cached()) == good  # 正常な cache は維持する
+    assert _get_all()["detail"][0] == 200
+
+    clear_cache()
+    reads = _count_reads(monkeypatch)
+    for _ in range(5):
+        got = _get_all()
+        _assert_unavailable(got)
+        assert got["stations"] == (200, {"stations": []})
+    assert reads == [] and (svc._stations, *cached()) == ([], {}, {}, None)  # JSONL の解析は 1 回も始めない
+
+    master.write_text(text)
+    assert _get_all()["detail"][0] == 200 and which(env) == env.old  # 再起動なしで回復
+
+
+@pytest.mark.parametrize("year", ["2026", "2027", "both"])
+@pytest.mark.parametrize("content", [b"", b"\n\n"])
+def test_empty_hourly_is_unavailable_kept_out_of_cache_and_not_reread(env, monkeypatch, year, content):
+    env.switch(env.new)
+    svc.get_stations()
+    good = cached()
+    saved = {p: p.read_bytes() for p in env.t.live.glob(f"tide_hourly_{'*' if year == 'both' else year}.jsonl")}
+    gen = env.t.live / tg.GENERATION_FILE
+    saved[gen] = gen.read_bytes()
+    g = json.loads(saved[gen])
+    for p in saved:
+        if p != gen:
+            p.write_bytes(content)
+            g["files"][p.name]["bytes"] = len(content)
+    gen.write_text(json.dumps(g))  # 大きさの照合は通る状態にする
+
+    with pytest.raises(svc.TideLoadError):
+        svc.reload()
+    assert cached() == good and len(svc.get_hourly_data("TK", "2026-12-31")) == 24
+
+    clear_cache()
+    now = [1000.0]
+    monkeypatch.setattr(svc, "_RETRY_AFTER_S", 5.0)
+    monkeypatch.setattr(svc.time, "monotonic", lambda: now[0])
+    reads = _count_reads(monkeypatch)
+    svc.get_stations()
+    assert len(reads) == 1  # 毎時で失敗し、干満は読まない
+    got = [svc.get_tide_info(36.0, 139.0) for _ in range(20)] + [svc.get_hourly_data("TK", "2026-12-31")]
+    assert got == [{"available": False, "source": "jma"}] * 20 + [[]]
+    assert len(reads) == 1 and cached() == ({}, {}, None)
+    assert [s["has_data"] for s in svc.get_stations()] == [False, False]
+
+    for p, b in saved.items():
+        p.write_bytes(b)
+    now[0] += 5.1
+    svc.get_stations()
+    assert which(env) == env.new  # 同じ directory のまま直しても、待機後に再起動なしで回復

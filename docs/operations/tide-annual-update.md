@@ -84,8 +84,8 @@ candidate_sums() {  # 作業領域にある候補を、公開時の file 名で�
   for y in "$@"; do ( cd "data_lake/validated/japan/tide/jma/$y" &&
     sha256sum "tide_hourly_$y.jsonl" "tide_extremes_$y.jsonl" manifest.json validation_report.json |
     sed -E "s/(manifest|validation_report)\.json/\1_$y.json/" ); done | sort -k2; }
-result_sums() {  # 公開 CLI の出力 JSON に書かれた候補の全 file
-  python3 -c 'import json,sys; [print(v["sha256"]+"  "+n) for n,v in json.load(open(sys.argv[1]))["files"].items()]' "$1" | sort -k2; }
+result_sums() {  # 公開 CLI の出力 JSON に書かれた全 file（publish なら候補、status なら公開中）
+  python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); [print(v["sha256"]+"  "+n) for n,v in d.get("files", d.get("live_files")).items()]' "$1" | sort -k2; }
 same() { diff "$1" "$2" && echo "MATCH $(($(wc -l < "$1"))) files"; }   # 違いがあれば表示して失敗する
 wait_up() { for i in $(seq 300); do curl -fsS -m 2 "$BASE/health" >/dev/null 2>&1 && { echo "UP ${i}"; return 0; }; sleep 1; done; echo "NOT UP"; return 1; }
 running_jobs() {  # 実行中・待機中の管理 job。1 行も出なければ無し
@@ -102,6 +102,13 @@ code_matches() {  # 稼働中 container が読んでいる code が APPROVED と
   python3 -c 'import sys; sys.exit(sys.argv[1] <= sys.argv[2])' \
     "$(docker inspect -f '{{.State.StartedAt}}' "$(dc ps -q "$1")")" "$(cat "$WORK/deployed_at")" &&
   echo "CODE MATCH $1"; }
+tide_day() {  # 公開 API が返す 1 地点・1 日分を 1 行で表示する: 地点 日付 毎時の件数 満潮 干潮
+  curl -fsS "$BASE/api/tide/hourly?station=$1&date=$2" | python3 -c 'import json,sys
+d=json.load(sys.stdin); f=lambda k: " ".join(t["time"][11:16]+"/"+str(t["tide_cm"]) for t in (d["extremes"] or {}).get(k, []))
+print(d["station"], d["date"], len(d["records"]), "満潮", f("high_tides"), "干潮", f("low_tides"))'; }
+public_process() { docker inspect -f '{{.Id}} {{.State.Status}} {{.State.StartedAt}} restarts={{.RestartCount}}' "$(dc ps -aq backend-public)"; }
+same_process() {  # 工程 4 でウォームアップした公開バックエンドが、止まらずに動き続けていること
+  public_process | diff "$WORK/public_process" - && echo "SAME PROCESS"; }
 tide() {  # 公開 CLI。潮位領域の所有者と同じ uid で実行する（違う uid では CLI が中止する）
   dc run --rm --no-deps -T --user "$TIDE_UID" --entrypoint python3 backend-operator /scripts/publish/publish_tide_generation.py "$@"; }
 ```
@@ -173,7 +180,21 @@ docker inspect -f '{{.Image}} {{.State.StartedAt}}{{range .Mounts}}{{println}}{{
 - **成功**: `git diff --stat` が空（image の再 build や構成変更が不要）、`HEAD = APPROVED`、`UP`、`CODE MATCH backend-public`。`/app` が、確認した repository の `backend` から mount されている。
 - **中止**: `git diff --stat` に何か出る（別の反映計画が要る）、`HEAD` が違う、code が一致しない。
 - 公開より先に `backend-public` を再起動するのは、世代の混在を防ぐ読み込み処理を先に動かすため。この順序を入れ替えない。
-- 起動しない場合は `git checkout --detach "$(cat "$WORK/code_before")"` と再起動で公開側だけを戻せる。潮位データはまだ変わっていない。**管理バックエンドは停止したままにする。**
+
+続けてウォームアップする。公開側は最初の要求で潮位を読み込むので、ここで移行前の世代を読み込ませておく。
+
+```bash
+# block: 4-warmup
+printf '%s\n' 'TK 2026-12-31 24 満潮 10:00/166 干潮 04:00/74 17:00/80' 'QS 2026-12-31 24 満潮 10:00/160 干潮 03:00/74 17:00/79' > "$WORK/warmup_expected"
+for s in TK QS; do tide_day "$s" 2026-12-31; done > "$WORK/warmup"
+diff "$WORK/warmup_expected" "$WORK/warmup" && public_process > "$WORK/public_process" && echo "WARMUP OK"; cat "$WORK/public_process"
+```
+
+- **成功**: `WARMUP OK`。移行前の 2026 年の値（工程 3 で記録と一致したもの）が返った。潮位 API はデータを読めないときも HTTP 200 を返すので、200 だけでは成功としない。
+- **中止**: 値が違う、件数が 24 でない、応答しない。公開へ進まない。
+- **これは補助の対策で、候補の固定を保証しない。** 防ぐのは、工程 8 の照合より前に来た要求が未照合の世代を読み込むことだけ。`backend-public` が再起動すれば効果は消える。候補の固定は、工程 2 の停止・確認、工程 5 の変更禁止、工程 6〜8 の全件照合で守る。
+- **ここから工程 8 の照合が終わるまで、`backend-public` を再起動しない。** 異常終了・再起動したときは作業を中断し、[公開バックエンドが止まったとき](#公開バックエンドが止まったとき工程-48)へ進む。
+- `backend-public` が起動しない場合は `git checkout --detach "$(cat "$WORK/code_before")"` と再起動で公開側だけを戻せる。潮位データはまだ変わっていない。**管理バックエンドは停止したままにする。**
 
 ### 5. 候補の準備
 
@@ -188,7 +209,11 @@ candidate_sums 2026 2027 > "$WORK/candidate.sha256"; same "$CANDIDATE" "$WORK/ca
 ```
 
 - **成功**: 2 年とも `OK`、`MATCH 8 files`。
-- **ここから工程 8 まで、候補を変更しない。** 管理バックエンドが停止していること、取得・整形・検証の script を誰も実行しないことが条件。保証できなければ公開しない。
+- **ここから工程 8 まで、候補を変更しない。** 次の全部が条件。1 つでも保証できなければ公開しない。
+  - 管理側の 2 service が停止したまま（`dc up` や `--profile operator` での起動をしない）。
+  - 実行中・待機中の管理 job が無い。
+  - host の定期処理（crontab、systemd timer）に、潮位・dataset の更新が無い。
+  - 取得・整形・検証の script の実行、候補の転送・編集を誰もしない。
 
 ### 6. Dry-run と候補の全件照合
 
@@ -217,11 +242,12 @@ result_sums "$WORK/dry_run.json" > "$WORK/dry_run.sha256"; same "$CANDIDATE" "$W
 
 ```bash
 # block: 7
-candidate_sums 2026 2027 > "$WORK/candidate_again.sha256"; same "$CANDIDATE" "$WORK/candidate_again.sha256" &&
+candidate_sums 2026 2027 > "$WORK/candidate_again.sha256"; same "$CANDIDATE" "$WORK/candidate_again.sha256" && same_process &&
   tide publish "${PUB[@]}" > "$WORK/publish.json"; grep -E '"(result|generation_id|previous_generation)"' "$WORK/publish.json"
 ```
 
-- **成功**: 直前の照合が `MATCH 8 files`、結果が `PUBLISHED`。`previous_generation` は切り戻しに使う。
+- **成功**: 直前の照合が `MATCH 8 files` と `SAME PROCESS`、結果が `PUBLISHED`。`previous_generation` は切り戻しに使う。
+- **中止**: `SAME PROCESS` が出ない（公開は実行されない）。[公開バックエンドが止まったとき](#公開バックエンドが止まったとき工程-48)へ進む。
 - **中止**: `FAIL`。`tide status` で公開中の世代を確認する。切り替え前の失敗なら旧世代のまま。`live_years` が 2 年分なら切り替えは済んでいるので、工程 8 の照合で判断する。
 
 ### 8. 公開後の全件照合
@@ -230,9 +256,11 @@ candidate_sums 2026 2027 > "$WORK/candidate_again.sha256"; same "$CANDIDATE" "$W
 # block: 8
 live_sums > "$WORK/after.sha256"; same "$CANDIDATE" "$WORK/after.sha256"
 result_sums "$WORK/publish.json" > "$WORK/publish.sha256"; same "$CANDIDATE" "$WORK/publish.sha256"
+same_process
 ```
 
-- **成功**: 2 つとも `MATCH 8 files`。
+- **成功**: 2 つとも `MATCH 8 files` で、`SAME PROCESS`。
+- **中断**: `SAME PROCESS` が出ない。照合の前に未照合の世代を読み込んだ可能性がある。[公開バックエンドが止まったとき](#公開バックエンドが止まったとき工程-48)へ進む。
 - **切り戻し**: 違いがある。`backend-public` を再起動する前に切り戻す。
 
 ### 9. 再起動とウォームアップ
@@ -251,9 +279,7 @@ curl -fsS -o /dev/null -w 'warmup %{http_code} %{time_total}s\n' "$BASE/api/tide
 ```bash
 # block: 10
 for s in TK QS; do for d in 2026-12-31 2027-01-01; do
-  curl -fsS "$BASE/api/tide/hourly?station=$s&date=$d" | python3 -c 'import json,sys
-d=json.load(sys.stdin); f=lambda k: " ".join(t["time"][11:16]+"/"+str(t["tide_cm"]) for t in d["extremes"][k])
-print(d["station"], d["date"], len(d["records"]), "満潮", f("high_tides"), "干潮", f("low_tides"))'
+  tide_day "$s" "$d"
 done; done
 docker stats --no-stream
 ```
@@ -289,6 +315,28 @@ running_jobs
 - 判定だけを呼び出す確認で、反映は実行しない。管理画面の「反映」「戻す」は押さない。
 - 10〜30 分後にメモリと swap をもう一度確認し、増え続けていなければ完了。`"$WORK"` は OWNER の確認まで残す。
 
+## 公開バックエンドが止まったとき（工程 4〜8）
+
+ウォームアップから工程 8 の照合が終わるまでの間に `backend-public` が異常終了・再起動したら、**次の工程へ進まず**、公開中の世代と候補を確認する。`backend-public` が止まっていても実行できる。
+
+```bash
+# block: interrupted
+public_process; dc logs --tail 50 backend-public
+tide status > "$WORK/status.json"; result_sums "$WORK/status.json" > "$WORK/live_now.sha256"
+echo "公開中 = 移行前?"; same "$WORK/before.sha256" "$WORK/live_now.sha256"
+echo "公開中 = 承認済み候補?"; same "$CANDIDATE" "$WORK/live_now.sha256"
+candidate_sums 2026 2027 > "$WORK/candidate_now.sha256"; echo "作業領域 = 承認済み候補?"; same "$CANDIDATE" "$WORK/candidate_now.sha256"
+```
+
+| 公開中の世代 | 次にすること |
+|---|---|
+| 移行前と一致 | まだ公開されていない。停止の原因が分かり、起動が安定してから、工程 4 のウォームアップをやり直し、工程 5 から進める |
+| 承認済み候補と一致 | 公開は済み、内容も正しい。停止の原因が分かり、起動が安定してから、工程 8 の 2 つの照合を確認して工程 9 へ進む（`SAME PROCESS` は出ないままでよい） |
+| どちらとも違う | [切り戻し](#切り戻し)を行う。未照合の内容を返している可能性があるため、切り戻し後の再起動まで続ける。`publish.json` が無ければ、戻す世代は `status.json` の `retained` で確認する |
+
+- 作業領域が承認済み候補と違うときは、候補の固定が崩れている。誰が変えたか分かるまで公開しない。既に公開していたら、公開中の世代の照合結果で判断する。
+- 停止の原因が分からない、または OOM なら、公開を続けず OWNER に報告する。
+
 ## 切り戻し
 
 ```bash
@@ -314,7 +362,7 @@ curl -fsS "$BASE/api/tide/hourly?station=TK&date=2026-12-31"; echo
 | 0 | `CANDIDATE` は今回承認された候補一覧。`BASELINE` は前回公開時の承認済み一覧（全行） |
 | 1 | 確認用 API の日付を `<旧年>-12-31` にする。`tide status` も使える |
 | 3 | 照合は公開中の全 file で行う: `same "$BASELINE" "$WORK/before.sha256"` |
-| 4 | 今回の commit に製品 code の変更が無ければ、`dc restart backend-public` を省き、再起動は工程 9 の 1 回だけにできる。その場合も `HEAD = APPROVED` と内容の一致は確認する（`code_matches` の起動時刻の判定だけが失敗する） |
+| 4 | 今回の commit に製品 code の変更が無ければ、`dc restart backend-public` を省き、再起動は工程 9 の 1 回だけにできる。その場合も `HEAD = APPROVED` と内容の一致は確認する（`code_matches` の起動時刻の判定だけが失敗する）。**ウォームアップは再起動を省いても必ず行う。** `warmup_expected` は、前回公開時に承認された `<旧年>-12-31` の値にする |
 | 5 | 転送するのは `<新年>` だけ。`candidate_sums <新年>` を、候補一覧の `<新年>` の 4 行と照合する |
 | 6 | `PUB=(--years <旧年>,<新年>)`。`--expect-sha256` と `--replace-year` は付けない。照合は候補一覧の全件で行う |
 | 7 | 直前の照合も `<新年>` の 4 行で行う |

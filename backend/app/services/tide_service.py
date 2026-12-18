@@ -69,7 +69,24 @@ def _load_stations() -> list[dict]:
         logger.warning("tide: station_master not found: %s", _STATION_MASTER)
         return []
     with station_master.open(encoding="utf-8") as f:
-        return json.load(f)
+        stations = json.load(f)
+    if not isinstance(stations, list) or not all(map(_is_station, stations)):
+        raise TideLoadError("station_master の構造が不正（station_code / lat / lon を持つ地点の配列ではない）")
+    return stations
+
+
+def _is_station(s) -> bool:
+    return (isinstance(s, dict) and isinstance(s.get("station_code"), str) and s["station_code"] != ""
+            and type(s.get("lat")) in (int, float) and -90 <= s["lat"] <= 90
+            and type(s.get("lon")) in (int, float) and -180 <= s["lon"] <= 180)
+
+
+def _stations_or_empty() -> list[dict]:
+    """読み込み失敗時の応答用。station_master 自体が失敗の原因でも例外を出さない。"""
+    try:
+        return _load_stations()
+    except Exception:
+        return []
 
 
 def _open_generation() -> tuple[tuple, dict[str, dict]]:
@@ -135,14 +152,18 @@ def _close(files: dict[str, dict]) -> None:
 
 
 def _read_index(files: dict, sort_key: str) -> dict[str, list[dict]]:
-    """JSONL を地点別に読む。壊れた行は例外にする（欠けたまま正常な cache にしない）。"""
+    """JSONL を地点別に読む。壊れた行・1 件も無い年度は例外にする（欠けたまま正常な cache にしない）。"""
     index: dict[str, list[dict]] = {}
-    for f in files.values():
+    for year, f in files.items():
+        empty = True
         for line in f:
             line = line.strip()
             if line:
                 rec = json.loads(line)
                 index.setdefault(rec["station"], []).append(rec)
+                empty = False
+        if empty:
+            raise TideLoadError(f"{year} 年の JSONL が空")
     return {k: sorted(v, key=lambda r: r[sort_key]) for k, v in index.items()}
 
 
@@ -186,7 +207,7 @@ def _view() -> _View:
                     _load_runtime()
                 except Exception as exc:
                     logger.warning("tide runtime load failed: %s: %s", type(exc).__name__, exc)
-                    return _View(_stations or _load_stations(), {}, {}, None)  # 「データなし」で応答し、cache には残さない
+                    return _View(_stations or _stations_or_empty(), {}, {}, None)  # 「データなし」で応答し、cache には残さない
     with _cache_lock:
         return _View(_stations, _hourly_index, _extremes_index, _loaded_year)
 
