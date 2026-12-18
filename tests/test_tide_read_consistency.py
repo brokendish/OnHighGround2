@@ -18,6 +18,7 @@ from datetime import datetime
 from pathlib import Path
 
 import pytest
+from fastapi import HTTPException
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_tide_annual_update import _edit, _swap_double, build_year, prepared  # noqa: E402,F401
@@ -373,19 +374,15 @@ _BAD_MASTERS = {
 
 
 def _get_all():
-    """全 API を実 router 経由で呼ぶ。未処理例外があればここで送出される。"""
-    from fastapi import FastAPI
-    from fastapi.testclient import TestClient
-    app = FastAPI()
-    app.include_router(tide.router)
-    app.include_router(live_tide.router)
-    http = TestClient(app)
+    """全 API の (status, 応答)。HTTPException 以外の例外は受けない（HTTP では 500 になる）。"""
     got = {}
-    for k, url in (("current", "/api/tide/current?lat=36&lon=139"), ("stations", "/api/tide/stations"),
-                   ("hourly", "/api/tide/hourly?station=TK&date=2026-12-31"),
-                   ("live", "/api/live/tide/stations"), ("detail", "/api/live/tide/stations/TK")):
-        r = http.get(url)
-        got[k] = (r.status_code, r.json())
+    for k, call in (("current", lambda: tide.get_tide_current(36.0, 139.0)), ("stations", tide.tide_stations),
+                    ("hourly", lambda: tide.tide_hourly("TK", "2026-12-31")),
+                    ("live", live_tide.live_tide_stations), ("detail", lambda: live_tide.live_tide_station_detail("TK"))):
+        try:
+            got[k] = (200, asyncio.run(call()))
+        except HTTPException as exc:
+            got[k] = (exc.status_code, exc.detail)
     return got
 
 
