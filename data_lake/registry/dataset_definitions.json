@@ -1424,7 +1424,7 @@
     "layer_type": "tide",
     "display_name": "潮位表（気象庁・全国・2026年）",
     "description": "気象庁公式潮位表テキストデータ（2026年・全国観測地点）。各地点の毎時潮位と干満時刻を収録。\nDL元: https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/{code}.txt\nDL先: data_lake/raw/japan/tide/jma/2026/h{code}.txt",
-    "hint_text": "【データ取得元】気象庁 潮位表（https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/）\n【ダウンロードURL】https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/{code}.txt\n【保存先】data_lake/raw/japan/tide/jma/2026/h{code}.txt\n「公式サイトから取得」ボタンで全国地点を一括DL→整形→検証→反映まで自動実行します。",
+    "hint_text": "【データ取得元】気象庁 潮位表（https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/）\n【ダウンロードURL】https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/{code}.txt\n【保存先】data_lake/raw/japan/tide/jma/2026/h{code}.txt\n「公式サイトから取得」ボタンで全国地点を一括DL→整形→検証まで自動実行します。反映は複数年度の一括公開のため管理画面からは行えません（operator が scripts/publish/publish_tide_generation.py で公開）。",
     "impact_scope": "全国潮位情報・満潮干潮時刻表示",
     "accepted_input_modes": [
       "fetch_official"
@@ -1441,7 +1441,7 @@
     "normalized_storage_path": "data_lake/normalized/japan/tide/jma/2026",
     "validated_storage_path": "data_lake/validated/japan/tide/jma/2026",
     "runtime_path": "data_runtime/backend/tide/jma",
-    "deploy_mode": "replace_dir",
+    "deploy_mode": "annual_generation",
     "transformer_name": "normalize_tide_jma",
     "validator_name": "validate_tide_jma",
     "downloader_name": "download_tide_jma",
@@ -1449,7 +1449,41 @@
     "extra_attrs": {
       "year": "2026"
     },
-    "auto_deploy": true
+    "auto_deploy": false
+  },
+  {
+    "dataset_id": "TIDE-JMA-JAPAN-2027-001",
+    "region": "japan",
+    "category": "tide",
+    "layer_type": "tide",
+    "display_name": "潮位表（気象庁・全国・2027年）",
+    "description": "気象庁公式潮位表テキストデータ（2027年・全国観測地点）。各地点の毎時潮位と干満時刻を収録。\nDL元: https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/{code}.txt\nDL先: data_lake/raw/japan/tide/jma/2027/h{code}.txt",
+    "hint_text": "【データ取得元】気象庁 潮位表（https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/）\n【ダウンロードURL】https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/{code}.txt\n【保存先】data_lake/raw/japan/tide/jma/2027/h{code}.txt\n「公式サイトから取得」ボタンで全国地点を一括DL→整形→検証まで自動実行します。反映は複数年度の一括公開のため管理画面からは行えません（operator が scripts/publish/publish_tide_generation.py で公開）。",
+    "impact_scope": "全国潮位情報・満潮干潮時刻表示",
+    "accepted_input_modes": [
+      "fetch_official"
+    ],
+    "accepted_extensions": [],
+    "max_browser_upload_mb": 0,
+    "requires_normalize": true,
+    "requires_validation": true,
+    "requires_deploy": true,
+    "requires_osrm_rebuild": false,
+    "source_url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/",
+    "official_source_url": null,
+    "raw_storage_path": "data_lake/raw/japan/tide/jma/2027",
+    "normalized_storage_path": "data_lake/normalized/japan/tide/jma/2027",
+    "validated_storage_path": "data_lake/validated/japan/tide/jma/2027",
+    "runtime_path": "data_runtime/backend/tide/jma",
+    "deploy_mode": "annual_generation",
+    "transformer_name": "normalize_tide_jma",
+    "validator_name": "validate_tide_jma",
+    "downloader_name": "download_tide_jma",
+    "normalized_output_dir": true,
+    "extra_attrs": {
+      "year": "2027"
+    },
+    "auto_deploy": false
   },
   {
     "dataset_id": "RAILWAY-PMTILES-JAPAN-001",

@@ -6,7 +6,7 @@ raw ディレクトリ (h{code}.txt) を読み込み、
 
 生成ファイル:
     tide_hourly_{year}.jsonl   — 毎時潮位レコード
-    tide_extremes_{year}.jsonl — 日別満潮・干潮レコード
+    tide_extremes_{year}.jsonl — 日別満潮・干潮レコード（原典の満潮・干潮欄の時刻・潮位）
 
 使用方法 (pipeline_service から呼び出す):
     python3 scripts/normalize/normalize_tide_jma.py \
@@ -17,7 +17,6 @@ import argparse
 import json
 import logging
 import sys
-from collections import defaultdict
 from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
 from typing import Optional
@@ -30,6 +29,10 @@ TIDE_FORMAT = {
     "hourly_count": 24,
     "date_start": 72,
     "station_start": 78,
+    # 地点記号の後ろ: (時分 4 桁 + 潮位 3 桁) × 満潮 4 組、続いて干潮 4 組。該当なしは 9999999
+    "extremes_start": 80,
+    "extreme_width": 7,
+    "extreme_slots": 4,
 }
 
 _MISSING_VALUE = 999
@@ -119,37 +122,45 @@ def iter_hourly(station_code: str, text: str, *, log_errors: bool = False) -> li
     return records
 
 
-def find_extremes(station_code: str, hourly: list[dict]) -> list[dict]:
-    by_date: dict[str, list[dict]] = defaultdict(list)
-    for rec in hourly:
-        by_date[rec["datetime"][:10]].append(rec)
+def _parse_extreme_slots(line: str, start: int, day: date) -> list[dict]:
+    out: list[dict] = []
+    width = TIDE_FORMAT["extreme_width"]
+    for i in range(TIDE_FORMAT["extreme_slots"]):
+        field = line[start + i * width : start + (i + 1) * width]
+        if len(field) < width:
+            raise TideFormatError(f"short extreme field date={day} slot={i}")
+        if field[:4] == "9999":
+            continue
+        try:
+            hh, mm, cm = int(field[0:2]), int(field[2:4]), int(field[4:7])
+            dt = datetime(day.year, day.month, day.day, hh, mm, tzinfo=_JST)
+        except ValueError:
+            raise TideFormatError(f"invalid extreme field date={day} value={field!r}") from None
+        if cm == _MISSING_VALUE:
+            raise TideFormatError(f"extreme time without level date={day} value={field!r}")
+        out.append({"time": dt.isoformat(), "tide_cm": cm})
+    return sorted(out, key=lambda t: t["time"])
 
+
+def iter_extremes(station_code: str, text: str) -> list[dict]:
+    """原典の満潮・干潮欄をそのまま日別レコードにする（毎時潮位からの推定はしない）。
+
+    毎時値からの推定では時刻が正時に丸まり、0 時・23 時台の満干潮が落ちるため使わない。
+    """
+    start = TIDE_FORMAT["extremes_start"]
+    low_start = start + TIDE_FORMAT["extreme_width"] * TIDE_FORMAT["extreme_slots"]
     result = []
-    for day_str in sorted(by_date):
-        day_recs = by_date[day_str]
-        valid = [(i, r) for i, r in enumerate(day_recs) if r["tide_cm"] is not None]
-
-        highs: list[dict] = []
-        lows: list[dict] = []
-
-        for idx, (i, rec) in enumerate(valid):
-            cm = rec["tide_cm"]
-            prev_cm = valid[idx - 1][1]["tide_cm"] if idx > 0 else None
-            next_cm = valid[idx + 1][1]["tide_cm"] if idx < len(valid) - 1 else None
-
-            if prev_cm is not None and next_cm is not None:
-                if cm >= prev_cm and cm >= next_cm:
-                    highs.append({"time": rec["datetime"], "tide_cm": cm})
-                elif cm <= prev_cm and cm <= next_cm:
-                    lows.append({"time": rec["datetime"], "tide_cm": cm})
-
+    for raw_line in text.splitlines():
+        line = raw_line.rstrip()
+        if not line:
+            continue
+        day, _values = _parse_line(line, strict=True)
         result.append({
             "station": station_code,
-            "date": day_str,
-            "high_tides": highs,
-            "low_tides": lows,
+            "date": day.isoformat(),
+            "high_tides": _parse_extreme_slots(line, start, day),
+            "low_tides": _parse_extreme_slots(line, low_start, day),
         })
-
     return result
 
 
@@ -273,7 +284,7 @@ def main() -> None:
             hourly_count += len(hourly)
 
             try:
-                extremes = find_extremes(code, hourly)
+                extremes = iter_extremes(code, text)
             except Exception as e:
                 logger.error("extremes error station=%s: %s", code, e)
                 error_count += 1

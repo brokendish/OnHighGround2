@@ -47,6 +47,7 @@ from app.services.flood_routing_contract import (
 )
 from app.services import admin_atomic_publish as aap
 from app.services import source_group
+from app.services import tide_generation
 from app.services.acquisition_history import (
     AcquisitionMethod,
     AcquisitionRecord,
@@ -1156,6 +1157,15 @@ async def run_deploy(
                progress_message="現在のデータをバックアップ中...")
     jm.log(job, f"=== deploy start: {defn.dataset_id} ===")
 
+    if tide_generation.blocks_flat_publish(defn, _PROJECT_ROOT):
+        # 潮位表: 年度別 dataset が同じ directory を共有する。directory ごと置き換えると他年度が消えるため、
+        # registry の deploy_mode / auto_deploy の値に関係なくここで止める（runtime には触れない）。
+        state.deploy_status = DeployStatus.failed
+        ss.save(state)
+        _fail(job, jm, tide_generation.BLOCK_CODE,
+              tide_generation.BLOCK_USER_MESSAGE, tide_generation.BLOCK_ACTION_MESSAGE)
+        return
+
     if defn.layer_type in aap.ATOMIC_PUBLISH_UNSUPPORTED_LAYER_TYPES:
         # tsunami: atomic publish 未統合。flat copy だけで「反映完了」にしない（current に入らないため）。
         state.deploy_status = DeployStatus.failed
@@ -1809,6 +1819,11 @@ async def run_rollback(
         _fail(job, jm, "ROLLBACK_ATOMIC_PUBLISH_MANAGED",
               "このデータは実行環境の version 単位で管理されているため、ここからは戻せません。",
               "operator が scripts/publish/rollback_runtime.sh <version-id> で version（と tile mirror）を戻してください。")
+        return
+
+    if tide_generation.blocks_flat_publish(defn, _PROJECT_ROOT):
+        _fail(job, jm, tide_generation.BLOCK_CODE,
+              tide_generation.BLOCK_USER_MESSAGE, tide_generation.BLOCK_ACTION_MESSAGE)
         return
 
     if not state.backup_path:

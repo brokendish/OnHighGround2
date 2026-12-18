@@ -57,6 +57,7 @@ from app.services import pipeline_service
 from app.services import admin_atomic_publish as aap
 from app.services import dataset_runtime_reconcile as drr
 from app.services import source_group
+from app.services import tide_generation
 
 logger = logging.getLogger(__name__)
 
@@ -132,6 +133,10 @@ _ERROR_MESSAGES: Dict[str, Dict[str, str]] = {
     "ROLLBACK_ATOMIC_PUBLISH_MANAGED": {
         "user_message": "このデータは実行環境の version 単位で管理されているため、ここからは戻せません。",
         "action_message": "operator が scripts/publish/rollback_runtime.sh <version-id> で version（と tile mirror）を戻してください。",
+    },
+    tide_generation.BLOCK_CODE: {
+        "user_message": tide_generation.BLOCK_USER_MESSAGE,
+        "action_message": tide_generation.BLOCK_ACTION_MESSAGE,
     },
     "ROLLBACK_NOT_AVAILABLE": {
         "user_message": "戻せるバックアップがありません。",
@@ -709,6 +714,9 @@ async def deploy_dataset(
     if jm.has_running_job(dataset_id):
         return _error_response("DEPLOY_BLOCKED_RUNNING_JOB")
 
+    if tide_generation.blocks_flat_publish(defn, _PROJECT_ROOT):
+        return _error_response(tide_generation.BLOCK_CODE)
+
     if not state.is_deployable:
         # 理由を特定
         if defn.requires_validation and state.validation_status != ValidationStatus.passed:
@@ -784,6 +792,9 @@ async def rollback_dataset(
 
     if defn.layer_type in aap.ATOMIC_PUBLISH_LAYER_TYPES | aap.ATOMIC_PUBLISH_UNSUPPORTED_LAYER_TYPES:
         return _error_response("ROLLBACK_ATOMIC_PUBLISH_MANAGED")
+
+    if tide_generation.blocks_flat_publish(defn, _PROJECT_ROOT):
+        return _error_response(tide_generation.BLOCK_CODE)
 
     if not state.backup_path:
         return _error_response("ROLLBACK_NOT_AVAILABLE")

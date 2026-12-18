@@ -332,6 +332,14 @@ class DatasetStateService:
                     state.current_runtime_path = str(published)
                 else:
                     state.deploy_status = DeployStatus.deployable
+            elif defn.deploy_mode == "annual_generation":
+                # 潮位表: 複数年度が同じ runtime_path を共有するため、対象年度の file の有無で判定する。
+                year = (defn.extra_attrs or {}).get("year")
+                if (runtime_path / f"tide_hourly_{year}.jsonl").exists():
+                    state.deploy_status = DeployStatus.deployed
+                    state.current_runtime_path = str(runtime_path)
+                else:
+                    state.deploy_status = DeployStatus.deployable
             elif defn.deploy_mode == "copy_file":
                 # copy_file モード: 同じ runtime_path を複数データセットが共有する場合があるため
                 # ディレクトリ存在だけでは deployed と判定しない。

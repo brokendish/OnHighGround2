@@ -37,6 +37,8 @@ DEFAULT_TESTS=(
     tests/test_tile_mirror_reconcile.py
     tests/test_tile_retirement.py
     tests/test_tile_path_migration.py
+    tests/test_tide_annual_update.py
+    tests/test_tide_generation_atomic.py
 )
 
 die() { echo "ERROR: $*" >&2; exit 2; }

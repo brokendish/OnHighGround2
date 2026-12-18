@@ -175,6 +175,7 @@ class DatasetDefinition(BaseModel):
 
     # "replace_dir": runtime_path ディレクトリ全体を差し替え（デフォルト）
     # "copy_file"  : runtime_path ディレクトリ内に単一ファイルをコピー（他ファイルを保持）
+    # "annual_generation": 潮位表。管理画面からは反映せず、publish_tide_generation.py が複数年度を一括で切り替える
     deploy_mode: str = "replace_dir"
 
     # レイヤータイプ（shelter / tsunami / flood / storm_surge / inland_flood / landslide / admin_boundary）

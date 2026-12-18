@@ -10,6 +10,11 @@ validation_report.json と検証済み JSONL を output-dir へ出力する。
     - 欠損率（20% 超でエラー）
     - station 存在確認（station_master.json との照合）
     - datetime 重複禁止
+    - 地点マスターの全地点が揃っていること
+    - 対象年の全日・全時刻が過不足なく揃っていること
+    - 満潮・干潮レコード（tide_extremes_{year}.jsonl）が全地点・全日に 1 件ずつあり、時刻・潮位が正しいこと
+
+検証済み JSONL の sha256 を manifest.json に記録する（公開時の照合に使う）。
 
 使用方法 (pipeline_service から呼び出す):
     python3 scripts/validate/validate_tide_jma.py \
@@ -18,11 +23,12 @@ validation_report.json と検証済み JSONL を output-dir へ出力する。
 """
 import argparse
 import calendar
+import hashlib
 import json
 import logging
 import shutil
 import sys
-from datetime import datetime, timezone, timedelta
+from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
 
 logging.basicConfig(
@@ -62,6 +68,44 @@ def _year_from_hourly_file(path: Path) -> str:
     stem = path.stem
     suffix = stem.removeprefix("tide_hourly_")
     return suffix if suffix.isdigit() and len(suffix) == 4 else "unknown"
+
+
+def _expected_dates(year: str) -> list[str]:
+    start = date(int(year), 1, 1)
+    days = 366 if calendar.isleap(int(year)) else 365
+    return [(start + timedelta(days=i)).isoformat() for i in range(days)]
+
+
+def _check_extremes(path: Path, year: str, stations: set[str]) -> list[str]:
+    """満潮・干潮ファイルの検証。問題の一覧を返す。"""
+    if not path.is_file():
+        return [f"missing extremes file: {path.name}"]
+    errors: list[str] = []
+    seen: set[tuple] = set()
+    with path.open(encoding="utf-8") as f:
+        for lineno, line in enumerate(f, 1):
+            if not line.strip():
+                continue
+            try:
+                rec = json.loads(line)
+                station, day = rec["station"], rec["date"]
+                for tide in rec["high_tides"] + rec["low_tides"]:
+                    dt = datetime.fromisoformat(tide["time"])
+                    if dt.date().isoformat() != day or dt.utcoffset() != _JST.utcoffset(None) \
+                            or type(tide["tide_cm"]) is not int:
+                        raise ValueError(f"bad tide {tide}")
+            except (ValueError, KeyError, TypeError, AttributeError) as e:
+                errors.append(f"invalid extremes line={lineno}: {e}")
+                continue
+            if (station, day) in seen:
+                errors.append(f"duplicate extremes station={station} date={day}")
+            seen.add((station, day))
+    expected = {(s, d) for s in stations for d in _expected_dates(year)}
+    for station, day in sorted(expected - seen)[:20]:
+        errors.append(f"missing extremes station={station} date={day}")
+    for station, day in sorted(seen - expected)[:20]:
+        errors.append(f"unexpected extremes station={station} date={day}")
+    return errors
 
 
 def validate(input_dir: Path, output_dir: Path) -> bool:
@@ -129,6 +173,9 @@ def validate(input_dir: Path, output_dir: Path) -> bool:
         for code in sorted(unknown):
             errors.append(f"missing tide station: {code}")
 
+    for code in sorted(valid_codes - seen_stations):
+        errors.append(f"station in master but not in data: {code}")
+
     # ── datetime 重複禁止 ────────────────────────────────────────────────────
     seen_dts: set[tuple] = set()
     for rec in records:
@@ -177,6 +224,21 @@ def validate(input_dir: Path, output_dir: Path) -> bool:
                     f"station={code} missing_rate={missing_rate:.1%} exceeds {_MAX_MISSING_RATE:.0%}"
                 )
 
+    # ── 全日・全時刻の過不足 / 満潮・干潮 ────────────────────────────────────
+    if year.isdigit():
+        grid = {f"{d}T{h:02d}:00:00+09:00" for d in _expected_dates(year) for h in range(_HOURS_PER_DAY)}
+        times: dict[str, set] = defaultdict(set)
+        for code, dt_str in seen_dts:
+            times[code].add(dt_str)
+        for code in sorted(times, key=str):
+            lacking, extra = grid - times[code], times[code] - grid
+            if lacking or extra:
+                errors.append(f"station={code} missing_hours={len(lacking)} unexpected_hours={len(extra)}"
+                              f" e.g. {sorted(map(str, lacking | extra))[:3]}")
+        errors.extend(_check_extremes(input_dir / f"tide_extremes_{year}.jsonl", year, seen_stations))
+    else:
+        errors.append("year is unknown")
+
     passed = len(errors) == 0
     _write_report(output_dir, year, passed, errors, warnings)
 
@@ -204,6 +266,8 @@ def validate(input_dir: Path, output_dir: Path) -> bool:
         "hourly_records": len(records),
         "missing_records": sum(1 for r in records if r.get("tide_cm") is None),
         "files": sorted(p.name for p in output_dir.glob("tide_*.jsonl")),
+        "sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                   for p in sorted(output_dir.glob("tide_*.jsonl"))},
     }
     manifest_path = output_dir / "manifest.json"
     with manifest_path.open("w", encoding="utf-8") as f:
