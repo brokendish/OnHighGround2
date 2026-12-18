@@ -32,7 +32,7 @@
 
 | 時点 | 進んでよい条件 |
 |---|---|
-| 工程 1（作業前） | MemAvailable 900 MiB 以上、swap 空き 600 MiB 以上、継続した swap 入出力なし |
+| 工程 1（作業前） | MemAvailable 900 MiB 以上、swap 空き 600 MiB 以上、`mem_gate` の 15 秒間の swap 入出力が 10 MiB 未満 |
 | 工程 4 の後 | MemAvailable 800 MiB 以上 |
 | 工程 9〜11 | MemAvailable 600 MiB 以上 |
 
@@ -40,7 +40,7 @@
 
 - MemAvailable 500 MiB 未満が 5 分続く。
 - swap 使用量が作業前より 200 MiB 以上増える。
-- swap 入出力が 1 分以上続く。
+- 60 秒間の swap-in と swap-out の合計が 10 MiB 以上の状態が、さらに 60 秒以上続く。量は `/proc/vmstat` の差分に実際の page の大きさを掛けて求める（2026-12-19 に OWNER が変更。以前は量を問わず 1 分続けば中止だった）。
 - memory PSI の some avg60 が 5% を超える。
 - OOM が発生する。
 - WordPress が異常、または 5 秒を超える応答が 2 回続く。
@@ -133,38 +133,49 @@ print(d["station"], d["date"], len(d["records"]), "満潮", f("high_tides"), "�
 public_process() { docker inspect -f '{{.Id}} {{.State.Status}} {{.State.StartedAt}} restarts={{.RestartCount}}' "$(dc ps -aq backend-public)"; }
 same_process() {  # 工程 4 でウォームアップした公開バックエンドが、止まらずに動き続けていること
   public_process | diff "$WORK/public_process" - && echo "SAME PROCESS"; }
-mem_now() {  # 空き swap空き swap使用（MiB）、swap 入出力の累計（page）、OOM の累計、PSI some avg60
+mem_now() {  # 空き swap空き swap使用（MiB）、swap 入出力の累計（page）、OOM の累計、PSI some avg60、swap-in・swap-out の累計（page）
   echo $(awk '/^MemAvailable/{a=$2} /^SwapTotal/{t=$2} /^SwapFree/{f=$2} END{printf "%d %d %d", a/1024, f/1024, (t-f)/1024}' "$PROC/meminfo") \
     $(awk '/^pswp(in|out) /{s+=$2} /^oom_kill /{o=$2} END{printf "%d %d", s, o}' "$PROC/vmstat") \
-    $(sed -nE 's/^some .*avg60=([0-9.]+).*/\1/p' "$PROC/pressure/memory"); }
+    $(sed -nE 's/^some .*avg60=([0-9.]+).*/\1/p' "$PROC/pressure/memory") \
+    $(awk '/^pswpin /{i=$2} /^pswpout /{o=$2} END{printf "%d %d", i, o}' "$PROC/vmstat"); }
+PAGE=$(getconf PAGESIZE); SWAP_LIMIT=$((10*1024*1024))   # swap 入出力の判定に使う page の大きさと、合計の基準（10 MiB）
+mib() { awk -v n="$1" -v p="$PAGE" 'BEGIN{printf "%.2f", n*p/1048576}'; }   # page 数を MiB で表示する
 mem_gate() {  # mem_gate <空きの下限> [swap 空きの下限]: 5 秒おきに 4 回見て、全部が条件を満たすときだけ成功
-  local a f u s o p prev="" moved=0 bad=0 i
+  local a f u s o p si so first="" bad=0 i
   for i in 1 2 3 4; do
-    read -r a f u s o p <<< "$(mem_now)"; echo "空き=$a swap空き=$f swap使用=$u PSI=$p"
+    read -r a f u s o p si so <<< "$(mem_now)"; echo "空き=$a swap空き=$f swap使用=$u PSI=$p"
     [ "$a" -ge "$1" ] && [ "$f" -ge "${2:-0}" ] && awk -v p="$p" 'BEGIN{exit !(p<=5)}' || bad=1
-    [ -n "$prev" ] && [ "$s" != "$prev" ] && moved=$((moved+1)); prev=$s
-    [ "$i" = 4 ] || sleep 5
+    first=${first:-$s}; [ "$i" = 4 ] || sleep 5
   done
-  [ "$bad" = 0 ] && [ "$moved" -lt 3 ] && echo "MEM GATE OK" || { echo "MEM GATE NG（swap 入出力 $moved/3 回）"; return 1; }; }
+  s=$((s-first)); [ $((s*PAGE)) -ge "$SWAP_LIMIT" ] && bad=1
+  [ "$bad" = 0 ] && echo "MEM GATE OK（swap 入出力 $(mib $s) MiB/15 秒）" || { echo "MEM GATE NG（swap 入出力 $(mib $s) MiB/15 秒）"; return 1; }; }
 mem_watch() {  # mem_watch <分>: 10 秒おきに監視する。MEM OK（0）/ MEM ABORT = 切り戻す（1）/ MEM HOLD = 完了としない（2）
-  local a f u s o p bu bo prev="" pt="" low="" io="" wp=0 ap=0 why="" min=999999 hist="" old end=$((SECONDS + $1*60)) x
+  local a f u s o p si so bu bo low="" io="" wp=0 ap=0 why="" min=999999 hist="" old end=$((SECONDS + $1*60)) x
+  local T=() I=() O=() wi wo wmax=0 pmax=0 umax=0 u0="" i0 o0 w h
   read -r x x bu x bo x < "$WORK/mem_base" || { echo "MEM ABORT: 作業前の記録が無い"; return 1; }
   while :; do
-    read -r a f u s o p <<< "$(mem_now)"; x=$SECONDS; [ "$a" -lt "$min" ] && min=$a
+    read -r a f u s o p si so <<< "$(mem_now)"; x=$SECONDS; [ "$a" -lt "$min" ] && min=$a
+    [ -n "$u0" ] || { u0=$u; i0=$si; o0=$so; }; [ "$u" -gt "$umax" ] && umax=$u; pmax=$(awk -v a="$p" -v b="$pmax" 'BEGIN{print (a>b)?a:b}')
     if [ "$a" -lt 500 ]; then low=${low:-$x}; [ $((x-low)) -ge 300 ] && why="空き 500 MiB 未満が 5 分継続"; else low=""; fi
-    if [ -n "$prev" ] && [ "$s" != "$prev" ]; then io=${io:-$pt}; [ $((x-io)) -ge 60 ] && why="swap 入出力が 1 分継続"; else io=""; fi
-    prev=$s; pt=$x; hist="$hist $a"; set -- $hist; [ $# -gt 7 ] && { shift; hist="$*"; }; old=$1
+    # 直近 60 秒の swap-in・swap-out。60 秒以上前の記録のうち最新のものとの差（開始から 60 秒までは開始時との差）
+    T+=("$x"); I+=("$si"); O+=("$so")
+    while [ ${#T[@]} -gt 1 ] && [ $((x-T[1])) -ge 60 ]; do T=("${T[@]:1}"); I=("${I[@]:1}"); O=("${O[@]:1}"); done
+    wi=$((si-I[0])); wo=$((so-O[0])); [ $((wi+wo)) -gt "$wmax" ] && wmax=$((wi+wo))
+    if [ $(((wi+wo)*PAGE)) -ge "$SWAP_LIMIT" ]; then io=${io:-$x}; [ $((x-io)) -ge 60 ] && why="60 秒の swap 入出力 10 MiB 以上が 60 秒継続（直近 $(mib $((wi+wo))) MiB）"; else io=""; fi
+    hist="$hist $a"; set -- $hist; [ $# -gt 7 ] && { shift; hist="$*"; }; old=$1
     [ $((old-a)) -ge 200 ] && why="空きが 1 分で $((old-a)) MiB 低下"
     [ "$a" -lt 300 ] && why="空き 300 MiB 未満"
     [ $((u-bu)) -ge 200 ] && why="swap 使用が作業前より $((u-bu)) MiB 増加"
     awk -v p="$p" 'BEGIN{exit !(p>5)}' && why="PSI some avg60 = $p"
     [ "$o" -gt "$bo" ] && why="OOM 発生"
-    [ "$(curl -s -o /dev/null -m 5 -w '%{http_code}' "$WP_URL")" = 200 ] && wp=0 || { wp=$((wp+1)); [ $wp -ge 2 ] && why="WordPress の異常または 5 秒超が 2 回継続"; }
-    curl -fsS -o /dev/null -m 5 "$BASE/health" 2>/dev/null && ap=0 || { ap=$((ap+1)); [ $ap -ge 2 ] && why="公開 API の異常が 2 回継続"; }
-    echo "$(date +%T) 空き=$a swap空き=$f swap使用=$u PSI=$p"
-    [ -n "$why" ] && { echo "MEM ABORT: $why"; return 1; }
+    w="$(curl -s -o /dev/null -m 5 -w '%{http_code}/%{time_total}' "$WP_URL")"; [ "${w%%/*}" = 200 ] && wp=0 || { wp=$((wp+1)); [ $wp -ge 2 ] && why="WordPress の異常または 5 秒超が 2 回継続"; }
+    curl -fsS -o /dev/null -m 5 "$BASE/health" 2>/dev/null && { ap=0; h=OK; } || { h=NG; ap=$((ap+1)); [ $ap -ge 2 ] && why="公開 API の異常が 2 回継続"; }
+    echo "$(date +%T) 空き=$a swap空き=$f swap使用=$u PSI=$p 60秒in=$(mib $wi) out=$(mib $wo) API=$h WP=$w"
+    [ -n "$why" ] && break
     [ "$x" -ge "$end" ] && break; sleep 10
   done
+  echo "集計: 空き最小=$min swap使用 $u0→$u（最大 $umax、作業前 $bu） swap-in=$(mib $((si-i0))) swap-out=$(mib $((so-o0))) 60秒合計の最大=$(mib $wmax) PSI最大=$pmax"
+  [ -n "$why" ] && { echo "MEM ABORT: $why"; return 1; }
   [ "$min" -ge 600 ] && echo "MEM OK（最小 $min MiB）" || { echo "MEM HOLD（最小 $min MiB、600 MiB 未満があった）"; return 2; }; }
 tide_only() {  # 潮位領域だけを見せた使い捨て container で、root として command を実行する（工程 3b 専用）
   docker run --rm --network none --read-only --user 0:0 --cap-drop ALL --cap-add CHOWN --cap-add DAC_READ_SEARCH --security-opt no-new-privileges \
@@ -488,8 +499,42 @@ running_jobs
 mem_watch 10
 ```
 
-- `MEM OK` なら、30 分後に `mem_watch 1` をもう一度行い、`MEM OK` で完了。`MEM HOLD` は完了としない。`MEM ABORT` なら管理側を `dc stop` してから切り戻す。
+- `MEM OK` なら、30 分後に `mem_watch 1` をもう一度行い、`MEM OK` で完了（`mem_watch 30` で続けて見てもよい）。`MEM HOLD` は完了としない。`MEM ABORT` なら管理側を `dc stop` してから切り戻す。
 - `"$WORK"` は OWNER の確認まで残す。
+
+## 退避した承認済み世代の再公開
+
+切り戻した後に、同じ世代をもう一度公開するときの手順。code・所有者・候補は変えず、世代の切り替えと再起動 1 回だけを行う。開始前の `WORK`、関数、変数（工程 0・1・6）を引き継ぎ、管理側は止めたままにする。
+
+```bash
+# block: r-check
+NEXT=<再公開する世代 ID>
+git rev-parse HEAD; dc ps -a --format '{{.Service}} {{.State}}'
+code_matches backend-public
+tide status > "$WORK/r_status.json"; grep '"generation_id"' "$WORK/r_status.json"
+live_sums > "$WORK/r_before.sha256"
+dc exec -T backend-public sh -c "cd /data_runtime/backend/tide/.jma_generations/$NEXT && sha256sum tide_*.jsonl manifest*.json validation_report*.json" | sort -k2 > "$WORK/r_next.sha256"
+same "$CANDIDATE" "$WORK/r_next.sha256"
+mem_gate 900 600 && mem_now > "$WORK/mem_base"; cat "$WORK/mem_base"
+```
+
+```bash
+# block: r-mem
+mem_watch 5
+```
+
+- **成功**: HEAD が承認 commit、`CODE MATCH`、`MATCH 8 files`、`MEM GATE OK`、`MEM OK`。管理側の 2 service が `exited`。1 つでも違えば公開しない。
+
+```bash
+# block: r-publish
+tide rollback --generation "$NEXT" > "$WORK/republish.json"; grep -E '"(result|generation_id|previous_generation)"' "$WORK/republish.json"
+live_sums > "$WORK/r_after.sha256"; same "$CANDIDATE" "$WORK/r_after.sha256"
+```
+
+- **成功**: `ROLLED_BACK`（切り替えの command の名前による表示）、`generation_id` が `NEXT`、`MATCH 8 files`。違いがあれば、再起動する前に `previous_generation` へ戻す。
+- 続けて工程 9（再起動とウォームアップ）と工程 10 の値の確認を行う。
+- **Stage A**: 管理側を止めたまま `mem_watch 30`。`MEM OK` のときだけ工程 11 で管理側を再開し、**Stage B** として `mem_watch 30` をもう一度行う。両方が `MEM OK` で完了。
+- `MEM ABORT` なら（管理側が動いていれば止めてから）[切り戻し](#切り戻し)を行う。`PREV` は `republish.json` の `previous_generation`、照合の基準は `r_before.sha256`。
 
 ## 公開バックエンドが止まったとき（工程 4〜8）
 
