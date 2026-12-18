@@ -1,0 +1,26 @@
+E       AssertionError: 世代が混在: hourly 2027=False extremes 2027=True
+E       AssertionError: 世代が混在: hourly 2027=False extremes 2027=False
+E       AssertionError: 世代が混在: hourly 2027=False extremes 2027=True
+E               AssertionError: 応答内で世代が混在: api=0 step=2
+E               AssertionError: 応答内で世代が混在: api=0 step=2
+E       Failed: DID NOT RAISE <class 'Exception'>
+E       Failed: DID NOT RAISE <class 'Exception'>
+E       Failed: DID NOT RAISE <class 'Exception'>
+E       Failed: DID NOT RAISE <class 'Exception'>
+E       AttributeError: module 'app.services.tide_service' has no attribute '_read_index'
+E           Failed: DID NOT RAISE <class 'Exception'>
+FAILED tests/test_tide_read_consistency.py::test_switch_before_every_filesystem_step[publish]
+FAILED tests/test_tide_read_consistency.py::test_switch_before_every_filesystem_step[rollback]
+FAILED tests/test_tide_read_consistency.py::test_switch_while_reading_lines[publish]
+FAILED tests/test_tide_read_consistency.py::test_switch_while_reading_lines[rollback]
+FAILED tests/test_tide_read_consistency.py::test_generation_deleted_while_loading
+FAILED tests/test_tide_read_consistency.py::test_concurrent_first_requests_load_once
+FAILED tests/test_tide_read_consistency.py::test_reload_at_every_step_of_a_response[old]
+FAILED tests/test_tide_read_consistency.py::test_reload_at_every_step_of_a_response[new]
+FAILED tests/test_tide_read_consistency.py::test_failed_load_is_never_cached_and_reload_keeps_the_good_cache[line]
+FAILED tests/test_tide_read_consistency.py::test_failed_load_is_never_cached_and_reload_keeps_the_good_cache[size]
+FAILED tests/test_tide_read_consistency.py::test_failed_load_is_never_cached_and_reload_keeps_the_good_cache[missing_extremes]
+FAILED tests/test_tide_read_consistency.py::test_failed_load_is_never_cached_and_reload_keeps_the_good_cache[no_directory]
+FAILED tests/test_tide_read_consistency.py::test_broken_generation_is_not_reread_on_every_request
+FAILED tests/test_tide_read_consistency.py::test_open_files_are_closed - Fail...
+14 failed, 2 passed in 7.37s

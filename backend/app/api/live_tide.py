@@ -13,6 +13,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, HTTPException
 
 from app.services.tide_service import (
+    consistent_read,
     get_stations,
     get_station_meta,
     has_station_data,
@@ -48,6 +49,11 @@ async def live_tide_stations() -> Dict[str, Any]:
 @router.get("/stations/{station_id}")
 async def live_tide_station_detail(station_id: str) -> Dict[str, Any]:
     """指定観測点の現在潮位・満干潮・時系列データを返す。"""
+    with consistent_read():  # 応答全体を同じ世代から組み立てる
+        return _station_detail(station_id)
+
+
+def _station_detail(station_id: str) -> Dict[str, Any]:
     # 観測点マスタ検索（モジュール関数経由で最新 _stations を参照）
     station_meta: Optional[dict] = get_station_meta(station_id)
     if station_meta is None:

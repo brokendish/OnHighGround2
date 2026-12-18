@@ -1,179 +1,342 @@
 # 潮位表の年次更新
 
-気象庁の潮位表は 1 年分ずつ公開される。年末年始は当年と翌年の両方が必要なため、公開中の潮位データは
-「年度一式」を 1 つの世代として扱い、まとめて切り替える。対象者は operator。本番での実行には OWNER の承認が要る。
+気象庁の潮位表は 1 年分ずつ公開される。年末年始は当年と翌年の両方が必要なため、公開中の潮位データは「年度一式」を 1 つの世代として扱い、まとめて切り替える。
+対象者は operator。本番での実行には OWNER の承認が要る。
+
+| やりたいこと | 使う節 |
+|---|---|
+| 次の年の候補を作る（開発機） | [候補の準備](#候補の準備開発機11〜12-月) |
+| 2027 年を初めて入れる（新しい公開 CLI も同時に入る） | [初回移行](#初回移行2026--2026--2027) |
+| 2028 年以降を追加する | [通常の年次更新](#通常の年次更新2028-年以降) |
+| 公開済みの年の誤りを直す | [公開済み年度の修正](#公開済み年度の修正) |
+| 終わった年を公開から外す | [旧年度を外す](#旧年度を外す1-月-2-日以降) |
+| 直前の状態へ戻す | [切り戻し](#切り戻し) |
 
 ## 仕組み
 
-| 場所 | 役割 |
+| 場所（container 内の path） | 役割 |
 |---|---|
-| `data_lake/{raw,normalized,validated}/japan/tide/jma/<年>/` | 年度ごとの作業領域。管理画面の取得・整形・検証はここまで |
-| `data_runtime/backend/tide/jma/` | 公開中の世代。`tide_service` が全年度の JSONL を読む |
-| `data_runtime/backend/tide/.jma_generations/<世代 ID>/` | 退避済みの世代（切り戻し先） |
+| `/data_lake/{raw,normalized,validated}/japan/tide/jma/<年>/` | 年度ごとの作業領域。管理画面の取得・整形・検証はここまで |
+| `/data_runtime/backend/tide/jma/` | 公開中の世代 |
+| `/data_runtime/backend/tide/.jma_generations/<世代 ID>/` | 退避済みの世代（切り戻し先） |
 
-- 管理画面・API の「反映」「戻す」は、潮位表では `TIDE_GENERATION_MANAGED` で拒否される。registry の `auto_deploy` / `deploy_mode` の値には依存しない。
-- 公開は `scripts/publish/publish_tide_generation.py` だけが行う。全年度を検証した候補と公開中の directory を 1 回の操作で入れ替えるため、データが無い時間はできない。失敗時は公開中の世代がそのまま残る。
-- 公開済みの年度は公開中の file をそのまま引き継ぐ。作業領域で取得し直しても、`--replace-year` を付けない限り公開内容は変わらない。
-- 公開 API はデータを process 内に保持する。**切り替え後に `backend-public` を再起動するまで、API は古い世代を返す。** 管理側 process の再読込では更新されない。
+- 公開は `scripts/publish/publish_tide_generation.py` だけが行う。検証済みの候補と公開中の directory を 1 回の操作で入れ替えるため、途中で止まっても旧世代か新世代のどちらか一式が残る。
+- 管理画面・API の「反映」「戻す」は、潮位表では `TIDE_GENERATION_MANAGED` で拒否される。**この拒否は隔離環境の test で確認するもので、本番で試してはならない。** 保護の無い code が動いていると、押した時点で公開中の年度が消える。
+- 公開済みの年度は公開中の file を引き継ぐ。作業領域を直しても、`--replace-year` を付けない限り公開内容は変わらない。
+- 公開 API は、1 回の読み込みを必ず 1 つの世代だけで行う。公開・切り戻しと読み込みが重なっても世代は混ざらないので、**切り替えのために `backend-public` を止める必要はない**。ただし読み込んだ世代を process 内に保持するため、新しい世代を返すには切り替え後の再起動が要る。
+- **無停止ではない。** 再起動のたびに、起動が終わるまで全 API が応答しない（ローカル実測で約 35〜40 秒。本番は未計測）。初回移行は 2 回、それ以外は 1 回再起動する。
 
-以下では `<旧年>` = 公開中の年、`<新年>` = 追加する年とする。コマンドは repository の root で実行する。
-
-```bash
-tide() {  # data_runtime/backend/tide の所有者と同じ uid で実行する（違う uid では CLI が中止する）
-  docker compose --profile operator run --rm --no-deps -T --user "$TIDE_UID" \
-    --entrypoint python3 backend-operator /scripts/publish/publish_tide_generation.py "$@"
-}
-TIDE_UID="$(stat -c '%u:%g' data_runtime/backend/tide)"   # data_runtime が named volume の環境では 10002:10002
-```
-
-## 準備（開発機、11〜12 月）
+## 候補の準備（開発機、11〜12 月）
 
 1. 気象庁の地点一覧 `https://www.data.jma.go.jp/kaiyou/db/tide/suisan/station<年>.php` で地点の増減を確認する。
-2. `data_lake/registry/dataset_definitions.json` の前年の定義を複製し、年をすべて `<新年>` に変える。
+2. `data_lake/registry/dataset_definitions.json` の前年の定義を複製し、年をすべて新しい年に変える。
 3. 取得・整形・検証を行う。
 
 ```bash
-Y=<新年>; D=japan/tide/jma/$Y
+Y=<新しい年>; D=japan/tide/jma/$Y
 python3 scripts/download/download_tide_jma.py   --raw-dir data_lake/raw/$D --year $Y
 python3 scripts/normalize/normalize_tide_jma.py --input data_lake/raw/$D --output-dir data_lake/normalized/$D
 python3 scripts/validate/validate_tide_jma.py   --input-dir data_lake/normalized/$D --output-dir data_lake/validated/$D
 ```
 
 - **成功**: 3 つとも終了コード 0。`download_report.json` の `failed` が 0、`validation_report.json` の `passed` が true。
-- **中止**: 1 地点でも取得できない場合は終了コード 1 になる。再実行すると不足分だけ取得する。地点の廃止を公式一覧で確認できた場合は、地点マスターの変更として別に扱う。
+- **中止**: 1 地点でも取得できない。再実行すると不足分だけ取得する。地点の廃止を公式一覧で確認できた場合は、地点マスターの変更として別に扱う。
 - 取得済みの原典を取り直すときは、`data_lake/raw/.../<年>/` を別の場所へ移してから実行する（既存 file は再取得しない）。
+- 検証 script の合格は件数と形式の確認で、原典との一致は保証しない。正規化とは別の方法で原典と全件照合する（例: `tasks/tide-2027/evidence/r1/verify_extremes_2026.py`）。
 
-## 本番反映
-
-### 1. 事前確認
-
-```bash
-git status --short; docker compose ps
-free -m; docker stats --no-stream; df -h data_runtime
-tide status
-curl -s 'http://127.0.0.1:8080/api/tide/hourly?station=TK'
-```
-
-- **成功**: `tide status` の `live_years` が想定どおり。空きメモリ・容量が、直近の `resource_measurement.json` の増加量（2026+2027 年の実測で約 +250〜260 MB、disk は候補を含めて約 +150 MB と CLI が求める空き 512 MB）を、同居サービスの余裕を残して上回る。公開バックエンドと全 service の絶対値は `tasks/tide-2027/r1_resource_measurement.json` を見る。
-- **中止**: メモリの上限や空きを確認できない、swap が増え続けている、`tide status` が失敗する、`data_runtime/backend/tide` の所有者が不明。
-
-### 2. 現行データの退避とチェックサム
+4. **承認用の候補一覧**（公開後に並ぶ全 file の sha256）を作り、OWNER の承認を受けて Git に残す。公開前後の照合はすべてこの一覧を基準にする。初回移行の一覧は `tasks/tide-2027/evidence/c_r1/candidate_2026_2027.sha256`。
 
 ```bash
-B="data_lake/_backup/tide_$(date -u +%Y%m%dT%H%M%SZ)"; mkdir "$B"
-cp -p data_runtime/backend/tide/jma/* "$B"/ && (cd "$B" && sha256sum * > SHA256SUMS && cat SHA256SUMS)
+# 引き継ぐ年は前回の承認済み一覧から、新しい年は作業領域から取る
+{ grep "_<残す年>\." <前回の承認済み一覧>
+  (cd data_lake/validated/$D && sha256sum tide_hourly_$Y.jsonl tide_extremes_$Y.jsonl manifest.json validation_report.json |
+     sed -E "s/(manifest|validation_report)\.json/\1_$Y.json/"); } | sort -k2 > <承認用の候補一覧>
 ```
 
-- **成功**: `tide status` の sha256 と一致し、前回の記録（2026 年は `tasks/tide-2027/evidence/baseline_2026.sha256`）とも一致する。
+## 初回移行（2026 → 2026 + 2027）
+
+現在の本番には、新しい公開 CLI も管理画面の保護も無い前提で進める。repository の root で、最初から最後まで同じ shell で実行する。
+どの工程も「成功」の条件を満たさなければ、次へ進まない。
+
+### 0. 変数と関数
+
+`APPROVED` には、OWNER が本番反映用に最終承認した commit SHA を 40 桁で入れる。branch 名や短縮 SHA は使わない。**この文書は特定の commit を承認済みとして扱わない。**
+照合の基準にする 2 つの一覧は、その commit から直接取り出す（`git fetch` は作業ツリーも稼働中の code も変えない）。
+
+```bash
+# block: setup
+APPROVED=<OWNER が最終承認した commit SHA（40 桁）>
+BASE=http://127.0.0.1:8080
+WORK="$HOME/tide-$(date -u +%Y%m%dT%H%M%SZ)"; mkdir "$WORK"
+git fetch origin; git cat-file -e "$APPROVED^{commit}" && echo "APPROVED exists"
+CANDIDATE="$WORK/approved_candidate.sha256"   # 公開後に並ぶべき全 8 file
+BASELINE="$WORK/approved_baseline.sha256"     # 移行前に公開されているはずの 2026 年の JSONL
+git show "$APPROVED:tasks/tide-2027/evidence/c_r1/candidate_2026_2027.sha256" > "$CANDIDATE"
+git show "$APPROVED:tasks/tide-2027/evidence/baseline_2026.sha256" | grep 'jsonl$' | sort -k2 > "$BASELINE"
+wc -l "$CANDIDATE" "$BASELINE"
+
+dc() { docker compose --profile operator "$@"; }
+mount_of() {  # service の /data_runtime の実体（bind なら host の path、volume なら volume 名）
+  docker inspect -f '{{range .Mounts}}{{if eq .Destination "/data_runtime"}}{{.Type}} {{if .Name}}{{.Name}}{{else}}{{.Source}}{{end}}{{end}}{{end}}' "$(dc ps -aq "$1")"; }
+live_sums() {  # 公開中の全 file。container の中から読むので、bind mount でも named volume でも同じ
+  dc exec -T backend-public sh -c 'cd /data_runtime/backend/tide/jma && sha256sum tide_*.jsonl manifest*.json validation_report*.json' | sort -k2; }
+candidate_sums() {  # 作業領域にある候補を、公開時の file 名で一覧にする
+  for y in "$@"; do ( cd "data_lake/validated/japan/tide/jma/$y" &&
+    sha256sum "tide_hourly_$y.jsonl" "tide_extremes_$y.jsonl" manifest.json validation_report.json |
+    sed -E "s/(manifest|validation_report)\.json/\1_$y.json/" ); done | sort -k2; }
+result_sums() {  # 公開 CLI の出力 JSON に書かれた候補の全 file
+  python3 -c 'import json,sys; [print(v["sha256"]+"  "+n) for n,v in json.load(open(sys.argv[1]))["files"].items()]' "$1" | sort -k2; }
+same() { diff "$1" "$2" && echo "MATCH $(($(wc -l < "$1"))) files"; }   # 違いがあれば表示して失敗する
+wait_up() { for i in $(seq 300); do curl -fsS -m 2 "$BASE/health" >/dev/null 2>&1 && { echo "UP ${i}"; return 0; }; sleep 1; done; echo "NOT UP"; return 1; }
+running_jobs() {  # 実行中・待機中の管理 job。1 行も出なければ無し
+  dc exec -T backend-operator python3 -c 'import json,pathlib
+for p in pathlib.Path("/data_lake/admin/jobs").glob("*.json"):
+    j=json.loads(p.read_text())
+    if j["status"] in ("queued","running"): print(j["job_id"], j["job_type"], j["dataset_id"], j["status"])'; }
+code_matches() {  # 稼働中 container が読んでいる code が APPROVED と一致し、その配備より後に起動していること
+  mkdir -p "$WORK/approved" && git archive "$APPROVED" backend scripts | tar -x -C "$WORK/approved" &&
+  (cd "$WORK/approved/backend" && find app app_public.py app_operator.py -name '*.py' -type f -exec sha256sum {} +) |
+    dc exec -T "$1" sh -c 'cd /app && sha256sum -c --quiet -' &&
+  (cd "$WORK/approved/scripts" && find publish -type f -exec sha256sum {} +) |
+    dc exec -T "$1" sh -c 'cd /scripts && sha256sum -c --quiet -' &&
+  python3 -c 'import sys; sys.exit(sys.argv[1] <= sys.argv[2])' \
+    "$(docker inspect -f '{{.State.StartedAt}}' "$(dc ps -q "$1")")" "$(cat "$WORK/deployed_at")" &&
+  echo "CODE MATCH $1"; }
+tide() {  # 公開 CLI。潮位領域の所有者と同じ uid で実行する（違う uid では CLI が中止する）
+  dc run --rm --no-deps -T --user "$TIDE_UID" --entrypoint python3 backend-operator /scripts/publish/publish_tide_generation.py "$@"; }
+```
+
+- **成功**: `APPROVED exists`、候補 8 行、移行前 2 行。
+
+### 1. 現状の確認（何も変更しない）
+
+```bash
+# block: 1
+git rev-parse HEAD; git status --short; dc ps -a
+mount_of backend-public; mount_of backend-operator
+TIDE_UID="$(dc exec -T backend-public stat -c '%u:%g' /data_runtime/backend/tide)"; echo "TIDE_UID=$TIDE_UID"
+dc exec -T backend-public sh -c 'id; ls -lan /data_runtime/backend/tide /data_runtime/backend/tide/jma; df -h /data_runtime'
+docker stats --no-stream
+curl -fsS "$BASE/api/tide/hourly?station=TK&date=2026-12-31"; echo
+```
+
+```bash
+# Linux host で実行
+free -m; swapon --show; vmstat 5 3
+```
+
+- **成功**: `mount_of` の 2 行が同じで、`bind <path>` か `volume <名前>` のどちらか。host の `data_runtime/` が公開データの実体とは限らないので、以降はこの結果だけを根拠にする。`TIDE_UID` が root 以外の `数字:数字`。
+- **成功**: メモリの空きが `tasks/tide-2027/` の最新の実測値（2 年分の保持で公開バックエンドが約 +250 MB）を、同居サービス（WordPress）の余裕を残して上回る。disk の空きが 1 GB 以上ある。
+- **中止**: 配置・所有者・メモリの上限のどれかを確認できない、2 行が違う、swap が増え続けている、`git status` の未 commit 差分が承認 commit の変更 file と重なる。
+
+### 2. 管理操作と競合ジョブを止める
+
+```bash
+# block: 2
+running_jobs                                   # 1 行でも出たら終わるまで待つ
+dc stop operator-gateway backend-operator      # 以降、工程 11 まで管理画面は使えない
+dc ps -a backend-operator operator-gateway
+pgrep -af 'tide_jma|publish_tide_generation' || echo "host 側の潮位処理なし"
+```
+
+- **成功**: ジョブが無い状態で 2 つとも停止した。`crontab -l` と systemd timer にも潮位・dataset の更新が無い。
+- **中止**: 実行中のジョブを止めてしまった。内容を確認するまで進まない。
+- 保護の無い旧 code の管理バックエンドは、ここから先、二度と起動しない。
+
+### 3. 現行データの退避
+
+```bash
+# block: 3
+dc exec -T backend-public tar -C /data_runtime/backend/tide/jma -cf - . > "$WORK/tide_before.tar"
+live_sums > "$WORK/before.sha256"; cat "$WORK/before.sha256"
+mkdir "$WORK/before" && tar -xf "$WORK/tide_before.tar" -C "$WORK/before"
+(cd "$WORK/before" && sha256sum -c "$WORK/before.sha256")
+grep 'jsonl$' "$WORK/before.sha256" > "$WORK/before.jsonl.sha256"; same "$BASELINE" "$WORK/before.jsonl.sha256"
+```
+
+- **成功**: 退避した全 file が `OK` で、移行前の 2026 年が記録どおり（`MATCH 2 files`）。
 - **中止**: 一致しない。原因が分かるまで公開しない。値を合わせるための再生成はしない。
 
-### 3. 単年公開による上書きの防止
+### 4. 承認済み code の導入
 
 ```bash
-git pull --ff-only
-docker compose --profile operator restart backend-operator
+# block: 4
+git rev-parse HEAD > "$WORK/code_before"
+git diff --stat "$(cat "$WORK/code_before")" "$APPROVED" -- docker-compose.yml nginx.conf backend/Dockerfile backend/Dockerfile.operator backend/requirements.txt
+git merge --ff-only "$APPROVED"; test "$(git rev-parse HEAD)" = "$APPROVED" && echo "HEAD = APPROVED"
+python3 -c 'from datetime import datetime, timezone; print(datetime.now(timezone.utc).isoformat(timespec="microseconds"))' > "$WORK/deployed_at"
+dc restart backend-public; wait_up                        # 1 回目の停止
+code_matches backend-public
+docker inspect -f '{{.Image}} {{.State.StartedAt}}{{range .Mounts}}{{println}}{{.Type}} {{.Source}} -> {{.Destination}}{{end}}' "$(dc ps -q backend-public)"
 ```
 
-管理画面で潮位表の「反映」を押し、拒否されることを確認する。
+- **成功**: `git diff --stat` が空（image の再 build や構成変更が不要）、`HEAD = APPROVED`、`UP`、`CODE MATCH backend-public`。`/app` が、確認した repository の `backend` から mount されている。
+- **中止**: `git diff --stat` に何か出る（別の反映計画が要る）、`HEAD` が違う、code が一致しない。
+- 公開より先に `backend-public` を再起動するのは、世代の混在を防ぐ読み込み処理を先に動かすため。この順序を入れ替えない。
+- 起動しない場合は `git checkout --detach "$(cat "$WORK/code_before")"` と再起動で公開側だけを戻せる。潮位データはまだ変わっていない。**管理バックエンドは停止したままにする。**
 
-- **成功**: `TIDE_GENERATION_MANAGED` で拒否され、`tide status` が変わらない。
-- **中止**: 反映ジョブが始まる。古い code が動いているため、ここから先へ進まない。**この工程が終わるまで、管理画面で潮位表を操作しない。**
+### 5. 候補の準備
 
-### 4. 候補の準備と検証
-
-`data_lake/validated/japan/tide/jma/<新年>/` を本番へ転送する（または管理画面の「公式サイトから取得」で作る）。どちらの場合も sha256 が準備時の `manifest.json` と一致することを確認する。
+開発機から `data_lake/validated/japan/tide/jma/2026/` と `2027/` を**両方**、同じ path へ転送する。既にある 2026 年は先に `"$WORK"` へ移す。本番の管理画面や script で作り直すと `manifest.json` の sha256 が変わり、承認済み候補と一致しなくなる。
 
 ```bash
-tide publish --years <旧年>,<新年> --dry-run \
-  --expect-sha256 tide_hourly_<旧年>.jsonl=<sha256> --expect-sha256 tide_extremes_<旧年>.jsonl=<sha256>
+# block: 5
+for y in 2026 2027; do python3 -c 'import json,sys
+d="data_lake/validated/japan/tide/jma/%s/" % sys.argv[1]; r=json.load(open(d+"validation_report.json")); m=json.load(open(d+"manifest.json"))
+assert r["passed"] is True and r["year"] == m["year"] == sys.argv[1] and len(m["sha256"]) == 2; print(sys.argv[1], "OK", m["station_count"], m["hourly_records"])' "$y"; done
+candidate_sums 2026 2027 > "$WORK/candidate.sha256"; same "$CANDIDATE" "$WORK/candidate.sha256"
 ```
 
-`--expect-sha256` は、公開中の世代に `generation.json` が無い初回だけ必須。
+- **成功**: 2 年とも `OK`、`MATCH 8 files`。
+- **ここから工程 8 まで、候補を変更しない。** 管理バックエンドが停止していること、取得・整形・検証の script を誰も実行しないことが条件。保証できなければ公開しない。
 
-- **成功**: `DRY_RUN_OK`。全年度の地点数と件数が想定どおり。
-- **中止**: `FAIL`。公開中のデータは変わっていない。
-
-### 5. 両年度の一括切り替え
-
-`--dry-run` を外して同じコマンドを実行し、`previous_generation` を記録する（切り戻しに使う）。
-
-- **成功**: `PUBLISHED`。`tide status` の `live_years` が両年度、`<旧年>` の sha256 が工程 2 と同じ。
-- **中止**: `FAIL`。まず `tide status` で公開中の世代を確認する。切り替え前の失敗なら旧世代のまま。`live_years` が新世代になっていれば切り替えは済んでいるので、`tide status` の sha256 を確認して続行か切り戻しを決める。
-
-### 6. 公開バックエンドの再起動
+### 6. Dry-run と候補の全件照合
 
 ```bash
-docker compose restart backend-public
+# block: 6
+PUB=(--years 2026,2027 --replace-year 2026)
+while read -r sha name; do PUB+=(--expect-sha256 "$name=$sha"); done < "$BASELINE"
+tide publish "${PUB[@]}" --dry-run > "$WORK/dry_run.json"; grep '"result"' "$WORK/dry_run.json"
+result_sums "$WORK/dry_run.json" > "$WORK/dry_run.sha256"; same "$CANDIDATE" "$WORK/dry_run.sha256"
 ```
 
-- **成功**: healthcheck が healthy。
-- **切り戻し**: 5 分以内に healthy にならない、OOM で再起動を繰り返す。
+- **成功**: `DRY_RUN_OK` **かつ** `MATCH 8 files`。
+- **中止**: 終了コード 0 や `DRY_RUN_OK` だけでは公開しない。`--replace-year 2026` を忘れても `DRY_RUN_OK` になり、`tide_extremes_2026.jsonl` と `manifest_2026.json` の違いとしてだけ現れる。
+- `--expect-sha256` は公開中の**旧**世代を確認する引数で、候補の内容は確認しない。
 
-### 7. 確認
+| file | 移行前（`--expect-sha256`） | 候補 |
+|---|---|---|
+| `tide_hourly_2026.jsonl` | `fb8303599009a0ae7cee94868d15d1f94a6b1f113cdea8eb4b90af025bac328a` | 同じ |
+| `tide_extremes_2026.jsonl` | `376bdca73c09cc65afd3e9814553241657e7463d7505c47827ea4f3e486d5a5b` | `19456c7c180b86cac631fe68cef28ec3b4f070703c2f5ccd3c15700cf3d11fc9` |
+| `tide_hourly_2027.jsonl` | なし | `01b23807b0f11a7902b81b553b6b43695889fc9a885ec1bcee12fc2c300b1d69` |
+| `tide_extremes_2027.jsonl` | なし | `ceaf5b1c4067949d066183c35bc167761add5e0c4183feaafa32d0815c82ce01` |
+
+`manifest_<年>.json` と `validation_report_<年>.json` の 4 件を含む全 8 件は候補一覧にある。
+
+### 7. 一括公開
 
 ```bash
-for s in TK QS; do for d in <旧年>-12-31 <新年>-01-01; do
-  curl -s "http://127.0.0.1:8080/api/tide/hourly?station=$s&date=$d" |
-    python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["station"], d["date"], len(d["records"]), d["extremes"])'
+# block: 7
+candidate_sums 2026 2027 > "$WORK/candidate_again.sha256"; same "$CANDIDATE" "$WORK/candidate_again.sha256" &&
+  tide publish "${PUB[@]}" > "$WORK/publish.json"; grep -E '"(result|generation_id|previous_generation)"' "$WORK/publish.json"
+```
+
+- **成功**: 直前の照合が `MATCH 8 files`、結果が `PUBLISHED`。`previous_generation` は切り戻しに使う。
+- **中止**: `FAIL`。`tide status` で公開中の世代を確認する。切り替え前の失敗なら旧世代のまま。`live_years` が 2 年分なら切り替えは済んでいるので、工程 8 の照合で判断する。
+
+### 8. 公開後の全件照合
+
+```bash
+# block: 8
+live_sums > "$WORK/after.sha256"; same "$CANDIDATE" "$WORK/after.sha256"
+result_sums "$WORK/publish.json" > "$WORK/publish.sha256"; same "$CANDIDATE" "$WORK/publish.sha256"
+```
+
+- **成功**: 2 つとも `MATCH 8 files`。
+- **切り戻し**: 違いがある。`backend-public` を再起動する前に切り戻す。
+
+### 9. 再起動とウォームアップ
+
+```bash
+# block: 9
+dc restart backend-public; wait_up                        # 2 回目の停止
+curl -fsS -o /dev/null -w 'warmup %{http_code} %{time_total}s\n' "$BASE/api/tide/current?lat=35.65&lon=139.77"
+```
+
+- **成功**: `UP`、`warmup 200`。この最初の要求で全年度を読み込む（ローカル実測で約 1〜2 秒）。
+- **切り戻し**: 5 分以内に起動しない、OOM で再起動を繰り返す。
+
+### 10. 動作とリソースの確認
+
+```bash
+# block: 10
+for s in TK QS; do for d in 2026-12-31 2027-01-01; do
+  curl -fsS "$BASE/api/tide/hourly?station=$s&date=$d" | python3 -c 'import json,sys
+d=json.load(sys.stdin); f=lambda k: " ".join(t["time"][11:16]+"/"+str(t["tide_cm"]) for t in d["extremes"][k])
+print(d["station"], d["date"], len(d["records"]), "満潮", f("high_tides"), "干潮", f("low_tides"))'
 done; done
-docker stats --no-stream; free -m
+docker stats --no-stream
 ```
 
-`/live` の潮位観測点とナビ本体の潮位カードも開く。最初の要求で全年度を読み込むため、その応答だけ 1 秒前後かかる。メモリは**この最初の要求の後**に測る。
+| 期待する表示 |
+|---|
+| `TK 2026-12-31 24 満潮 09:57/166 23:01/127 干潮 03:33/73 17:00/80` |
+| `TK 2027-01-01 24 満潮 10:34/163 干潮 04:21/95 18:30/69` |
+| `QS 2026-12-31 24 満潮 09:55/160 22:59/123 干潮 03:28/73 16:58/79` |
+| `QS 2027-01-01 24 満潮 10:30/158 干潮 04:13/94 18:26/69` |
 
-- **成功**: 4 件とも 24 件で、`<新年>` の干満が原典と一致する。画面に値が出る。メモリが工程 1 で決めた上限内で、同居サービス（WordPress）も応答する。
-- **切り戻し**: 1 件でも欠ける、画面に出ない、メモリが上限を超える、swap が増え続ける、同居サービスが応答しない。
+続けて `free -m` と、`/live` の潮位観測点、ナビ本体の潮位カード、同居サービス（WordPress）の応答を確認する。
 
-API の `year` は読み込んだ最初の年度を返す項目で、判定には使わない。
+- **成功**: 4 行とも一致し、画面に値が出て、メモリが工程 1 で決めた上限内に収まり、WordPress が応答する。
+- **切り戻し**: 1 つでも満たさない、swap が増え続ける。東京 12-31 の満潮が `10:00/166` だけなら、修正前の世代を読んでいる。
+- API の `year` は読み込んだ最初の年度を返す項目で、判定には使わない。
 
-### 8. 判定
+### 11. 管理バックエンドの再開と監視
 
-すべて成功なら完了。10〜30 分後にメモリと swap をもう一度確認する。
+```bash
+# block: 11
+dc start backend-operator; sleep 10
+code_matches backend-operator
+dc exec -T backend-operator python3 -c 'import json, pathlib, types
+from app.services.tide_generation import blocks_flat_publish
+ds=[d for d in json.load(open("/data_lake/registry/dataset_definitions.json")) if d.get("category")=="tide"]
+for d in ds: print(d["dataset_id"], "auto_deploy", d["auto_deploy"], d["deploy_mode"], "guarded", blocks_flat_publish(types.SimpleNamespace(**d), pathlib.Path("/")))'
+running_jobs
+```
+
+- **成功**: `CODE MATCH backend-operator`。潮位の全 dataset が `auto_deploy False annual_generation guarded True`。実行中のジョブが無い。確認できてから `dc start operator-gateway` で管理画面を開く。
+- **中止**: 1 つでも違えば `dc stop backend-operator`。管理画面は開かない。
+- 判定だけを呼び出す確認で、反映は実行しない。管理画面の「反映」「戻す」は押さない。
+- 10〜30 分後にメモリと swap をもう一度確認し、増え続けていなければ完了。`"$WORK"` は OWNER の確認まで残す。
 
 ## 切り戻し
 
 ```bash
-tide rollback --generation <工程 5 の previous_generation>
-docker compose restart backend-public
-tide status
+# block: rollback
+PREV=<工程 7 の previous_generation>
+tide rollback --generation "$PREV" > "$WORK/rollback.json"; grep '"result"' "$WORK/rollback.json"
+live_sums > "$WORK/rolled_back.sha256"; same "$WORK/before.sha256" "$WORK/rolled_back.sha256"
+dc restart backend-public; wait_up
+curl -fsS "$BASE/api/tide/hourly?station=TK&date=2026-12-31"; echo
 ```
 
-- **成功**: `ROLLED_BACK`。sha256 が工程 2 と一致し、工程 7 の `<旧年>` の確認が通る。切り戻した新世代も退避されるので、後から同じ方法で戻せる。
-- 退避済みの世代が壊れていると拒否される。その場合は公開中の directory を直接書き換えず、工程 2 の退避を使う手順を OWNER と決める。
+- **成功**: `ROLLED_BACK`、工程 3 の記録と `MATCH`、再起動後の API が切り戻した世代の値を返す（初回移行の切り戻しなら、東京の満潮は `10:00` 166cm の 1 件）。
+- 切り戻した新世代も退避されるので、`publish.json` の `generation_id` を指定して同じ方法で戻せる。その場合は候補一覧と照合する。
+- 退避済みの世代が壊れていると拒否される。公開中の directory を直接書き換えず、`"$WORK/tide_before.tar"` を使う手順を OWNER と決める。
+- **これはデータの切り戻しで、code は戻さない。** 移行前の code には管理画面の保護が無く、戻すと公開中の年度を消せる状態になる。code の問題が疑われる場合は、管理バックエンドを止めたまま OWNER と決める。
 
-## 年明け: 古い年度を外す
+## 通常の年次更新（2028 年以降）
 
-`/live` とナビの潮位グラフは前日のデータも使う。1 月 2 日（JST）以降であれば、前年を外してメモリを 1 年分に戻せる。外すと前年の日付を指定した API は空を返す。
+初回移行と同じ工程 0〜11 を使い、次だけを変える。`<旧年>` は公開中の年、`<新年>` は追加する年。
 
-```bash
-tide publish --years <新年> --retire-year <旧年>
-docker compose restart backend-public
-```
+| 工程 | 変更点 |
+|---|---|
+| 0 | `CANDIDATE` は今回承認された候補一覧。`BASELINE` は前回公開時の承認済み一覧（全行） |
+| 1 | 確認用 API の日付を `<旧年>-12-31` にする。`tide status` も使える |
+| 3 | 照合は公開中の全 file で行う: `same "$BASELINE" "$WORK/before.sha256"` |
+| 4 | 今回の commit に製品 code の変更が無ければ、`dc restart backend-public` を省き、再起動は工程 9 の 1 回だけにできる。その場合も `HEAD = APPROVED` と内容の一致は確認する（`code_matches` の起動時刻の判定だけが失敗する） |
+| 5 | 転送するのは `<新年>` だけ。`candidate_sums <新年>` を、候補一覧の `<新年>` の 4 行と照合する |
+| 6 | `PUB=(--years <旧年>,<新年>)`。`--expect-sha256` と `--replace-year` は付けない。照合は候補一覧の全件で行う |
+| 7 | 直前の照合も `<新年>` の 4 行で行う |
+| 10 | 期待値は、地点ごとに原典から書き出して承認を受けたものを使う |
 
-## 公開済みの年度を修正する
+## 公開済み年度の修正
 
-公開済みの年度の誤りを直すときも、公開中の file を直接書き換えない。作業領域で作り直し、原典との照合に合格したものを `--replace-year` で一式ごと切り替える。
+公開中の file を直接書き換えない。作業領域で作り直し、原典との照合に合格したものを `--replace-year` で一式ごと切り替える。
 
-1. 修正前の `normalized` / `validated` を `data_lake/_backup/` へ退避し、`SHA256SUMS` を付ける。
+1. 開発機で、修正前の `normalized` / `validated` を `data_lake/_backup/` へ退避し、`SHA256SUMS` を付ける。
 2. 空の作業 directory に直す file だけを作り、直さない file は既存のものを byte copy する。`validate_tide_jma.py` を通し、sha256 入りの `manifest.json` を作る。
-3. 正規化とは別の方法で原典と全件照合する（例: `tasks/tide-2027/evidence/r1/verify_extremes_2026.py`）。**検証 script の合格は件数と形式の確認で、原典との一致は保証しない。**
-4. `tide publish --years <全年度> --replace-year <直す年>`（`generation.json` が無い初回は `--expect-sha256` も付ける。値は**修正前**の sha256）。直さない file の sha256 が変わっていないことを確認し、`backend-public` を再起動する。
+3. 正規化とは別の方法で原典と全件照合する。
+4. 候補一覧を作り直して承認を受ける。直さない file の sha256 が前回の一覧と同じであることを確認する。
+5. 「通常の年次更新」と同じ工程で公開する。違いは 2 つ。転送するのは `<直す年>`、`PUB=(--years <公開中の全年度> --replace-year <直す年>)`。
 
-`--replace-year` を付け忘れると、公開は成功するが修正は入らない。公開後に必ず sha256 を確認する。
+`--replace-year` を忘れても公開は成功する。工程 6 の全件照合だけが、修正が入らないことを公開前に検出する。
 
-### 2026 年の干満（初回の本番反映で必須）
+## 旧年度を外す（1 月 2 日以降）
 
-2026 年の干満は、2026-12-18 に気象庁の原典へ合わせて修正した（それまでは毎時潮位からの推定値で、時刻が正時に丸められ、一部の干満が欠けていた）。2027 年を追加する初回の本番反映では、工程 4・5 のコマンドに `--replace-year 2026` を加える。
+`/live` とナビの潮位グラフは前日のデータも使うため、1 月 2 日（JST）より前には行わない。外すとメモリは 1 年分に戻り、前年の日付を指定した API は空を返す。実施には、別に OWNER の承認が要る。
 
-| file | 修正前（`--expect-sha256` に指定、工程 2 で確認） | 公開後（工程 5 で確認） |
-|---|---|---|
-| `tide_hourly_2026.jsonl` | `fb8303599009a0ae7cee94868d15d1f94a6b1f113cdea8eb4b90af025bac328a` | 同じ |
-| `tide_extremes_2026.jsonl` | `376bdca73c09cc65afd3e9814553241657e7463d7505c47827ea4f3e486d5a5b` | `19456c7c180b86cac631fe68cef28ec3b4f070703c2f5ccd3c15700cf3d11fc9` |
-
-- 転送するのは `data_lake/validated/japan/tide/jma/{2026,2027}/` の両方。2026 年は `manifest.json` と `validation_report.json` も必要。
-- 工程 5 の「`<旧年>` の sha256 が工程 2 と同じ」は、この回に限り毎時潮位だけに当てはまる。
-- 工程 7 では、東京 2026-12-31 の干満が満潮 09:57（166cm）・23:01（127cm）、干潮 03:33（73cm）・17:00（80cm）になる。満潮が 10:00 の 1 件だけなら修正前の世代を読んでいる（再起動漏れ、または `--replace-year` の付け忘れ）。
-- 切り戻すと、2026 年の干満も修正前の値へ戻る。
+「通常の年次更新」と同じ工程で、候補一覧を残す年の 4 行だけにし、`PUB=(--years <残す年> --retire-year <外す年>)` とする。候補は公開中の世代から引き継ぐため、工程 5 と工程 7 の作業領域の照合は要らない。工程 6・8 の全件照合は行う。外した年度を含む世代は退避され、切り戻せる。
 
 ## 中断したとき
 

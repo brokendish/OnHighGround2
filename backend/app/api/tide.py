@@ -8,6 +8,7 @@ from typing import Optional
 from fastapi import APIRouter, Query
 
 from app.services.tide_service import (
+    consistent_read,
     get_tide_info,
     get_stations,
     get_hourly_data,
@@ -58,8 +59,9 @@ async def tide_hourly(
     if date is None:
         date = datetime.now(_JST).strftime("%Y-%m-%d")
     try:
-        records = get_hourly_data(station, date)
-        extremes = get_extremes_for_date(station, date)
+        with consistent_read():  # 毎時と干満を同じ世代から返す
+            records = get_hourly_data(station, date)
+            extremes = get_extremes_for_date(station, date)
     except Exception as e:
         logger.warning("tide hourly failed station=%s date=%s: %s", station, date, e)
         records = []

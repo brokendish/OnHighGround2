@@ -39,6 +39,7 @@ DEFAULT_TESTS=(
     tests/test_tile_path_migration.py
     tests/test_tide_annual_update.py
     tests/test_tide_generation_atomic.py
+    tests/test_tide_read_consistency.py
 )
 
 die() { echo "ERROR: $*" >&2; exit 2; }
