@@ -1,0 +1,200 @@
+{
+ "TK": {
+  "current": {
+   "lat": 35.65,
+   "lon": 139.77,
+   "available": true,
+   "station": {
+    "id": "TK",
+    "name": "東京",
+    "distance_km": 0.3,
+    "lat": 35.65,
+    "lon": 139.767
+   },
+   "current_tide_cm": 127,
+   "next_high_tide": {
+    "time": "2027-01-01T10:34:00+09:00",
+    "tide_cm": 163,
+    "remaining_minutes": 635
+   },
+   "next_low_tide": {
+    "time": "2027-01-01T04:21:00+09:00",
+    "tide_cm": 95,
+    "remaining_minutes": 262
+   },
+   "source": "jma",
+   "year": "2026"
+  },
+  "live": {
+   "station_id": "TK",
+   "name": "東京",
+   "lat": 35.65,
+   "lon": 139.767,
+   "prefecture": "東京",
+   "current_tide_cm": 127,
+   "next_high_tide": {
+    "time": "2027-01-01T10:34:00+09:00",
+    "tide_cm": 163,
+    "remaining_minutes": 635
+   },
+   "next_low_tide": {
+    "time": "2027-01-01T04:21:00+09:00",
+    "tide_cm": 95,
+    "remaining_minutes": 262
+   },
+   "extremes": {
+    "high_tides": [
+     {
+      "time": "2026-12-30T09:00:00+09:00",
+      "tide_cm": 165
+     },
+     {
+      "time": "2026-12-30T10:00:00+09:00",
+      "tide_cm": 165
+     },
+     {
+      "time": "2026-12-30T21:00:00+09:00",
+      "tide_cm": 139
+     },
+     {
+      "time": "2026-12-31T10:00:00+09:00",
+      "tide_cm": 166
+     },
+     {
+      "time": "2027-01-01T10:34:00+09:00",
+      "tide_cm": 163
+     }
+    ],
+    "low_tides": [
+     {
+      "time": "2026-12-30T03:00:00+09:00",
+      "tide_cm": 49
+     },
+     {
+      "time": "2026-12-30T16:00:00+09:00",
+      "tide_cm": 88
+     },
+     {
+      "time": "2026-12-31T04:00:00+09:00",
+      "tide_cm": 74
+     },
+     {
+      "time": "2026-12-31T17:00:00+09:00",
+      "tide_cm": 80
+     },
+     {
+      "time": "2027-01-01T04:21:00+09:00",
+      "tide_cm": 95
+     },
+     {
+      "time": "2027-01-01T18:30:00+09:00",
+      "tide_cm": 69
+     }
+    ]
+   },
+   "records_by_date": {
+    "2026-12-30": 24,
+    "2026-12-31": 24,
+    "2027-01-01": 24
+   }
+  },
+  "hourly_default_date": "2026-12-31"
+ },
+ "QS": {
+  "current": {
+   "lat": 35.45,
+   "lon": 139.65,
+   "available": true,
+   "station": {
+    "id": "QS",
+    "name": "横浜",
+    "distance_km": 0.0,
+    "lat": 35.45,
+    "lon": 139.65
+   },
+   "current_tide_cm": 123,
+   "next_high_tide": {
+    "time": "2027-01-01T10:30:00+09:00",
+    "tide_cm": 158,
+    "remaining_minutes": 631
+   },
+   "next_low_tide": {
+    "time": "2027-01-01T04:13:00+09:00",
+    "tide_cm": 94,
+    "remaining_minutes": 254
+   },
+   "source": "jma",
+   "year": "2026"
+  },
+  "live": {
+   "station_id": "QS",
+   "name": "横浜",
+   "lat": 35.45,
+   "lon": 139.65,
+   "prefecture": "神奈川",
+   "current_tide_cm": 123,
+   "next_high_tide": {
+    "time": "2027-01-01T10:30:00+09:00",
+    "tide_cm": 158,
+    "remaining_minutes": 631
+   },
+   "next_low_tide": {
+    "time": "2027-01-01T04:13:00+09:00",
+    "tide_cm": 94,
+    "remaining_minutes": 254
+   },
+   "extremes": {
+    "high_tides": [
+     {
+      "time": "2026-12-30T09:00:00+09:00",
+      "tide_cm": 159
+     },
+     {
+      "time": "2026-12-30T21:00:00+09:00",
+      "tide_cm": 135
+     },
+     {
+      "time": "2026-12-31T10:00:00+09:00",
+      "tide_cm": 160
+     },
+     {
+      "time": "2027-01-01T10:30:00+09:00",
+      "tide_cm": 158
+     }
+    ],
+    "low_tides": [
+     {
+      "time": "2026-12-30T03:00:00+09:00",
+      "tide_cm": 50
+     },
+     {
+      "time": "2026-12-30T16:00:00+09:00",
+      "tide_cm": 87
+     },
+     {
+      "time": "2026-12-31T03:00:00+09:00",
+      "tide_cm": 74
+     },
+     {
+      "time": "2026-12-31T17:00:00+09:00",
+      "tide_cm": 79
+     },
+     {
+      "time": "2027-01-01T04:13:00+09:00",
+      "tide_cm": 94
+     },
+     {
+      "time": "2027-01-01T18:26:00+09:00",
+      "tide_cm": 69
+     }
+    ]
+   },
+   "records_by_date": {
+    "2026-12-30": 24,
+    "2026-12-31": 24,
+    "2027-01-01": 24
+   }
+  },
+  "hourly_default_date": "2026-12-31"
+ }
+}

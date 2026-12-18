@@ -1,0 +1,6 @@
+y1 {"import_rss_mb": 11.2, "load_ms": 513, "load_peak_mb": 276.6, "loaded_rss_mb": 276.6, "reload_ms": 466, "reload_peak_mb": 276.6, "after_reload_rss_mb": 276.6, "disk_bytes": 38109931}
+y2 {"import_rss_mb": 11.2, "load_ms": 879, "load_peak_mb": 539.1, "loaded_rss_mb": 539.1, "reload_ms": 826, "reload_peak_mb": 539.1, "after_reload_rss_mb": 539.1, "disk_bytes": 75672198}
+y1 {"import_rss_mb": 11.2, "load_ms": 460, "load_peak_mb": 276.6, "loaded_rss_mb": 276.6, "reload_ms": 409, "reload_peak_mb": 276.6, "after_reload_rss_mb": 276.6, "disk_bytes": 38109931}
+y2 {"import_rss_mb": 11.2, "load_ms": 811, "load_peak_mb": 539.1, "loaded_rss_mb": 539.1, "reload_ms": 822, "reload_peak_mb": 539.1, "after_reload_rss_mb": 539.1, "disk_bytes": 75672198}
+y1 {"import_rss_mb": 11.2, "load_ms": 389, "load_peak_mb": 276.6, "loaded_rss_mb": 276.6, "reload_ms": 392, "reload_peak_mb": 276.6, "after_reload_rss_mb": 276.6, "disk_bytes": 38109931}
+y2 {"import_rss_mb": 11.2, "load_ms": 821, "load_peak_mb": 539.1, "loaded_rss_mb": 539.1, "reload_ms": 841, "reload_peak_mb": 539.1, "after_reload_rss_mb": 539.1, "disk_bytes": 75672198}

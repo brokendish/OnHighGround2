@@ -13,6 +13,7 @@
 - [runtime データ方針](architecture/runtime_data_policy.md)
 - [runtime cutover チェックリスト](operations/runtime_cutover_checklist.md)
 - [VPS 起動/再構築チェックリスト](checklists/vps_startup_checklist.md) — 新規構築・既存VPSの in-place 再構築の両方に対応
+- [潮位表の年次更新](operations/tide-annual-update.md) — 複数年度の一括公開・切り戻し
 - [データ管理画面 運用ガイド](admin-data-management.md) — `/admin/datasets` の目的・用語・操作手順
 
 ## アーキテクチャと開発

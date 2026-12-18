@@ -1,0 +1,21 @@
+/t:
+total 16
+drwxr-xr-x 4 10002 10002 4096 Dec 18 09:50 .
+drwxr-xr-x 1     0     0 4096 Dec 18 09:50 ..
+-rw------- 1 10002 10002    0 Dec 18 09:49 .jma.publish.lock
+drwxr-xr-x 3 10002 10002 4096 Dec 18 09:50 .jma_generations
+drwxr-xr-x 2 10002 10002 4096 Dec 18 09:49 jma
+
+/t/jma:
+total 37240
+drwxr-xr-x 2 10002 10002     4096 Dec 18 09:49 .
+drwxr-xr-x 4 10002 10002     4096 Dec 18 09:50 ..
+-rw-r--r-- 1 10002 10002     1712 Dec 18 09:49 generation.json
+-rw-r--r-- 1 10002 10002      289 Dec 18 09:49 manifest.json
+-rw-r--r-- 1 10002 10002  5498174 Dec 18 09:49 tide_extremes_2026.jsonl
+-rw-r--r-- 1 10002 10002 32611757 Dec 18 09:49 tide_hourly_2026.jsonl
+-rw-r--r-- 1 10002 10002       72 Dec 18 09:49 validation_report.json
+37236	/t/jma
+73928	/t/.jma_generations/20261218T094954Z-3bf7329c
+376bdca73c09cc65afd3e9814553241657e7463d7505c47827ea4f3e486d5a5b  tide_extremes_2026.jsonl
+fb8303599009a0ae7cee94868d15d1f94a6b1f113cdea8eb4b90af025bac328a  tide_hourly_2026.jsonl

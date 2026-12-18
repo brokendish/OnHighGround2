@@ -1,0 +1,1245 @@
+{
+ "jsonl_dir": "/private/tmp/claude-501/s/871574010052/scratchpad/both",
+ "years": {
+  "2026": {
+   "files": {
+    "tide_hourly_2026.jsonl": {
+     "sha256": "fb8303599009a0ae7cee94868d15d1f94a6b1f113cdea8eb4b90af025bac328a",
+     "bytes": 32611757
+    },
+    "tide_extremes_2026.jsonl": {
+     "sha256": "376bdca73c09cc65afd3e9814553241657e7463d7505c47827ea4f3e486d5a5b",
+     "bytes": 5498174
+    }
+   },
+   "stations": 50,
+   "missing_stations": [],
+   "unexpected_stations": [],
+   "expected_days": 365,
+   "stations_with_wrong_hourly_count": [],
+   "hourly_records": 438000,
+   "hourly_duplicates": 0,
+   "hourly_nulls": 0,
+   "hourly_mismatch_with_source": 0,
+   "extremes_station_days": 18250,
+   "extremes_duplicates": 0,
+   "high_low_count_source": [
+    33495,
+    33479
+   ],
+   "high_low_count_jsonl": [
+    40888,
+    36324
+   ],
+   "extremes_station_days_mismatch_with_source": 18250,
+   "per_station": {
+    "A8": {
+     "name": "室蘭",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 773,
+     "low": 709,
+     "raw_sha256": "add01b482c9bc4320836f749490877bf7d15bd81abdf4980558f27dec22bf645"
+    },
+    "AB": {
+     "name": "油津",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 719,
+     "low": 687,
+     "raw_sha256": "1470d78b78f16bfd75b4a65c62300073677ad1bec956d7b30fcc9b8397680b5c"
+    },
+    "AS": {
+     "name": "網走",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 655,
+     "low": 599,
+     "raw_sha256": "4638226bffb07af70a445b11151a63afc93ead51cdd4f77f5faadfae4eab756a"
+    },
+    "B3": {
+     "name": "小樽",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 1643,
+     "low": 1059,
+     "raw_sha256": "3c78b156c5ca66e71f79c5ca23e61c26842573e009f90813c5aa98f9a794be10"
+    },
+    "B4": {
+     "name": "大間",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 832,
+     "low": 779,
+     "raw_sha256": "4cd9f97569727c2c1e2a1509d213d765da45e9c7acf1f0fa0810008fbce16ad0"
+    },
+    "CS": {
+     "name": "銚子漁港",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 778,
+     "low": 687,
+     "raw_sha256": "70a5ae3abbe565df113d876f48f5e119627946f8e0302fd336d2bb64964e218f"
+    },
+    "D6": {
+     "name": "下田",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 782,
+     "low": 693,
+     "raw_sha256": "99a0fdc5e566335a24621249a6823ed9fe35418de977ff95beabea607656cbe9"
+    },
+    "E6": {
+     "name": "石巻",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 757,
+     "low": 678,
+     "raw_sha256": "e4e85f04b9ae3fb4a2acd45ce2768286ccab9cee0d7314f1a8e0a2af8bc99611"
+    },
+    "ES": {
+     "name": "江差",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 1088,
+     "low": 877,
+     "raw_sha256": "61236621065fcec2471160cbe80ebc2e1b9b7ae96df8e56c58db9376b224e37a"
+    },
+    "HK": {
+     "name": "函館",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 836,
+     "low": 714,
+     "raw_sha256": "10f75c2c0101052ac177a0aac17a3d8ad135120b5c5b84fcc101b33e040ee2c5"
+    },
+    "IS": {
+     "name": "石垣",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 721,
+     "low": 706,
+     "raw_sha256": "40ffe1c71ec3e5ec6417eb0d9160e017ff0a246bc64fcd4e246f91fdab4bcc3d"
+    },
+    "KB": {
+     "name": "神戸",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 745,
+     "low": 661,
+     "raw_sha256": "b210d70dc5bf73f0b20cd3cdadd0b760a2650d0bb82adb4fba16a5bfdf56031d"
+    },
+    "KC": {
+     "name": "高知",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 736,
+     "low": 681,
+     "raw_sha256": "660f48b798567c1e23d7521e1d0aafdfe4d0a234d3f8c4b0b822bb37d8ac3676"
+    },
+    "KG": {
+     "name": "鹿児島",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 689,
+     "low": 679,
+     "raw_sha256": "059bb12f58764db5408778b420c268057b9daf56c6668f13da54a5f59e2b51a1"
+    },
+    "KR": {
+     "name": "釧路",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 788,
+     "low": 686,
+     "raw_sha256": "a1497205e84f2f082913f92c103b540e97f711bc3893fd1cdce2db9f827919ab"
+    },
+    "MI": {
+     "name": "舞阪",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 769,
+     "low": 707,
+     "raw_sha256": "e498b2c6a9271a1604615500ab214ceda6eaebcc2987ddb58130b1f188843d52"
+    },
+    "MJ": {
+     "name": "三宅島（坪田）",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 780,
+     "low": 694,
+     "raw_sha256": "a629a979363464cc522c195e682b66ec39b617063a3187a26ed95d3dfdccf562"
+    },
+    "MT": {
+     "name": "松山",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 661,
+     "low": 698,
+     "raw_sha256": "76244e378e3f781403b47837b789dbfc32b9ad8f217a142ade2f948b897bbc81"
+    },
+    "MU": {
+     "name": "室戸岬",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 720,
+     "low": 683,
+     "raw_sha256": "dd6b740e7f64c6e9b8e354f42a5503d5b8718943e8411107f1e9bd009b35475b"
+    },
+    "MY": {
+     "name": "宮古",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 776,
+     "low": 688,
+     "raw_sha256": "c3d1262e20ff75b9c22beda543f2d68feef6b7c91fcfc5c4ed4bda5b9f8bb233"
+    },
+    "NG": {
+     "name": "名古屋",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 711,
+     "low": 674,
+     "raw_sha256": "058c589b68c41271a6f8c14e25b0303f54b6b9622b82651450fa823e95ed3f1b"
+    },
+    "NH": {
+     "name": "那覇",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 702,
+     "low": 696,
+     "raw_sha256": "87b2cd12235a885c969ea8d128012f9182da0adc89d3578de400b5adf4fe0ff9"
+    },
+    "NS": {
+     "name": "長崎",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 672,
+     "low": 693,
+     "raw_sha256": "ccf192b7ea911416a50d10a82d64dea6f407b207e0666a72c58f7aeb6c0a348d"
+    },
+    "O1": {
+     "name": "対馬",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 670,
+     "low": 730,
+     "raw_sha256": "ea66329897dc722d06a6f6b77f234b0500d50a0d0f9348aed3ba7a81cf0e2591"
+    },
+    "O9": {
+     "name": "奄美",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 714,
+     "low": 684,
+     "raw_sha256": "0e1c58dab99054eaa478874082a5f301d5fc4c2ca94612991d07166d12dce175"
+    },
+    "OM": {
+     "name": "御前崎",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 778,
+     "low": 704,
+     "raw_sha256": "860d90aedc47d826010f7dc33f3d3b55947ac118f7d3e955434f0340148ea185"
+    },
+    "ON": {
+     "name": "小名浜",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 778,
+     "low": 708,
+     "raw_sha256": "bb93a7d41ffa72d2d7cd6136bb4c3b84ab6e7b08f347bc3d314435e1a3ef8cb1"
+    },
+    "OS": {
+     "name": "大阪",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 751,
+     "low": 668,
+     "raw_sha256": "9081e40c08c98c774033ec30f4c3325fd88249537c7d740d692bacdccc7dbca6"
+    },
+    "OW": {
+     "name": "尾鷲",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 744,
+     "low": 698,
+     "raw_sha256": "180e47959166eaa127a5f910ee136ad452a915b6a9c9648a8de4c458a670dc17"
+    },
+    "Q6": {
+     "name": "釜石",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 765,
+     "low": 695,
+     "raw_sha256": "2a5939fef0ed591517befb075a5efbde7f28a7ed3118ada1b668b09125280d48"
+    },
+    "Q8": {
+     "name": "広島",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 639,
+     "low": 693,
+     "raw_sha256": "9410ad6d07a05c3684678207bb65ac9f78be33765be895ad044aa08c3f360bc0"
+    },
+    "Q9": {
+     "name": "呉",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 644,
+     "low": 697,
+     "raw_sha256": "9c9bdb8a1886e0794999c3fa062053c8c6aaaeb89ba8ffcf7efb1a91e032bb67"
+    },
+    "QS": {
+     "name": "横浜",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 741,
+     "low": 680,
+     "raw_sha256": "b603b6635676faf8cfc561fdd8ef7f7051d804dcc742470c4afb7295482866eb"
+    },
+    "S1": {
+     "name": "秋田",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 1404,
+     "low": 985,
+     "raw_sha256": "ac7f294b4a4ee795460b17e26d4937b9c273ab8bc88e88f52bd7fb468638c8d2"
+    },
+    "S9": {
+     "name": "酒田",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 1436,
+     "low": 998,
+     "raw_sha256": "85495b7eb102a6203e53dada05feae9c0f693b6c58e97327363bf4be62393f4a"
+    },
+    "SG": {
+     "name": "塩釜",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 757,
+     "low": 679,
+     "raw_sha256": "b77457a043d23b4a8748d691150714d21109d9990002c3db8ffa81d124c24fa3"
+    },
+    "SM": {
+     "name": "清水港",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 763,
+     "low": 717,
+     "raw_sha256": "5c44017d8443f809895575ce5d21a7ae2ba3541b3a5e7e34860ea3b903ca58b5"
+    },
+    "ST": {
+     "name": "洲本",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 742,
+     "low": 663,
+     "raw_sha256": "c93be1868e0f90f6dddd828428c63b47a932e82a6aedbbc0d204ba38881c02ba"
+    },
+    "T1": {
+     "name": "金沢",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 1397,
+     "low": 1020,
+     "raw_sha256": "7bd479c7b681ae51c6676d62ed5d3d37fc4763ba0a11a3de473b5d8ad33d50f9"
+    },
+    "TA": {
+     "name": "高松",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 663,
+     "low": 714,
+     "raw_sha256": "5b0fa355d91bc773f36c67e2c35b3aebbe7863fd47743ec021c926aa2c2d7371"
+    },
+    "TK": {
+     "name": "東京",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 746,
+     "low": 675,
+     "raw_sha256": "8a2d2186d57f6cabeba211b7da77a806f0b8c3dec472e24200c6bf79d15e05fe"
+    },
+    "UW": {
+     "name": "宇和島",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 702,
+     "low": 691,
+     "raw_sha256": "e982119a6eb6a41f04fce7ca9e6732754ec45f206acb4121a6a897a9bb598b35"
+    },
+    "WN": {
+     "name": "稚内",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 1480,
+     "low": 978,
+     "raw_sha256": "754a028ac48597f29aac418421548b648b388fced1bc1bd7e4123f8320e90069"
+    },
+    "WY": {
+     "name": "和歌山",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 737,
+     "low": 688,
+     "raw_sha256": "296ac48fdb4b4aca1144d98d1d9a97958b4d87fcccc722ec81f4ff54c5fd9a11"
+    },
+    "X5": {
+     "name": "佐伯",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 740,
+     "low": 697,
+     "raw_sha256": "487a83862636f936b1035608476b3adf16b933ef5269d1de4e731e990ffb2aa2"
+    },
+    "Z1": {
+     "name": "油壺",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 763,
+     "low": 698,
+     "raw_sha256": "f57d3913e8a01b50c7278a0d1f2cdeea8b2d64ef4c2e9ed19df091e181bc8afb"
+    },
+    "Z5": {
+     "name": "焼津",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 760,
+     "low": 702,
+     "raw_sha256": "d962b7b575917020ba95a814edeab2aa4cef13fa6b7bfc4d7988a9514d1bc0ea"
+    },
+    "ZD": {
+     "name": "鬼崎",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 726,
+     "low": 667,
+     "raw_sha256": "30f67b5b10db3600ab993343306245577b923e96bf17c37e3722bc9db23d4fa7"
+    },
+    "ZF": {
+     "name": "勝浦",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 756,
+     "low": 688,
+     "raw_sha256": "a96e3e681c0780ea0126ced5bad42ce1f91cdd29910ca697bb60ee3fd3c26350"
+    },
+    "ZM": {
+     "name": "相馬",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 759,
+     "low": 679,
+     "raw_sha256": "44a76c2a652f5b160d0beb12193623919ec52d27605e2d4e4f0149f3c7693ce0"
+    }
+   },
+   "samples": {
+    "TK 2026-01-01": {
+     "source": [
+      [
+       [
+        "04:08",
+        169
+       ],
+       [
+        "14:15",
+        176
+       ]
+      ],
+      [
+       [
+        "09:01",
+        123
+       ],
+       [
+        "21:35",
+        -2
+       ]
+      ]
+     ],
+     "jsonl": [
+      [
+       [
+        "04:00",
+        169
+       ],
+       [
+        "14:00",
+        175
+       ]
+      ],
+      [
+       [
+        "09:00",
+        123
+       ],
+       [
+        "22:00",
+        0
+       ]
+      ]
+     ],
+     "match": false,
+     "hourly": 24,
+     "00:00": 87
+    },
+    "TK 2026-12-31": {
+     "source": [
+      [
+       [
+        "09:57",
+        166
+       ],
+       [
+        "23:01",
+        127
+       ]
+      ],
+      [
+       [
+        "03:33",
+        73
+       ],
+       [
+        "17:00",
+        80
+       ]
+      ]
+     ],
+     "jsonl": [
+      [
+       [
+        "10:00",
+        166
+       ]
+      ],
+      [
+       [
+        "04:00",
+        74
+       ],
+       [
+        "17:00",
+        80
+       ]
+      ]
+     ],
+     "match": false,
+     "hourly": 24,
+     "00:00": 116
+    },
+    "QS 2026-01-01": {
+     "source": [
+      [
+       [
+        "04:08",
+        163
+       ],
+       [
+        "14:08",
+        169
+       ]
+      ],
+      [
+       [
+        "08:58",
+        123
+       ],
+       [
+        "21:32",
+        1
+       ]
+      ]
+     ],
+     "jsonl": [
+      [
+       [
+        "04:00",
+        163
+       ],
+       [
+        "14:00",
+        169
+       ]
+      ],
+      [
+       [
+        "09:00",
+        123
+       ],
+       [
+        "22:00",
+        3
+       ]
+      ]
+     ],
+     "match": false,
+     "hourly": 24,
+     "00:00": 86
+    },
+    "QS 2026-12-31": {
+     "source": [
+      [
+       [
+        "09:55",
+        160
+       ],
+       [
+        "22:59",
+        123
+       ]
+      ],
+      [
+       [
+        "03:28",
+        73
+       ],
+       [
+        "16:58",
+        79
+       ]
+      ]
+     ],
+     "jsonl": [
+      [
+       [
+        "10:00",
+        160
+       ]
+      ],
+      [
+       [
+        "03:00",
+        74
+       ],
+       [
+        "17:00",
+        79
+       ]
+      ]
+     ],
+     "match": false,
+     "hourly": 24,
+     "00:00": 112
+    }
+   }
+  },
+  "2027": {
+   "files": {
+    "tide_hourly_2027.jsonl": {
+     "sha256": "01b23807b0f11a7902b81b553b6b43695889fc9a885ec1bcee12fc2c300b1d69",
+     "bytes": 32610460
+    },
+    "tide_extremes_2027.jsonl": {
+     "sha256": "ceaf5b1c4067949d066183c35bc167761add5e0c4183feaafa32d0815c82ce01",
+     "bytes": 4951807
+    }
+   },
+   "stations": 50,
+   "missing_stations": [],
+   "unexpected_stations": [],
+   "expected_days": 365,
+   "stations_with_wrong_hourly_count": [],
+   "hourly_records": 438000,
+   "hourly_duplicates": 0,
+   "hourly_nulls": 0,
+   "hourly_mismatch_with_source": 0,
+   "extremes_station_days": 18250,
+   "extremes_duplicates": 0,
+   "high_low_count_source": [
+    33570,
+    33562
+   ],
+   "high_low_count_jsonl": [
+    33570,
+    33562
+   ],
+   "extremes_station_days_mismatch_with_source": 0,
+   "per_station": {
+    "A8": {
+     "name": "室蘭",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 692,
+     "low": 693,
+     "raw_sha256": "07ee84b1a3f02a5e4a040dcac369040d2c7ae129c846dfa06cf8dce01937d1ac"
+    },
+    "AB": {
+     "name": "油津",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 706,
+     "low": 705,
+     "raw_sha256": "28f8ed39fca50bc0e8e0a0fe424d156804df5ffc8f85b8f6011961a78bdddf0a"
+    },
+    "AS": {
+     "name": "網走",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 514,
+     "low": 515,
+     "raw_sha256": "b22248217bd0dc0ce48650ac0510bf08efd36d8a4a832dcbbba6bd3310753a68"
+    },
+    "B3": {
+     "name": "小樽",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 592,
+     "low": 593,
+     "raw_sha256": "a9d0933c4130172a618fc36eda223e7eee6bf234db5c0e0b0a05039f76bc0ed7"
+    },
+    "B4": {
+     "name": "大間",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 703,
+     "low": 704,
+     "raw_sha256": "302f09af329a0aae21ac6032d95ffcde8e160e47bfa717c549caf7bbfcbec040"
+    },
+    "CS": {
+     "name": "銚子漁港",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 674,
+     "low": 674,
+     "raw_sha256": "26f929d61f52d2a29c51ef4fd247d181a1abe74d278c1b0c8a923cc9d101229b"
+    },
+    "D6": {
+     "name": "下田",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 696,
+     "low": 696,
+     "raw_sha256": "b0ae5a9e8be51d5fac9b1bab3e11a74fff87b1602f20881f041b348edeb94b0b"
+    },
+    "E6": {
+     "name": "石巻",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 674,
+     "low": 675,
+     "raw_sha256": "de004c15474df557b6920f5b401510cb5ac1038b2fb9691164fffc963ad4caf7"
+    },
+    "ES": {
+     "name": "江差",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 517,
+     "low": 518,
+     "raw_sha256": "ac8478b9718c08e98c7666d6afe83b2f3bcef4efdb6ad809dcd15e11f0e831d5"
+    },
+    "HK": {
+     "name": "函館",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 686,
+     "low": 687,
+     "raw_sha256": "996133f7496acce9f37b0eb47b5947f77c49e9139066eb2add63f3dbeeb86eae"
+    },
+    "IS": {
+     "name": "石垣",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 703,
+     "low": 702,
+     "raw_sha256": "45edc1ce71c7e900f8ae113c45b53647094d39e6f47b6da2a5e1536e069b7d48"
+    },
+    "KB": {
+     "name": "神戸",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 643,
+     "low": 642,
+     "raw_sha256": "9bd5ac33d2e446d0be1d609d1997dda28f13a6943d68803f51410be2c0d50ab9"
+    },
+    "KC": {
+     "name": "高知",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 706,
+     "low": 705,
+     "raw_sha256": "c1adfafd828a025e8d6f1d8af96a40c5d0e79e41c4e808b652614bfa6938ba45"
+    },
+    "KG": {
+     "name": "鹿児島",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 706,
+     "low": 705,
+     "raw_sha256": "2cd5be18c88c203556b82a7996f2166bc9885bdb9115585386fa020e9dcf8b21"
+    },
+    "KR": {
+     "name": "釧路",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 667,
+     "low": 668,
+     "raw_sha256": "72a0a679c9905327a6f074a408a9a082e29744afe81cb3c75e098e428224f83f"
+    },
+    "MI": {
+     "name": "舞阪",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 701,
+     "low": 700,
+     "raw_sha256": "824b7ffc64222c675e89b672d39737964741927773f023a0b5001275e108dc7f"
+    },
+    "MJ": {
+     "name": "三宅島（坪田）",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 695,
+     "low": 695,
+     "raw_sha256": "c3967c9175343843666ff06331170b36b292d3c9fe8d76ef694fa2e44987237d"
+    },
+    "MT": {
+     "name": "松山",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 706,
+     "low": 705,
+     "raw_sha256": "3674c64c0c8c93e1cf159097b60cd50819b5a493ff1f6ef077ee15f5d258eed9"
+    },
+    "MU": {
+     "name": "室戸岬",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 706,
+     "low": 705,
+     "raw_sha256": "5832da01d94d27df6e0e0b1718e72b96e3b9948da4f17068ade08e4fc0978c83"
+    },
+    "MY": {
+     "name": "宮古",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 667,
+     "low": 668,
+     "raw_sha256": "945efe36bac31a0e789712f0ab0a70088969cce3d735c03f83c6e1aeb0ccace0"
+    },
+    "NG": {
+     "name": "名古屋",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 706,
+     "low": 705,
+     "raw_sha256": "d00cf2596661d932c7f3790aa8626a5dea3a8f58800f5eac16b4d2da919f73c3"
+    },
+    "NH": {
+     "name": "那覇",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 706,
+     "low": 705,
+     "raw_sha256": "52fd2367c1a4c6e1f070dc93c60dd5b62f7de3164bd60720899bae70d6b1dbf5"
+    },
+    "NS": {
+     "name": "長崎",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 706,
+     "low": 705,
+     "raw_sha256": "d41d2b9c6d23484eeb1583a4ec5953796e4d5e4c195c7870dd3f63fe7e6187f3"
+    },
+    "O1": {
+     "name": "対馬",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 706,
+     "low": 705,
+     "raw_sha256": "d6a3902aab31393e6f210ca9c9675c54012eb58dd46a05cc9afaeef80633a81f"
+    },
+    "O9": {
+     "name": "奄美",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 706,
+     "low": 705,
+     "raw_sha256": "c90e282818d2af8de412aa2154b8101b4e4cecd8ba23241b403a5c13e3a23d9a"
+    },
+    "OM": {
+     "name": "御前崎",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 701,
+     "low": 701,
+     "raw_sha256": "b2575c0f7f6f7e73a5b44d988d1f5f5ce09ed5cfb86b8de739bf3e7d3e579b30"
+    },
+    "ON": {
+     "name": "小名浜",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 677,
+     "low": 677,
+     "raw_sha256": "feed338a08dfc359db9f0660626e1b08de01ac039e00e058c1c92753790ad3e1"
+    },
+    "OS": {
+     "name": "大阪",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 653,
+     "low": 652,
+     "raw_sha256": "f6618c806fe717a5f83c1eb3365c2d68e3116686327fa42a637974c5c708c7e6"
+    },
+    "OW": {
+     "name": "尾鷲",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 705,
+     "low": 704,
+     "raw_sha256": "400b286983069c164d94f11c986b2583d1b90db94f07fadb7bdbc1bd21038ca4"
+    },
+    "Q6": {
+     "name": "釜石",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 669,
+     "low": 670,
+     "raw_sha256": "a80f1cce4757fcdd2e1a5a74377b6ff8e403722ace606099da291f3ac329c602"
+    },
+    "Q8": {
+     "name": "広島",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 706,
+     "low": 705,
+     "raw_sha256": "32f0aa0c28c73699d6b2a09a20fdf24b78ab752ec26d40bc15f1962499e7b2b8"
+    },
+    "Q9": {
+     "name": "呉",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 706,
+     "low": 705,
+     "raw_sha256": "8140da1c05c0cbacbf507759612d968203a4792a415d8b30de58ea85ca4394eb"
+    },
+    "QS": {
+     "name": "横浜",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 698,
+     "low": 698,
+     "raw_sha256": "8ef08db3a8500a78e0b136915a1fea42bbd29bd2f18db4a7d1318f5ae91d7412"
+    },
+    "S1": {
+     "name": "秋田",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 556,
+     "low": 557,
+     "raw_sha256": "e216259aec9e64b2f052412f1932bd41054aad14be89809343e8c7b202a4f365"
+    },
+    "S9": {
+     "name": "酒田",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 554,
+     "low": 555,
+     "raw_sha256": "affad405a111a3d815b81baffe5624ee78a7ee12ff2c9d38dd6bebd044384911"
+    },
+    "SG": {
+     "name": "塩釜",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 687,
+     "low": 687,
+     "raw_sha256": "03355c6d9221df04ed5b8870d184526af8e92d4af10508e4f9f6dd8a41cdfe4c"
+    },
+    "SM": {
+     "name": "清水港",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 699,
+     "low": 699,
+     "raw_sha256": "26ff58bae903d495b7ed8478e41d56d0ba304ee86ed8f349b21c2ac8eb36d8d9"
+    },
+    "ST": {
+     "name": "洲本",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 657,
+     "low": 656,
+     "raw_sha256": "6c67643f81615f7245d7582dfbf7739e1bdcbedc035e7fc46b77624259ba3374"
+    },
+    "T1": {
+     "name": "金沢",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 567,
+     "low": 568,
+     "raw_sha256": "37a16816f7e04088a1a173fe17da0e54b0aab5071126459e600f244436ebff1a"
+    },
+    "TA": {
+     "name": "高松",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 705,
+     "low": 705,
+     "raw_sha256": "15e3feb651a0621fb3a57c1a73a68916e19cf0a7ebf6e66a550e32d846fce3cc"
+    },
+    "TK": {
+     "name": "東京",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 700,
+     "low": 700,
+     "raw_sha256": "972e957c98d777a7e0e30b72676285cc6c0a9d4fc0ecf25c45d651e8d971b6a7"
+    },
+    "UW": {
+     "name": "宇和島",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 706,
+     "low": 705,
+     "raw_sha256": "cb470b7940d7205b708cb0a99fc2347c9006fb51bbf709b02215610e213526db"
+    },
+    "WN": {
+     "name": "稚内",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 467,
+     "low": 468,
+     "raw_sha256": "5c9c2ab8826ea2576c784a0f93d1faa9738b7ca9619d855525e166e948dc2a77"
+    },
+    "WY": {
+     "name": "和歌山",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 698,
+     "low": 697,
+     "raw_sha256": "c6bf45f67cca7b0840d94fadbcbca5ef5e0dc0eb714d6b659765cde9adc3983d"
+    },
+    "X5": {
+     "name": "佐伯",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 705,
+     "low": 704,
+     "raw_sha256": "90a2278037df98df7d70d175584bd8c6491abdc70abd6460885aaf9c9b1531de"
+    },
+    "Z1": {
+     "name": "油壺",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 693,
+     "low": 693,
+     "raw_sha256": "a43006c1760470b146d15d09c13a480336e9d6034bfe9a847d4c6740acae5113"
+    },
+    "Z5": {
+     "name": "焼津",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 699,
+     "low": 699,
+     "raw_sha256": "8d0a5e163b96374300031ddb7d3e079b6afa7316470ed0cf387266e4ceffda0b"
+    },
+    "ZD": {
+     "name": "鬼崎",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 706,
+     "low": 705,
+     "raw_sha256": "b19ef015f179be4e493d6ed4f5490c23719eb0a138ddde40c26bfe0040cf6988"
+    },
+    "ZF": {
+     "name": "勝浦",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 694,
+     "low": 694,
+     "raw_sha256": "391a969423a7775da198932502302ab8d7d091089a6fa43c65ed975caeaa887e"
+    },
+    "ZM": {
+     "name": "相馬",
+     "hourly": 8760,
+     "extremes_days": 365,
+     "high": 678,
+     "low": 678,
+     "raw_sha256": "0a0f2c671daf71cea86a4f0e65365271eb4ff45396aa873443d0802d9107847a"
+    }
+   },
+   "samples": {
+    "TK 2027-01-01": {
+     "source": [
+      [
+       [
+        "10:34",
+        163
+       ]
+      ],
+      [
+       [
+        "04:21",
+        95
+       ],
+       [
+        "18:30",
+        69
+       ]
+      ]
+     ],
+     "jsonl": [
+      [
+       [
+        "10:34",
+        163
+       ]
+      ],
+      [
+       [
+        "04:21",
+        95
+       ],
+       [
+        "18:30",
+        69
+       ]
+      ]
+     ],
+     "match": true,
+     "hourly": 24,
+     "00:00": 125
+    },
+    "TK 2027-12-31": {
+     "source": [
+      [
+       [
+        "07:21",
+        176
+       ],
+       [
+        "18:09",
+        180
+       ]
+      ],
+      [
+       [
+        "00:39",
+        13
+       ],
+       [
+        "12:54",
+        93
+       ]
+      ]
+     ],
+     "jsonl": [
+      [
+       [
+        "07:21",
+        176
+       ],
+       [
+        "18:09",
+        180
+       ]
+      ],
+      [
+       [
+        "00:39",
+        13
+       ],
+       [
+        "12:54",
+        93
+       ]
+      ]
+     ],
+     "match": true,
+     "hourly": 24,
+     "00:00": 16
+    },
+    "QS 2027-01-01": {
+     "source": [
+      [
+       [
+        "10:30",
+        158
+       ]
+      ],
+      [
+       [
+        "04:13",
+        94
+       ],
+       [
+        "18:26",
+        69
+       ]
+      ]
+     ],
+     "jsonl": [
+      [
+       [
+        "10:30",
+        158
+       ]
+      ],
+      [
+       [
+        "04:13",
+        94
+       ],
+       [
+        "18:26",
+        69
+       ]
+      ]
+     ],
+     "match": true,
+     "hourly": 24,
+     "00:00": 120
+    },
+    "QS 2027-12-31": {
+     "source": [
+      [
+       [
+        "07:22",
+        168
+       ],
+       [
+        "18:06",
+        173
+       ]
+      ],
+      [
+       [
+        "00:35",
+        15
+       ],
+       [
+        "12:50",
+        94
+       ]
+      ]
+     ],
+     "jsonl": [
+      [
+       [
+        "07:22",
+        168
+       ],
+       [
+        "18:06",
+        173
+       ]
+      ],
+      [
+       [
+        "00:35",
+        15
+       ],
+       [
+        "12:50",
+        94
+       ]
+      ]
+     ],
+     "match": true,
+     "hourly": 24,
+     "00:00": 18
+    }
+   }
+  }
+ }
+}

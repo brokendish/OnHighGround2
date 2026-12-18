@@ -1,0 +1,156 @@
+{
+ "environment": {
+  "host": "Docker Desktop (Linux 7.0.12-linuxkit, aarch64, 10 CPU, 9.2 GiB)",
+  "image": "sha256:d20786306028401d8a433b94c75a6d890c7365c0502ce0503e7c078595c5b166",
+  "workers": 1,
+  "network": "none",
+  "memory_limit": "none",
+  "hazard_data": "Local runtime volume (read only)",
+  "method": "evidence/staging/run_staging.sh + probe.py（/proc/1/status, cgroup memory.peak / memory.stat）、reload は evidence/staging/reload_memory.py（潮位 module 単体、clear_refs で peak を reset）。cached は同一 request 200 回"
+ },
+ "full_public_app": {
+  "2026": [
+   {
+    "startup_peak_cgroup_mb": 2137.0,
+    "before_tide_rss_mb": 1464.2,
+    "first_load_peak_rss_mb": 1714.1,
+    "first_load_peak_cgroup_mb": 2387.2,
+    "steady_rss_mb": 1714.2,
+    "steady_cgroup_anon_mb": 1651.4,
+    "first_call_ms": 899.5,
+    "cached_ms_median": 0.9,
+    "cached_ms_p95": 1.2
+   },
+   {
+    "startup_peak_cgroup_mb": 1891.4,
+    "before_tide_rss_mb": 1452.5,
+    "first_load_peak_rss_mb": 1706.0,
+    "first_load_peak_cgroup_mb": 2135.5,
+    "steady_rss_mb": 1706.1,
+    "steady_cgroup_anon_mb": 1643.3,
+    "first_call_ms": 618.7,
+    "cached_ms_median": 1.4,
+    "cached_ms_p95": 7.0
+   }
+  ],
+  "2026_2027": [
+   {
+    "startup_peak_cgroup_mb": 1890.0,
+    "before_tide_rss_mb": 1452.5,
+    "first_load_peak_rss_mb": 1968.3,
+    "first_load_peak_cgroup_mb": 2458.8,
+    "steady_rss_mb": 1968.4,
+    "steady_cgroup_anon_mb": 1905.6,
+    "first_call_ms": 1491.6,
+    "cached_ms_median": 1.2,
+    "cached_ms_p95": 1.3
+   },
+   {
+    "startup_peak_cgroup_mb": 1892.5,
+    "before_tide_rss_mb": 1464.9,
+    "first_load_peak_rss_mb": 1969.6,
+    "first_load_peak_cgroup_mb": 2460.5,
+    "steady_rss_mb": 1969.7,
+    "steady_cgroup_anon_mb": 1906.9,
+    "first_call_ms": 936.2,
+    "cached_ms_median": 1.3,
+    "cached_ms_p95": 1.4
+   }
+  ],
+  "2026_after_rollback": [
+   {
+    "startup_peak_cgroup_mb": 1888.9,
+    "before_tide_rss_mb": 1451.8,
+    "first_load_peak_rss_mb": 1706.0,
+    "first_load_peak_cgroup_mb": 2133.6,
+    "steady_rss_mb": 1706.1,
+    "steady_cgroup_anon_mb": 1643.2,
+    "first_call_ms": 460.1,
+    "cached_ms_median": 0.9,
+    "cached_ms_p95": 1.0
+   },
+   {
+    "startup_peak_cgroup_mb": 1892.4,
+    "before_tide_rss_mb": 1464.5,
+    "first_load_peak_rss_mb": 1714.4,
+    "first_load_peak_cgroup_mb": 2142.3,
+    "steady_rss_mb": 1714.5,
+    "steady_cgroup_anon_mb": 1651.7,
+    "first_call_ms": 490.8,
+    "cached_ms_median": 1.0,
+    "cached_ms_p95": 1.3
+   }
+  ]
+ },
+ "tide_module_only": {
+  "2026": [
+   {
+    "import_rss_mb": 11.2,
+    "load_ms": 513,
+    "load_peak_mb": 276.6,
+    "loaded_rss_mb": 276.6,
+    "reload_ms": 466,
+    "reload_peak_mb": 276.6,
+    "after_reload_rss_mb": 276.6,
+    "disk_bytes": 38109931
+   },
+   {
+    "import_rss_mb": 11.2,
+    "load_ms": 460,
+    "load_peak_mb": 276.6,
+    "loaded_rss_mb": 276.6,
+    "reload_ms": 409,
+    "reload_peak_mb": 276.6,
+    "after_reload_rss_mb": 276.6,
+    "disk_bytes": 38109931
+   },
+   {
+    "import_rss_mb": 11.2,
+    "load_ms": 389,
+    "load_peak_mb": 276.6,
+    "loaded_rss_mb": 276.6,
+    "reload_ms": 392,
+    "reload_peak_mb": 276.6,
+    "after_reload_rss_mb": 276.6,
+    "disk_bytes": 38109931
+   }
+  ],
+  "2026_2027": [
+   {
+    "import_rss_mb": 11.2,
+    "load_ms": 879,
+    "load_peak_mb": 539.1,
+    "loaded_rss_mb": 539.1,
+    "reload_ms": 826,
+    "reload_peak_mb": 539.1,
+    "after_reload_rss_mb": 539.1,
+    "disk_bytes": 75672198
+   },
+   {
+    "import_rss_mb": 11.2,
+    "load_ms": 811,
+    "load_peak_mb": 539.1,
+    "loaded_rss_mb": 539.1,
+    "reload_ms": 822,
+    "reload_peak_mb": 539.1,
+    "after_reload_rss_mb": 539.1,
+    "disk_bytes": 75672198
+   },
+   {
+    "import_rss_mb": 11.2,
+    "load_ms": 821,
+    "load_peak_mb": 539.1,
+    "loaded_rss_mb": 539.1,
+    "reload_ms": 841,
+    "reload_peak_mb": 539.1,
+    "after_reload_rss_mb": 539.1,
+    "disk_bytes": 75672198
+   }
+  ]
+ },
+ "vps": {
+  "measured": false,
+  "reason": "本番へのログイン禁止のため未計測。memory limit と空き容量を確認できない",
+  "judgement": "本番反映可能とは判定しない"
+ }
+}

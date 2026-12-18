@@ -1,0 +1,509 @@
+{
+  "year": "2027",
+  "generated_at": "2026-12-18T09:38:20.488824+00:00",
+  "target": 50,
+  "succeeded": 50,
+  "failed": 0,
+  "stations": [
+    {
+      "station": "WN",
+      "name": "稚内",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/WN.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:37:53.684612+00:00",
+      "bytes": 50005,
+      "sha256": "5c9c2ab8826ea2576c784a0f93d1faa9738b7ca9619d855525e166e948dc2a77"
+    },
+    {
+      "station": "B3",
+      "name": "小樽",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/B3.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:37:54.231107+00:00",
+      "bytes": 50005,
+      "sha256": "a9d0933c4130172a618fc36eda223e7eee6bf234db5c0e0b0a05039f76bc0ed7"
+    },
+    {
+      "station": "HK",
+      "name": "函館",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/HK.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:37:54.776553+00:00",
+      "bytes": 50005,
+      "sha256": "996133f7496acce9f37b0eb47b5947f77c49e9139066eb2add63f3dbeeb86eae"
+    },
+    {
+      "station": "A8",
+      "name": "室蘭",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/A8.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:37:55.327481+00:00",
+      "bytes": 50005,
+      "sha256": "07ee84b1a3f02a5e4a040dcac369040d2c7ae129c846dfa06cf8dce01937d1ac"
+    },
+    {
+      "station": "ES",
+      "name": "江差",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/ES.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:37:55.869634+00:00",
+      "bytes": 50005,
+      "sha256": "ac8478b9718c08e98c7666d6afe83b2f3bcef4efdb6ad809dcd15e11f0e831d5"
+    },
+    {
+      "station": "KR",
+      "name": "釧路",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/KR.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:37:56.416148+00:00",
+      "bytes": 50005,
+      "sha256": "72a0a679c9905327a6f074a408a9a082e29744afe81cb3c75e098e428224f83f"
+    },
+    {
+      "station": "AS",
+      "name": "網走",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/AS.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:37:56.971698+00:00",
+      "bytes": 50005,
+      "sha256": "b22248217bd0dc0ce48650ac0510bf08efd36d8a4a832dcbbba6bd3310753a68"
+    },
+    {
+      "station": "B4",
+      "name": "大間",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/B4.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:37:57.521576+00:00",
+      "bytes": 50005,
+      "sha256": "302f09af329a0aae21ac6032d95ffcde8e160e47bfa717c549caf7bbfcbec040"
+    },
+    {
+      "station": "MY",
+      "name": "宮古",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/MY.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:37:58.062400+00:00",
+      "bytes": 50005,
+      "sha256": "945efe36bac31a0e789712f0ab0a70088969cce3d735c03f83c6e1aeb0ccace0"
+    },
+    {
+      "station": "Q6",
+      "name": "釜石",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/Q6.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:37:58.611967+00:00",
+      "bytes": 50005,
+      "sha256": "a80f1cce4757fcdd2e1a5a74377b6ff8e403722ace606099da291f3ac329c602"
+    },
+    {
+      "station": "SG",
+      "name": "塩釜",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/SG.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:37:59.160576+00:00",
+      "bytes": 50005,
+      "sha256": "03355c6d9221df04ed5b8870d184526af8e92d4af10508e4f9f6dd8a41cdfe4c"
+    },
+    {
+      "station": "E6",
+      "name": "石巻",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/E6.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:37:59.704610+00:00",
+      "bytes": 50005,
+      "sha256": "de004c15474df557b6920f5b401510cb5ac1038b2fb9691164fffc963ad4caf7"
+    },
+    {
+      "station": "ZM",
+      "name": "相馬",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/ZM.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:00.244174+00:00",
+      "bytes": 50005,
+      "sha256": "0a0f2c671daf71cea86a4f0e65365271eb4ff45396aa873443d0802d9107847a"
+    },
+    {
+      "station": "ON",
+      "name": "小名浜",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/ON.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:00.790066+00:00",
+      "bytes": 50005,
+      "sha256": "feed338a08dfc359db9f0660626e1b08de01ac039e00e058c1c92753790ad3e1"
+    },
+    {
+      "station": "CS",
+      "name": "銚子漁港",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/CS.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:01.334161+00:00",
+      "bytes": 50005,
+      "sha256": "26f929d61f52d2a29c51ef4fd247d181a1abe74d278c1b0c8a923cc9d101229b"
+    },
+    {
+      "station": "ZF",
+      "name": "勝浦",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/ZF.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:01.882645+00:00",
+      "bytes": 50005,
+      "sha256": "391a969423a7775da198932502302ab8d7d091089a6fa43c65ed975caeaa887e"
+    },
+    {
+      "station": "TK",
+      "name": "東京",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/TK.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:02.415758+00:00",
+      "bytes": 50005,
+      "sha256": "972e957c98d777a7e0e30b72676285cc6c0a9d4fc0ecf25c45d651e8d971b6a7"
+    },
+    {
+      "station": "MJ",
+      "name": "三宅島（坪田）",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/MJ.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:02.963396+00:00",
+      "bytes": 50005,
+      "sha256": "c3967c9175343843666ff06331170b36b292d3c9fe8d76ef694fa2e44987237d"
+    },
+    {
+      "station": "QS",
+      "name": "横浜",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/QS.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:03.508361+00:00",
+      "bytes": 50005,
+      "sha256": "8ef08db3a8500a78e0b136915a1fea42bbd29bd2f18db4a7d1318f5ae91d7412"
+    },
+    {
+      "station": "Z1",
+      "name": "油壺",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/Z1.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:04.054419+00:00",
+      "bytes": 50005,
+      "sha256": "a43006c1760470b146d15d09c13a480336e9d6034bfe9a847d4c6740acae5113"
+    },
+    {
+      "station": "D6",
+      "name": "下田",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/D6.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:04.603383+00:00",
+      "bytes": 50005,
+      "sha256": "b0ae5a9e8be51d5fac9b1bab3e11a74fff87b1602f20881f041b348edeb94b0b"
+    },
+    {
+      "station": "Z5",
+      "name": "焼津",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/Z5.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:05.150207+00:00",
+      "bytes": 50005,
+      "sha256": "8d0a5e163b96374300031ddb7d3e079b6afa7316470ed0cf387266e4ceffda0b"
+    },
+    {
+      "station": "SM",
+      "name": "清水港",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/SM.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:05.699426+00:00",
+      "bytes": 50005,
+      "sha256": "26ff58bae903d495b7ed8478e41d56d0ba304ee86ed8f349b21c2ac8eb36d8d9"
+    },
+    {
+      "station": "OM",
+      "name": "御前崎",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/OM.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:06.242954+00:00",
+      "bytes": 50005,
+      "sha256": "b2575c0f7f6f7e73a5b44d988d1f5f5ce09ed5cfb86b8de739bf3e7d3e579b30"
+    },
+    {
+      "station": "NG",
+      "name": "名古屋",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/NG.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:06.789595+00:00",
+      "bytes": 50005,
+      "sha256": "d00cf2596661d932c7f3790aa8626a5dea3a8f58800f5eac16b4d2da919f73c3"
+    },
+    {
+      "station": "ZD",
+      "name": "鬼崎",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/ZD.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:07.340327+00:00",
+      "bytes": 50005,
+      "sha256": "b19ef015f179be4e493d6ed4f5490c23719eb0a138ddde40c26bfe0040cf6988"
+    },
+    {
+      "station": "OW",
+      "name": "尾鷲",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/OW.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:07.890601+00:00",
+      "bytes": 50005,
+      "sha256": "400b286983069c164d94f11c986b2583d1b90db94f07fadb7bdbc1bd21038ca4"
+    },
+    {
+      "station": "OS",
+      "name": "大阪",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/OS.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:08.435646+00:00",
+      "bytes": 50005,
+      "sha256": "f6618c806fe717a5f83c1eb3365c2d68e3116686327fa42a637974c5c708c7e6"
+    },
+    {
+      "station": "KB",
+      "name": "神戸",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/KB.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:08.985162+00:00",
+      "bytes": 50005,
+      "sha256": "9bd5ac33d2e446d0be1d609d1997dda28f13a6943d68803f51410be2c0d50ab9"
+    },
+    {
+      "station": "WY",
+      "name": "和歌山",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/WY.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:09.539881+00:00",
+      "bytes": 50005,
+      "sha256": "c6bf45f67cca7b0840d94fadbcbca5ef5e0dc0eb714d6b659765cde9adc3983d"
+    },
+    {
+      "station": "KC",
+      "name": "高知",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/KC.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:10.084392+00:00",
+      "bytes": 50005,
+      "sha256": "c1adfafd828a025e8d6f1d8af96a40c5d0e79e41c4e808b652614bfa6938ba45"
+    },
+    {
+      "station": "MU",
+      "name": "室戸岬",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/MU.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:10.625172+00:00",
+      "bytes": 50005,
+      "sha256": "5832da01d94d27df6e0e0b1718e72b96e3b9948da4f17068ade08e4fc0978c83"
+    },
+    {
+      "station": "UW",
+      "name": "宇和島",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/UW.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:11.170286+00:00",
+      "bytes": 50005,
+      "sha256": "cb470b7940d7205b708cb0a99fc2347c9006fb51bbf709b02215610e213526db"
+    },
+    {
+      "station": "MT",
+      "name": "松山",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/MT.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:11.717487+00:00",
+      "bytes": 50005,
+      "sha256": "3674c64c0c8c93e1cf159097b60cd50819b5a493ff1f6ef077ee15f5d258eed9"
+    },
+    {
+      "station": "Q8",
+      "name": "広島",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/Q8.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:12.262381+00:00",
+      "bytes": 50005,
+      "sha256": "32f0aa0c28c73699d6b2a09a20fdf24b78ab752ec26d40bc15f1962499e7b2b8"
+    },
+    {
+      "station": "Q9",
+      "name": "呉",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/Q9.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:12.807350+00:00",
+      "bytes": 50005,
+      "sha256": "8140da1c05c0cbacbf507759612d968203a4792a415d8b30de58ea85ca4394eb"
+    },
+    {
+      "station": "TA",
+      "name": "高松",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/TA.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:13.355726+00:00",
+      "bytes": 50005,
+      "sha256": "15e3feb651a0621fb3a57c1a73a68916e19cf0a7ebf6e66a550e32d846fce3cc"
+    },
+    {
+      "station": "ST",
+      "name": "洲本",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/ST.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:13.902395+00:00",
+      "bytes": 50005,
+      "sha256": "6c67643f81615f7245d7582dfbf7739e1bdcbedc035e7fc46b77624259ba3374"
+    },
+    {
+      "station": "NS",
+      "name": "長崎",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/NS.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:14.450888+00:00",
+      "bytes": 50005,
+      "sha256": "d41d2b9c6d23484eeb1583a4ec5953796e4d5e4c195c7870dd3f63fe7e6187f3"
+    },
+    {
+      "station": "X5",
+      "name": "佐伯",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/X5.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:14.993485+00:00",
+      "bytes": 50005,
+      "sha256": "90a2278037df98df7d70d175584bd8c6491abdc70abd6460885aaf9c9b1531de"
+    },
+    {
+      "station": "AB",
+      "name": "油津",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/AB.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:15.537222+00:00",
+      "bytes": 50005,
+      "sha256": "28f8ed39fca50bc0e8e0a0fe424d156804df5ffc8f85b8f6011961a78bdddf0a"
+    },
+    {
+      "station": "KG",
+      "name": "鹿児島",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/KG.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:16.086328+00:00",
+      "bytes": 50005,
+      "sha256": "2cd5be18c88c203556b82a7996f2166bc9885bdb9115585386fa020e9dcf8b21"
+    },
+    {
+      "station": "O9",
+      "name": "奄美",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/O9.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:16.633944+00:00",
+      "bytes": 50005,
+      "sha256": "c90e282818d2af8de412aa2154b8101b4e4cecd8ba23241b403a5c13e3a23d9a"
+    },
+    {
+      "station": "NH",
+      "name": "那覇",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/NH.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:17.178264+00:00",
+      "bytes": 50005,
+      "sha256": "52fd2367c1a4c6e1f070dc93c60dd5b62f7de3164bd60720899bae70d6b1dbf5"
+    },
+    {
+      "station": "IS",
+      "name": "石垣",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/IS.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:17.724474+00:00",
+      "bytes": 50005,
+      "sha256": "45edc1ce71c7e900f8ae113c45b53647094d39e6f47b6da2a5e1536e069b7d48"
+    },
+    {
+      "station": "MI",
+      "name": "舞阪",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/MI.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:18.267782+00:00",
+      "bytes": 50005,
+      "sha256": "824b7ffc64222c675e89b672d39737964741927773f023a0b5001275e108dc7f"
+    },
+    {
+      "station": "S1",
+      "name": "秋田",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/S1.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:18.810219+00:00",
+      "bytes": 50005,
+      "sha256": "e216259aec9e64b2f052412f1932bd41054aad14be89809343e8c7b202a4f365"
+    },
+    {
+      "station": "S9",
+      "name": "酒田",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/S9.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:19.367518+00:00",
+      "bytes": 50005,
+      "sha256": "affad405a111a3d815b81baffe5624ee78a7ee12ff2c9d38dd6bebd044384911"
+    },
+    {
+      "station": "T1",
+      "name": "金沢",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/T1.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:19.936708+00:00",
+      "bytes": 50005,
+      "sha256": "37a16816f7e04088a1a173fe17da0e54b0aab5071126459e600f244436ebff1a"
+    },
+    {
+      "station": "O1",
+      "name": "対馬",
+      "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2027/O1.txt",
+      "status": "downloaded",
+      "problem": null,
+      "retrieved_at": "2026-12-18T09:38:20.487475+00:00",
+      "bytes": 50005,
+      "sha256": "d6a3902aab31393e6f210ca9c9675c54012eb58dd46a05cc9afaeef80633a81f"
+    }
+  ]
+}
